@@ -18,6 +18,7 @@
       <button data-view="organization">الهيكلية الإدارية</button>
       <button data-view="building">خريطة المبنى والصفوف</button>
       <button data-view="departments">الأقسام الإدارية</button>
+      <button data-view="personnel" id="personnelNav">إجراءات الموظفين</button>
       <button data-view="allTasks">كل الأعمال والفلاتر</button>
       <button data-view="archive">أرشيف التقارير</button>
       <button data-view="trash">الأعمال المحذوفة</button>
@@ -119,6 +120,69 @@
     </div>
     <div class="dialog-actions"><button class="primary" type="submit">حفظ البطاقة</button><button class="outline" type="button" id="deleteJob" hidden>حذف البطاقة</button></div>
     <p class="field-hint">هذه البيانات يُدخلها المسؤول المختص. لا توجد في ملف أعمال المدير العام توصيفات معتمدة لكل وظيفة.</p>
+  </form>
+</dialog>
+
+<!-- سجل التحفيز والإجراءات التأديبية: نسخة محلية تجريبية فقط -->
+<dialog id="personnelDialog">
+  <form id="personnelForm">
+    <div class="dialog-heading">
+      <div><h2 id="personnelDialogTitle">إضافة إجراء للموظف</h2><p class="field-hint" id="personnelYearInfo"></p></div>
+      <button type="button" class="outline" data-close="personnelDialog">إغلاق</button>
+    </div>
+    <div class="form-grid">
+      <label>نوع الإجراء
+        <select id="personnelType" required>
+          <option value="incentive">تحفيز</option>
+          <option value="disciplinary">إجراء تأديبي</option>
+        </select>
+      </label>
+      <label id="disciplinaryLevelBox" hidden>درجة الإجراء التأديبي
+        <select id="disciplinaryLevel">
+          <option value="notice">تنبيه</option>
+          <option value="attention">لفت نظر</option>
+          <option value="warning">إنذار</option>
+        </select>
+      </label>
+      <label>اسم الموظف
+        <input id="personnelEmployee" required maxlength="180" autocomplete="off" placeholder="الاسم الكامل للموظف">
+      </label>
+      <label>الوظيفة / المسمّى الوظيفي
+        <input id="personnelPosition" required maxlength="180" placeholder="مثال: معلم أو محاسب">
+      </label>
+      <label>تاريخ الإجراء
+        <input type="date" id="personnelDate" required>
+      </label>
+      <label>القسم التابع له الموظف
+        <select id="personnelEmployeeDepartment"></select>
+      </label>
+      <label>القسم الذي أعدّ الإجراء
+        <select id="personnelPreparedDepartment" required></select>
+      </label>
+      <label>اسم معدّ الإجراء (اختياري)
+        <input id="personnelPreparedBy" maxlength="180" placeholder="اسم المسؤول المعدّ">
+      </label>
+      <label class="wide">تفاصيل الإجراء / أسبابه
+        <textarea id="personnelDetails" rows="3" maxlength="4000" placeholder="وصف موجز للإجراء"></textarea>
+      </label>
+      <label class="wide">رابط ملف الإجراء (Google Drive أو رابط آمن)
+        <input id="personnelDocumentUrl" type="url" placeholder="https://drive.google.com/...">
+        <span class="field-hint">يظهر رابط الملف داخل سجل الإجراء. تأكد من تقييد صلاحيات الاطلاع على Drive.</span>
+      </label>
+      <label class="wide">إرفاق ملف من الجهاز (تجريبي — على هذا الجهاز فقط)
+        <input id="personnelLocalFile" type="file" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg,.webp">
+        <span class="field-hint">يمكن إرفاق ملف حتى 8 ميغابايت؛ لا ينتقل إلى جهاز آخر ولا يرفع إلى GitHub. المرفق ليس جزءاً من ملف النسخة الاحتياطية JSON.</span>
+      </label>
+      <div class="wide attachment-current" id="personnelAttachmentPreview"></div>
+      <label class="wide personnel-remove-file" id="personnelRemoveFileBox" hidden>
+        <input type="checkbox" id="personnelRemoveFile"> إزالة الملف المحلي السابق عند الحفظ
+      </label>
+    </div>
+    <div class="dialog-actions">
+      <button type="submit" class="primary">حفظ الإجراء</button>
+      <button type="button" class="danger-outline" id="personnelDeleteFromDialog" hidden>حذف الإجراء من السجل</button>
+    </div>
+    <p class="note">هذه مساحة تجريبية محفوظة على الجهاز فقط، وليست ملفاً وظيفياً مؤمّناً. لا تُدخل بيانات تأديبية حقيقية قبل تفعيل حسابات وصلاحيات وتخزين مشفّر مناسب.</p>
   </form>
 </dialog>
 

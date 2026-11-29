@@ -18,6 +18,7 @@ const MODE_DEPT_STORE = 'jinan-workspace-dept-v4';
 const YEAR_STORE = 'jinan-selected-academic-year-v5';
 const ACTIVE_YEARS_STORE = 'jinan-active-academic-years-v5';
 const ARCHIVE_STORE = 'jinan-report-archive-v5';
+const PERSONNEL_STORE = 'jinan-personnel-actions-v8';
 const BASE_YEAR = '2026-2027';
 const SCHOOL_YEARS = Array.from({length: 6}, (_,i) => `${2026+i}-${2027+i}`);
 const PERIOD_LABELS = {daily:'يومي',weekly:'أسبوعي',monthly:'شهري',term:'فصلي',seasonal:'موسمي',annual:'سنوي',unknown:'غير محدد'};
@@ -29,7 +30,7 @@ const SCOPE = {
 };
 const STATUSES = ['لم يُستلم','تم الاستلام','قيد المراجعة','مُقفل','متعثر'];
 const MONTHS = ['تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول','كانون الثاني','شباط','آذار','نيسان','أيار','حزيران'];
-const TITLES = {dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
+const TITLES = {dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
 const KIND_LABEL = {plan:'عمل سنوي',routine:'تقرير ثابت',oversight:'متابعة ورقابة',calendar:'روزنامة',government:'معاملة رسمية'};
 
 function loadLocal(key, fallback) {
@@ -86,6 +87,8 @@ let workspaceDepartment=loadLocal(MODE_DEPT_STORE,'');
 let selectedYear = SCHOOL_YEARS.includes(loadLocal(YEAR_STORE, BASE_YEAR)) ? loadLocal(YEAR_STORE, BASE_YEAR) : BASE_YEAR;
 let activatedYears = {...{[BASE_YEAR]:true}, ...loadLocal(ACTIVE_YEARS_STORE,{})};
 let reportArchive = loadLocal(ARCHIVE_STORE,{});
+let personnelActions = loadLocal(PERSONNEL_STORE,{});
+let personnelTab = 'incentive', personnelSearch = '', personnelDeptFilter = '', personnelFrom = '', personnelTo = '', personnelDisciplineFilter = '', personnelShowDeleted = false, editingPersonnelId = null;
 let periodicityFilters = new Set();
 let periodFilterVisible = false;
 let archiveDepartment='',archiveTaskId='',archiveFrom='',archiveTo='',archiveKind='',archiveYear=selectedYear;
@@ -229,6 +232,7 @@ function setWorkspaceDisplay(){
   $('workspaceDepartment').value=workspaceDepartment;
   $('workspaceDepartment').hidden=workspaceMode!=='employee';
   $('refreshCloud').textContent='تحديث تقارير الأقسام من Google';
+  $('personnelNav').hidden = workspaceMode !== 'manager';
 }
 
 function updateRows(){
@@ -450,6 +454,236 @@ function openReportArchive(id){
   navigate('archive');
 }
 
+
+/* ================================================================
+   إجراءات الموظفين — سجل محلي مستقل عن ملفات Word والأعمال الـ476.
+   لا يُزامَن تلقائياً بسبب حساسية السجلات التأديبية.
+   ================================================================ */
+const PERSONNEL_TYPES={incentive:'تحفيز',disciplinary:'إجراء تأديبي'};
+const DISCIPLINE_LABELS={notice:'تنبيه',attention:'لفت نظر',warning:'إنذار'};
+const PERSONNEL_MAX_FILE=8*1024*1024;
+function personnelRecords(){
+  return Object.values(personnelActions).filter(x=>x&&typeof x==='object'&&x.schoolYear===selectedYear);
+}
+function personnelFileDb(){
+  return new Promise((resolve,reject)=>{
+    if(!window.indexedDB){reject(Error('التخزين المحلي للمرفقات غير مدعوم في هذا المتصفح'));return;}
+    const req=indexedDB.open('jinan-personnel-attachments-v8',1);
+    req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('documents'))req.result.createObjectStore('documents');};
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||Error('تعذّر فتح مخزن المرفقات'));
+  });
+}
+async function setPersonnelFile(id,file){
+  const db=await personnelFileDb();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('documents','readwrite');
+      tx.objectStore('documents').put({blob:file,name:file.name,type:file.type},id);
+      tx.oncomplete=()=>resolve();
+      tx.onerror=()=>reject(tx.error||Error('تعذّر حفظ الملف المحلي'));
+      tx.onabort=()=>reject(tx.error||Error('تعذّر حفظ الملف المحلي'));
+    });
+  }finally{db.close();}
+}
+async function getPersonnelFile(id){
+  const db=await personnelFileDb();
+  try{
+    return await new Promise((resolve,reject)=>{
+      const req=db.transaction('documents','readonly').objectStore('documents').get(id);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error||Error('تعذّر قراءة المرفق'));
+    });
+  }finally{db.close();}
+}
+async function removePersonnelFile(id){
+  const db=await personnelFileDb();
+  try{
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction('documents','readwrite');
+      tx.objectStore('documents').delete(id);
+      tx.oncomplete=resolve;
+      tx.onerror=()=>reject(tx.error||Error('تعذّر حذف المرفق'));
+    });
+  }finally{db.close();}
+}
+function personnelOptions(value='',includeBlank=false){
+  const opts=departments.map(x=>`<option value="${e(x)}" ${x===value?'selected':''}>${e(x)}</option>`).join('');
+  return (includeBlank?'<option value="">غير محدد</option>':'')+opts;
+}
+function personnelPage(){
+  if(workspaceMode!=='manager')return `<div class="note">صفحة إجراءات الموظفين غير ظاهرة في وضع مسؤول القسم. هذه واجهة فقط، وليست حماية فعلية لبيانات الأفراد.</div>`;
+  const records=personnelRecords();
+  const visible=records.filter(x=>{
+    if((x.type||'incentive')!==personnelTab||Boolean(x.deleted)!==personnelShowDeleted)return false;
+    if(personnelDeptFilter&&x.preparedDepartment!==personnelDeptFilter)return false;
+    if(personnelDisciplineFilter&&x.disciplinaryLevel!==personnelDisciplineFilter)return false;
+    if(personnelFrom&&x.actionDate<personnelFrom)return false;
+    if(personnelTo&&x.actionDate>personnelTo)return false;
+    const q=personnelSearch.trim().toLocaleLowerCase('ar');
+    return !q||[x.employeeName,x.position,x.employeeDepartment,x.preparedDepartment,x.preparedBy,x.details].join(' ').toLocaleLowerCase('ar').includes(q);
+  }).sort((a,b)=>(b.actionDate||'').localeCompare(a.actionDate||'')||(b.createdAt||'').localeCompare(a.createdAt||''));
+  const allCurrent=records.filter(x=>!x.deleted);
+  const incentives=allCurrent.filter(x=>x.type==='incentive').length;
+  const disciplinary=allCurrent.filter(x=>x.type==='disciplinary').length;
+  return `<section class="hero"><h2>سجل إجراءات الموظفين</h2><p>التحفيز والإجراءات التأديبية — مع القسم المعدّ والمستند المرتبط بكل إجراء.</p></section>
+    ${yearIntro()}
+    <div class="personnel-counters">
+      <div class="personnel-counter incentive"><span>إجراءات التحفيز</span><strong>${incentives}</strong></div>
+      <div class="personnel-counter discipline"><span>إجراءات تأديبية</span><strong>${disciplinary}</strong></div>
+      <div class="personnel-counter neutral"><span>سجلات السنة الدراسية</span><strong>${allCurrent.length}</strong></div>
+    </div>
+    <div class="personnel-headline">
+      <div class="personnel-tabs" role="group" aria-label="أقسام إجراءات الموظفين">
+        <button type="button" data-personnel-tab="incentive" class="personnel-tab ${personnelTab==='incentive'?'active':''}">🌟 التحفيز</button>
+        <button type="button" data-personnel-tab="disciplinary" class="personnel-tab ${personnelTab==='disciplinary'?'active':''}">📋 إجراء تأديبي</button>
+      </div>
+      <button class="primary" type="button" data-action="addPersonnel">+ إضافة ${PERSONNEL_TYPES[personnelTab]}</button>
+    </div>
+    <div class="panel">
+      <div class="personnel-filters">
+        <label>البحث بالاسم أو الوظيفة<input id="personnelSearch" placeholder="بحث باسم الموظف أو الوظيفة" value="${e(personnelSearch)}"></label>
+        <label>القسم المعدّ للإجراء<select id="personnelDeptFilter"><option value="">جميع الأقسام</option>${personnelOptions(personnelDeptFilter)}</select></label>
+        <label>من تاريخ<input id="personnelFrom" type="date" value="${e(personnelFrom)}"></label>
+        <label>إلى تاريخ<input id="personnelTo" type="date" value="${e(personnelTo)}"></label>
+        ${personnelTab==='disciplinary'?`<label>درجة الإجراء<select id="personnelDisciplineFilter"><option value="">جميع الدرجات</option>${Object.entries(DISCIPLINE_LABELS).map(([key,label])=>`<option value="${key}" ${personnelDisciplineFilter===key?'selected':''}>${label}</option>`).join('')}</select></label>`:''}
+      </div>
+      <div class="personnel-toolbar">
+        <label class="personnel-checkbox"><input type="checkbox" id="personnelShowDeleted" ${personnelShowDeleted?'checked':''}> عرض الإجراءات المحذوفة</label>
+        <span class="muted">${visible.length} سجل ظاهر في ${e(selectedYear)}</span>
+        <button class="outline" type="button" data-action="clearPersonnelFilters">مسح الفلاتر</button>
+      </div>
+      <div id="personnelResults">${personnelTable(visible)}</div>
+    </div>
+    <div class="note"><strong>خصوصية الموظفين:</strong> هذه النسخة للتصميم والتجربة فقط. الأسماء والقرارات تحفظ على المتصفح المحلي وغير مشفّرة؛ لا تُخزّن بيانات فعلية قبل تفعيل المصادقة وصلاحيات الوصول. الروابط الخارجية تُفتح بحسب صلاحيات الملف في Drive. المرفق المحلي لا يزامن بين الأجهزة.</div>`;
+}
+function personnelTable(records){
+  if(!records.length)return '<div class="personnel-empty">لا توجد إجراءات مطابقة في هذا القسم والسنة الدراسية. يمكنك إضافة إجراء جديد.</div>';
+  return `<div class="table-wrap"><table class="personnel-table"><thead><tr><th>الموظف والوظيفة</th><th>الإجراء</th><th>تاريخ الإجراء</th><th>القسم المعدّ للإجراء</th><th>الملف المرفق</th><th>إدارة السجل</th></tr></thead><tbody>
+    ${records.map(x=>`<tr class="${x.deleted?'personnel-deleted':''}">
+      <td><strong>${e(x.employeeName)}</strong><small>${e(x.position)}</small><small>قسم الموظف: ${e(x.employeeDepartment||'غير محدد')}</small></td>
+      <td><span class="personnel-kind ${x.type==='disciplinary'?'discipline':'incentive'}">${e(x.type==='disciplinary'?(DISCIPLINE_LABELS[x.disciplinaryLevel]||'إجراء تأديبي'):'تحفيز')}</span><small>${e(x.details||'')}</small></td>
+      <td>${e(dateView(x.actionDate))}<small>العام ${e(x.schoolYear)}</small></td>
+      <td><strong>${e(x.preparedDepartment)}</strong>${x.preparedBy?`<small>أعدّه: ${e(x.preparedBy)}</small>`:''}</td>
+      <td><div class="personnel-files">${linkButton(x.documentUrl,'فتح ملف الإجراء')}${x.localFileName?`<button type="button" class="row-action" data-personnel-file="${e(x.id)}">📎 ${e(x.localFileName)}</button>`:''}${!x.documentUrl&&!x.localFileName?'<span class="muted">لم يُرفق ملف</span>':''}</div></td>
+      <td><div class="personnel-row-actions">${x.deleted?`<button type="button" class="row-action" data-personnel-restore="${e(x.id)}">استعادة</button>`:`<button type="button" class="row-action" data-personnel-edit="${e(x.id)}">تعديل</button><button type="button" class="danger-outline" data-personnel-delete="${e(x.id)}">حذف</button>`}</div></td>
+    </tr>`).join('')}
+    </tbody></table></div>`;
+}
+function personnelUpdateResults(){
+  // الحفاظ على تركيز حقل البحث أثناء كتابة الاسم
+  const old=$('personnelSearch');
+  const focused=document.activeElement===old;
+  const cursor=focused?old.selectionStart:0;
+  const scroll=document.documentElement.scrollTop;
+  render();
+  const refreshed=$('personnelSearch');
+  if(focused&&refreshed){refreshed.focus();refreshed.setSelectionRange(cursor,cursor);window.scrollTo(0,scroll);}
+}
+function togglePersonnelType(){
+  $('disciplinaryLevelBox').hidden=$('personnelType').value!=='disciplinary';
+}
+function openPersonnelDialog(id=null){
+  if(workspaceMode!=='manager'){notify('هذا السجل مخصص لواجهة المدير',true);return;}
+  const old=id?personnelActions[id]:null;
+  if(id&&(!old||old.deleted)){notify('لم يُعثر على سجل الإجراء',true);return;}
+  editingPersonnelId=id;
+  const t=old?.type||personnelTab;
+  $('personnelDialogTitle').textContent=old?'تعديل إجراء موظف':'إضافة إجراء للموظف';
+  $('personnelYearInfo').textContent=`العام الدراسي: ${old?.schoolYear||selectedYear}`;
+  $('personnelType').value=t;
+  $('disciplinaryLevel').value=old?.disciplinaryLevel||'notice';
+  $('personnelEmployee').value=old?.employeeName||'';
+  $('personnelPosition').value=old?.position||'';
+  $('personnelDate').value=old?.actionDate||today();
+  $('personnelEmployeeDepartment').innerHTML=personnelOptions(old?.employeeDepartment||'',true);
+  $('personnelPreparedDepartment').innerHTML=personnelOptions(old?.preparedDepartment||'');
+  $('personnelPreparedDepartment').value=old?.preparedDepartment||departments.find(x=>x.includes('الموارد البشرية'))||departments[0]||'';
+  $('personnelPreparedBy').value=old?.preparedBy||'';
+  $('personnelDetails').value=old?.details||'';
+  $('personnelDocumentUrl').value=old?.documentUrl||'';
+  $('personnelLocalFile').value='';
+  $('personnelAttachmentPreview').innerHTML=old?.localFileName?`المرفق المحفوظ على هذا الجهاز: <strong>${e(old.localFileName)}</strong>`:'لا يوجد مرفق محلي محفوظ';
+  $('personnelRemoveFileBox').hidden=!old?.localFileName;
+  $('personnelRemoveFile').checked=false;
+  $('personnelDeleteFromDialog').hidden=!old;
+  togglePersonnelType();
+  $('personnelDialog').showModal();
+}
+async function savePersonnelAction(){
+  if(workspaceMode!=='manager')return;
+  const id=editingPersonnelId||`EMP-ACTION-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const old=personnelActions[id]||{};
+  const type=$('personnelType').value;
+  const file=$('personnelLocalFile').files[0];
+  const documentUrl=$('personnelDocumentUrl').value.trim();
+  if(!['incentive','disciplinary'].includes(type)){notify('اختر نوع الإجراء',true);return;}
+  if(!$('personnelEmployee').value.trim()||!$('personnelPosition').value.trim()||!$('personnelDate').value||!$('personnelPreparedDepartment').value){notify('اسم الموظف والوظيفة والتاريخ والقسم المعدّ مطلوبة',true);return;}
+  if(documentUrl&&!safeUrl(documentUrl)){notify('ضع رابطاً صحيحاً يبدأ بـ https://',true);return;}
+  if(file&&file.size>PERSONNEL_MAX_FILE){notify('حجم الملف يتجاوز 8 ميغابايت',true);return;}
+  if(file&&!/\.(pdf|doc|docx|png|jpe?g|webp)$/i.test(file.name)){notify('نوع الملف غير مدعوم. استخدم PDF أو Word أو صورة',true);return;}
+  let localFileName=old.localFileName||'';
+  try{
+    if(file){await setPersonnelFile(id,file);localFileName=file.name;}
+    else if($('personnelRemoveFile').checked){await removePersonnelFile(id);localFileName='';}
+  }catch(err){notify('تعذّر حفظ المرفق: '+err.message,true);return;}
+  const now=stamp();
+  const record={
+    ...old,id,type,
+    disciplinaryLevel:type==='disciplinary'?$('disciplinaryLevel').value:'',
+    employeeName:$('personnelEmployee').value.trim(),
+    position:$('personnelPosition').value.trim(),
+    actionDate:$('personnelDate').value,
+    employeeDepartment:$('personnelEmployeeDepartment').value,
+    preparedDepartment:$('personnelPreparedDepartment').value,
+    preparedBy:$('personnelPreparedBy').value.trim(),
+    details:$('personnelDetails').value.trim(),
+    documentUrl,localFileName,
+    schoolYear:old.schoolYear||selectedYear,
+    createdAt:old.createdAt||now,
+    updatedAt:now,
+    deleted:false
+  };
+  const next={...personnelActions,[id]:record};
+  if(!saveLocal(PERSONNEL_STORE,next)){notify('تعذّر حفظ الإجراء على هذا الجهاز',true);return;}
+  personnelActions=next;
+  personnelTab=type;
+  $('personnelDialog').close();
+  render();
+  notify('تم حفظ الإجراء في سجل '+record.schoolYear+' محلياً');
+}
+function deletePersonnelAction(id){
+  const old=personnelActions[id];
+  if(workspaceMode!=='manager'||!old||old.deleted)return;
+  if(!confirm(`نقل الإجراء الخاص بالموظف «${old.employeeName}» إلى المحذوفات؟ يمكن استعادته لاحقاً.`))return;
+  const next={...personnelActions,[id]:{...old,deleted:true,deletedAt:stamp(),updatedAt:stamp()}};
+  if(!saveLocal(PERSONNEL_STORE,next)){notify('تعذّر حفظ الحذف',true);return;}
+  personnelActions=next;
+  if($('personnelDialog').open)$('personnelDialog').close();
+  render();notify('أُخفي الإجراء من السجل ويمكن استعادته');
+}
+function restorePersonnelAction(id){
+  const old=personnelActions[id];
+  if(workspaceMode!=='manager'||!old||!old.deleted)return;
+  const next={...personnelActions,[id]:{...old,deleted:false,deletedAt:'',updatedAt:stamp()}};
+  if(!saveLocal(PERSONNEL_STORE,next)){notify('تعذّرت الاستعادة',true);return;}
+  personnelActions=next;
+  render();notify('تمت استعادة الإجراء');
+}
+async function downloadPersonnelFile(id){
+  try{
+    const record=personnelActions[id];
+    if(!record||!record.localFileName)throw Error('لا يوجد مرفق محفوظ');
+    const saved=await getPersonnelFile(id);
+    if(!saved?.blob)throw Error('الملف غير موجود على هذا الجهاز، ربما أُنشئ على جهاز آخر أو حُذفت بيانات المتصفح');
+    const fileUrl=URL.createObjectURL(saved.blob);
+    const link=document.createElement('a');
+    link.href=fileUrl;link.download=saved.name||record.localFileName;
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(fileUrl),2000);
+  }catch(err){notify(err.message,true);}
+}
+
 function render(){
   setWorkspaceDisplay();
   $('content').dataset.theme=view==='department'?deptTheme(department):'neutral';
@@ -465,6 +699,7 @@ function render(){
   else if(view==='building') $('content').innerHTML=buildingMap();
   else if(view==='departments') $('content').innerHTML=`<section class="hero"><h2>الأقسام الإدارية</h2><p>كل قسم بلونه، مع إمكانية إضافة أعمال وتوثيق تقارير.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}<div class="button-row"><h2>أقسام المؤسسة</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}`;
   else if(view==='jobs') $('content').innerHTML=jobsPage();
+  else if(view==='personnel') $('content').innerHTML=personnelPage();
   else if(view==='allTasks'){$('content').innerHTML=`<section class="hero"><h2>جميع أعمال الإدارة</h2><p>تصفية الأعمال حسب دوريتها وحالتها، مع اختيار السنة الدراسية.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(mainList())}<div class="button-row"><span></span><button type="button" class="outline" data-view="trash">الأعمال المحذوفة (${deletedTasks().length})</button></div>${workspaceMode==='manager'?`<p class="manager-help">اختر «تعديل» أو «حذف» تحت اسم أي عمل. اضغط «النوع ⌄» في رأس الجدول لاختيار أكثر من دورية.</p>`:''}${taskArea(mainList(),true)}`;}
   else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${workspaceMode==='manager'?`<p class="manager-help">✎ <strong>تعديل</strong> أو ✕ <strong>حذف</strong> موجودان تحت اسم كل عمل مباشرةً. الحذف قابل للاستعادة من «الأعمال المحذوفة»، ولا يمسّ تقاريره المؤرشفة.</p>`:''}${taskArea(list,true)}`;}
   else if(view==='calendar') {$('content').innerHTML=`${yearIntro()}<div class="panel"><div class="actions"><button class="outline" data-action="ics">تصدير المواعيد المؤرّخة ICS</button></div><div class="months"><button data-month="" class="${!month?'active':''}">كل الأشهر</button>${MONTHS.map(m=>`<button data-month="${e(m)}" class="${month===m?'active':''}">${e(m)}</button>`).join('')}</div></div>${taskArea(mainList())}`;}
@@ -473,7 +708,7 @@ function render(){
   else if(view==='trash')$('content').innerHTML=trashPage();
   else if(view==='settings')renderSettings();
 }
-function navigate(target){view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
+function navigate(target){if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة لعرض المدير فقط في النسخة التجريبية',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
 
 function openTask(id){
   selectedTask=byId(id);if(!selectedTask)return;
@@ -675,7 +910,7 @@ function deleteJob(){
 }
 
 function download(name,text,mime){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:mime}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function backup(){download('jinan-director-backup-v5.json',JSON.stringify({changes,customTasks,jobs,pending,config,selectedYear,activatedYears,reportArchive,exportedAt:stamp()},null,2),'application/json');}
+function backup(){download('jinan-director-backup-v5.json',JSON.stringify({changes,customTasks,jobs,pending,config,selectedYear,activatedYears,reportArchive,personnelActions,exportedAt:stamp()},null,2),'application/json');}
 async function restore(file){
   if(!file)return;
   try{
@@ -685,8 +920,9 @@ async function restore(file){
     changes=data.changes;customTasks=data.customTasks||{};jobs=data.jobs||{};pending=data.pending||[];
     activatedYears={...{[BASE_YEAR]:true},...(data.activatedYears||{})};
     reportArchive=data.reportArchive||{};
+    personnelActions=data.personnelActions||{};
     if(SCHOOL_YEARS.includes(data.selectedYear))selectedYear=data.selectedYear;
-    if(![saveLocal(STORE,changes),saveLocal(EXTRA_STORE,customTasks),saveLocal(JOB_STORE,jobs),saveLocal(PENDING_STORE,pending),saveLocal(ACTIVE_YEARS_STORE,activatedYears),saveLocal(ARCHIVE_STORE,reportArchive),saveLocal(YEAR_STORE,selectedYear)].every(Boolean))throw Error('تعذّر حفظ جزء من النسخة المستوردة');
+    if(![saveLocal(STORE,changes),saveLocal(EXTRA_STORE,customTasks),saveLocal(JOB_STORE,jobs),saveLocal(PENDING_STORE,pending),saveLocal(ACTIVE_YEARS_STORE,activatedYears),saveLocal(ARCHIVE_STORE,reportArchive),saveLocal(PERSONNEL_STORE,personnelActions),saveLocal(YEAR_STORE,selectedYear)].every(Boolean))throw Error('تعذّر حفظ جزء من النسخة المستوردة');
     buildTasks();render();notify('استُعيدت النسخة الاحتياطية محلياً');
   }catch(err){notify(err.message,true);}
 }
@@ -906,6 +1142,11 @@ async function syncCloud({silent=false,interactive=true}={}){
 /* ============= جميع أحداث الواجهة ============= */
 document.addEventListener('click',async ev=>{
   const btn=ev.target.closest('button');if(!btn)return;
+  if(btn.dataset.personnelTab){personnelTab=btn.dataset.personnelTab;personnelDisciplineFilter='';personnelShowDeleted=false;render();return;}
+  if(btn.dataset.personnelEdit){openPersonnelDialog(btn.dataset.personnelEdit);return;}
+  if(btn.dataset.personnelDelete){deletePersonnelAction(btn.dataset.personnelDelete);return;}
+  if(btn.dataset.personnelRestore){restorePersonnelAction(btn.dataset.personnelRestore);return;}
+  if(btn.dataset.personnelFile){await downloadPersonnelFile(btn.dataset.personnelFile);return;}
   if(btn.dataset.visualZoom) {
     const img=$('visualDocumentImage');
     if(!img)return;
@@ -949,6 +1190,8 @@ document.addEventListener('click',async ev=>{
   if(btn.dataset.close){$(btn.dataset.close)?.close();return;}
   switch(btn.dataset.action){
     case 'newTask':openNewTask(null,view==='department'?department:'');break;
+    case 'addPersonnel':openPersonnelDialog();break;
+    case 'clearPersonnelFilters':personnelSearch='';personnelDeptFilter='';personnelFrom='';personnelTo='';personnelDisciplineFilter='';personnelShowDeleted=false;render();break;
     case 'activateYear':activateYear();break;
     case 'clearArchiveFilters':archiveDepartment='';archiveTaskId='';archiveFrom='';archiveTo='';archiveKind='';archiveYear='';render();break;
     case 'addJob':openJob();break;
@@ -964,9 +1207,22 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('input',ev=>{
   if(ev.target.id==='search'){search=ev.target.value;updateRows();}
+  if(ev.target.id==='personnelSearch'){personnelSearch=ev.target.value;personnelUpdateResults();return;}
   if(ev.target.id==='jobSearch'){const cursor=ev.target.selectionStart;jobSearch=ev.target.value;render();const input=$('jobSearch');if(input){input.focus();input.setSelectionRange(cursor,cursor);}}
 });
 document.addEventListener('change',ev=>{
+  const personnelFields={personnelDeptFilter:'personnelDeptFilter',personnelFrom:'personnelFrom',personnelTo:'personnelTo',personnelDisciplineFilter:'personnelDisciplineFilter'};
+  if(personnelFields[ev.target.id]){
+    const key=personnelFields[ev.target.id];
+    if(key==='personnelDeptFilter')personnelDeptFilter=ev.target.value;
+    if(key==='personnelFrom')personnelFrom=ev.target.value;
+    if(key==='personnelTo')personnelTo=ev.target.value;
+    if(key==='personnelDisciplineFilter')personnelDisciplineFilter=ev.target.value;
+    render();return;
+  }
+  if(ev.target.id==='personnelShowDeleted'){personnelShowDeleted=ev.target.checked;render();return;}
+  if(ev.target.id==='personnelType'){togglePersonnelType();return;}
+
   if(ev.target.id==='schoolYearSelect'){changeYear(ev.target.value);return;}
   const archiveFilters={archiveYear:'archiveYear',archiveDepartment:'archiveDepartment',archiveTask:'archiveTaskId',archiveKind:'archiveKind',archiveFrom:'archiveFrom',archiveTo:'archiveTo'};
   if(archiveFilters[ev.target.id]){
@@ -981,6 +1237,7 @@ document.addEventListener('change',ev=>{
   }
   if(ev.target.id==='workspaceMode'){
     workspaceMode=ev.target.value==='employee'?'employee':'manager';
+    if(workspaceMode==='employee'&&view==='personnel')view='dashboard';
     saveLocal(MODE_STORE,workspaceMode);
     render();
   }
@@ -1014,6 +1271,8 @@ $('deleteCustomTask').addEventListener('click',deleteCustomTask);
 $('deleteTaskFromDetails').addEventListener('click',()=>{if(selectedTask)deleteTaskById(selectedTask.id);});
 $('jobForm').addEventListener('submit',ev=>{ev.preventDefault();if(saveJob()){$('jobDialog').close();render();notify('تم حفظ بطاقة الوصف الوظيفي');}});
 $('deleteJob').addEventListener('click',deleteJob);
+$('personnelForm').addEventListener('submit',ev=>{ev.preventDefault();void savePersonnelAction();});
+$('personnelDeleteFromDialog').addEventListener('click',()=>{if(editingPersonnelId)deletePersonnelAction(editingPersonnelId);});
 
 (async function initialize(){
   try{

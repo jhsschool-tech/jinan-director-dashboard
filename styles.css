@@ -346,3 +346,47 @@ button:disabled {cursor:not-allowed;opacity:.5}
 .no-matches{padding:25px;text-align:center;color:#5d7786;white-space:normal}
 @media(max-width:650px){.task-title-column{min-width:225px}.period-check-label{min-width:calc(50% - 5px)}.multi-period-panel{padding:11px}.multi-period-heading{display:block}}
 @media print{.task-admin-actions,.type-header-filter,.multi-period-panel{display:none!important}}
+
+
+/* ===========================================================
+   الإصدار 8 — سجل التحفيز والإجراءات التأديبية (للمدير)
+   =========================================================== */
+#personnelNav[hidden],#disciplinaryLevelBox[hidden],#personnelRemoveFileBox[hidden]{display:none!important}
+.personnel-counters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 22px}
+.personnel-counter{background:#fff;border:1px solid var(--line);border-radius:12px;padding:17px 20px;border-right:5px solid #64788b;box-shadow:0 4px 15px #133e580a}
+.personnel-counter span{display:block;color:#637b8e;font-size:12px;font-weight:700}
+.personnel-counter strong{display:block;color:#143d59;font-size:29px;margin-top:3px}
+.personnel-counter.incentive{border-right-color:#32a46d}
+.personnel-counter.incentive strong{color:#208755}
+.personnel-counter.discipline{border-right-color:#d58735}
+.personnel-counter.discipline strong{color:#a96628}
+.personnel-headline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+.personnel-tabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.personnel-tab{background:#fff;border:1px solid #d2e2e9;border-radius:10px;padding:11px 19px;font-weight:800;font-size:13px;color:#26536d}
+.personnel-tab.active{background:#116a75;color:#fff;border-color:#116a75;box-shadow:0 4px 13px #146a7b26}
+.personnel-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.personnel-filters label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:800;color:#526e80}
+.personnel-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding:13px 0;margin-top:4px}
+.personnel-toolbar .muted{flex:1}
+.personnel-checkbox{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:12px;white-space:nowrap}
+.personnel-checkbox input,.personnel-remove-file input{width:16px;height:16px;accent-color:#167f83}
+.personnel-table{min-width:1040px}
+.personnel-table td{vertical-align:top}
+.personnel-table td strong{color:#203f56}
+.personnel-kind{display:inline-flex;padding:4px 10px;border-radius:7px;background:#e7f6ee;color:#267952;font-size:11px;font-weight:800}
+.personnel-kind.discipline{background:#fff0df;color:#a3591c}
+.personnel-files,.personnel-row-actions{display:flex;align-items:flex-start;gap:7px;flex-direction:column}
+.personnel-files .row-action{white-space:normal;text-align:right;max-width:180px;overflow-wrap:anywhere}
+.personnel-row-actions{flex-direction:row;flex-wrap:wrap}
+.personnel-deleted{opacity:.62}
+.personnel-empty{background:#f7fafc;border:1px dashed #c4d7e0;border-radius:12px;padding:40px;text-align:center;color:#607d8d;font-size:13px}
+#personnelDialog{border-top:5px solid #9763c8}
+#personnelDialog .dialog-heading h2{color:#53377d}
+#personnelDialog .form-grid label{margin:8px 0}
+#personnelDialog label input,#personnelDialog label select,#personnelDialog label textarea{margin-top:6px}
+.attachment-current{background:#f3f7fa;border:1px dashed #cddde7;border-radius:9px;padding:11px 14px;color:#486476;font-size:12px}
+.personnel-remove-file{display:flex!important;align-items:center;gap:8px}
+.personnel-remove-file input{margin:0!important;flex-shrink:0}
+@media(max-width:1100px){.personnel-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.personnel-counters{grid-template-columns:repeat(2,minmax(0,1fr))}.personnel-filters{grid-template-columns:1fr}.personnel-headline{align-items:stretch}.personnel-headline .primary{width:100%}.personnel-tab{flex:1;text-align:center}.personnel-toolbar{align-items:flex-start}.personnel-empty{padding:22px}}
+@media print{.personnel-row-actions,.personnel-headline>.primary,.personnel-toolbar,.personnel-filters{display:none!important}}
