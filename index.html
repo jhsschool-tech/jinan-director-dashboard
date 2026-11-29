@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102b43">
-  <meta name="jinan-build" content="9.0-integrated-report-forms">
+  <meta name="jinan-build" content="10.1-designer-shortcut">
   <title>منظومة أعمال المدير العام | ثانوية الجنان</title>
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
@@ -401,6 +401,13 @@ button:disabled {cursor:not-allowed;opacity:.5}
 @media print{.personnel-row-actions,.personnel-headline>.primary,.personnel-toolbar,.personnel-filters{display:none!important}}
 
 
+/* ظهور محرر النماذج بوضوح في وضع المدير */
+.designer-shortcut{background:#0f776d!important;border-color:#0f776d!important;color:white!important;font-weight:800}
+.designer-shortcut:hover{background:#075c55!important}
+#designerQuickAccess[hidden],#reportTemplatesNav[hidden]{display:none!important}
+.build-version{border:1px solid #d8e5ed;background:#f0f6f9;border-radius:999px;color:#4d7185;padding:4px 9px;font-size:10px;font-weight:800;white-space:nowrap}
+@media(max-width:650px){.build-version{display:inline-flex}.designer-shortcut{white-space:normal}}
+
 /* ========= النماذج الإلكترونية: نسخة محلية ========== */
 #reportInboxNav[hidden],#reportMineNav[hidden],#reportCatalogNav[hidden]{display:none!important}
 .rp-demo-warning{background:#fff8e9;color:#85601e;border:1px solid #f0dda8;padding:14px 18px;border-radius:12px;margin:14px 0 20px;line-height:2}
@@ -456,6 +463,41 @@ button:disabled {cursor:not-allowed;opacity:.5}
 @media(max-width:480px){.rp-template-grid,.rp-metrics,.rp-field-grid,.rp-filters{grid-template-columns:1fr}.rp-entry-table{min-width:780px}}
 @media print{.sidebar,.topbar,.rp-side,.rp-demo-warning,.rp-back-row,.rp-table-title button,.rp-stage-tabs,.rp-report-actions{display:none!important}.rp-layout{display:block}.rp-form-panel{border:0}.rp-entry-table{font-size:9px}}
 
+
+/* 9.1 — وصول مباشر لنماذج التقارير في جميع أوضاع العرض */
+.sidebar nav .reports-nav-spotlight{
+  background:#e5f7f2!important;color:#075e59!important;
+  font-weight:800!important;border-right:4px solid #35c0a6;
+}
+.sidebar nav .reports-nav-spotlight.active{background:#c5f0e5!important;color:#064c49!important}
+.top-actions .reports-quick{white-space:nowrap;background:#008d90;color:#fff}
+@media(max-width:650px){.top-actions .reports-quick{width:100%;order:-1;text-align:center}}
+
+/* محرّر تصميم نماذج التقارير — الإصدار 10 */
+.rp-designer-note{border-right:4px solid #168e91;background:#ecf8f8;padding:14px;border-radius:10px;line-height:2;margin-bottom:18px}
+.rp-designer-warning{border-right:4px solid #bd8732;background:#fff8e9;padding:12px 15px;border-radius:10px;margin:10px 0}
+.rp-designer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.rp-designer-field{display:flex;gap:8px;align-items:end;margin-bottom:9px}
+.rp-designer-field>label{flex:1;min-width:0;font-weight:700;font-size:12px}
+.rp-designer-field>label>input,.rp-designer-field>label>select,.rp-designer-field>label>textarea{margin-top:4px}
+.rp-designer-field .danger-outline{flex-shrink:0}
+.rp-designer-panel{border:1px solid #dbe5eb;background:#fff;border-radius:12px;padding:17px;margin-bottom:15px}
+.rp-designer-panel h3{margin:0 0 12px;font-size:15px}
+.rp-designer-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.rp-designer-tools{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
+.rp-designer-table{border:1px solid #dbe5eb;border-radius:12px;background:#fff;margin:11px 0;overflow:hidden}
+.rp-designer-table>summary{cursor:pointer;font-weight:800;padding:14px 18px;background:#f3f8fa;color:#1f485e}
+.rp-designer-table>div{padding:18px}
+.rp-designer-cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:10px 0}
+.rp-designer-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:10px 0;max-height:270px;overflow:auto}
+.rp-designer-rows label{font-size:11px;font-weight:600}
+.rp-designer-rows input{margin-top:4px}
+.rp-designer-actions{position:sticky;bottom:0;background:#fffffff2;backdrop-filter:blur(8px);border:1px solid #dbe5eb;border-radius:13px;padding:15px;display:flex;gap:10px;flex-wrap:wrap;z-index:5;box-shadow:0 -4px 25px #1e425115}
+.rp-designer-card{border:1px solid #e2e8ee;border-radius:12px;padding:16px;background:#fff}
+.rp-designer-card h3{margin:7px 0;font-size:14px}
+.rp-designer-card p{font-size:12px;color:#6c8393}
+.rp-designer-badge{font-size:11px;border-radius:50px;background:#e7f5f0;color:#136d51;padding:4px 10px;display:inline-block}
+@media(max-width:850px){.rp-designer-grid{grid-template-columns:1fr}}
 </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   
@@ -466,13 +508,14 @@ button:disabled {cursor:not-allowed;opacity:.5}
     <div class="brand"><span class="logo">ج</span><div><strong>ثانوية الجنان</strong><small>منظومة الإدارة العامة</small></div></div>
     <nav id="menu" aria-label="القائمة الرئيسية">
       <button data-view="dashboard" class="active">لوحة القيادة</button>
+      <button data-view="reportCatalog" id="reportCatalogNav" class="reports-nav-spotlight">📝 نماذج التقارير الإلكترونية</button>
+      <button data-view="reportMine" id="reportMineNav">تقاريري ومسوداتي</button>
+      <button data-view="reportInbox" id="reportInboxNav">التقارير الواردة <span id="reportInboxCount"></span></button>
+      <button data-view="reportTemplates" id="reportTemplatesNav">🛠️ إدارة تصميم النماذج</button>
       <button data-view="organization">الهيكلية الإدارية</button>
       <button data-view="building">خريطة المبنى والصفوف</button>
       <button data-view="departments">الأقسام الإدارية</button>
       <button data-view="personnel" id="personnelNav">إجراءات الموظفين</button>
-      <button data-view="reportInbox" id="reportInboxNav">التقارير الواردة <span id="reportInboxCount"></span></button>
-      <button data-view="reportCatalog" id="reportCatalogNav">نماذج التقارير الإلكترونية</button>
-      <button data-view="reportMine" id="reportMineNav">تقاريري ومسوداتي</button>
       <button data-view="allTasks">كل الأعمال والفلاتر</button>
       <button data-view="archive">أرشيف التقارير</button>
       <button data-view="trash">الأعمال المحذوفة</button>
@@ -482,12 +525,12 @@ button:disabled {cursor:not-allowed;opacity:.5}
       <button data-view="government">المعاملات الرسمية</button>
       <button data-view="settings">الإعدادات والربط مع Google</button>
     </nav>
-    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 9.0 — التقارير الإلكترونية</span></p>
+    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 10.1 — محرّر النماذج</span></p>
   </aside>
   <div class="workspace">
     <header class="topbar">
       <div><small>ثانوية الجنان / الإدارة العامة</small><h1 id="pageTitle">لوحة القيادة</h1></div>
-      <div class="top-actions"><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
+      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v10.1</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
           <label for="workspaceMode">وضع العمل</label>
           <select id="workspaceMode"><option value="manager">المدير</option><option value="employee">مسؤول القسم</option></select>
           <select id="workspaceDepartment" aria-label="القسم الذي تتابعه" hidden></select>
@@ -4094,7 +4137,7 @@ const SCOPE = {
 };
 const STATUSES = ['لم يُستلم','تم الاستلام','قيد المراجعة','مُقفل','متعثر'];
 const MONTHS = ['تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول','كانون الثاني','شباط','آذار','نيسان','أيار','حزيران'];
-const TITLES = {reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
+const TITLES = {reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
 const KIND_LABEL = {plan:'عمل سنوي',routine:'تقرير ثابت',oversight:'متابعة ورقابة',calendar:'روزنامة',government:'معاملة رسمية'};
 
 function loadLocal(key, fallback) {
@@ -4298,8 +4341,11 @@ function setWorkspaceDisplay(){
   $('refreshCloud').textContent='تحديث تقارير الأقسام من Google';
   $('personnelNav').hidden = workspaceMode !== 'manager';
   $('reportInboxNav').hidden=workspaceMode!=='manager';
+  $('reportTemplatesNav').hidden=workspaceMode!=='manager';
+  $('designerQuickAccess').hidden=workspaceMode!=='manager';
   $('reportMineNav').hidden=workspaceMode==='manager';
   $('reportCatalogNav').hidden=false;
+  $('reportsQuickAccess').textContent=workspaceMode==='manager'?'📝 نماذج التقارير الإلكترونية':'📝 تعبئة تقارير القسم';
   $('reportInboxCount').textContent=workspaceMode==='manager'&&reportPortal.count()?` (${reportPortal.count()})`:'';
 }
 
@@ -4761,7 +4807,7 @@ function render(){
     const central=tasks.filter(t=>t.kind==='calendar').slice(0,15);
     $('content').innerHTML=`<section class="hero"><h2>لوحة متابعة المدير العام</h2><p>الأعمال الأصلية من Word، مع روابط التقارير ووقت التسليم وملاحظات المدير وتذكيرات Google.</p></section>
       <div class="legend">بمجرد حفظ رابط التقرير داخل العمل يُسجّل وقت وصوله على الجهاز. لن يظهر لمستخدم آخر إلا بعد مزامنة البيانات باستخدام Google Sheets أو مشاركة النسخة الاحتياطية.</div>
-      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><button class="primary" data-view="reportInbox">فتح الوارد</button></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج قابلة للتعبئة (معاينة محلية فقط).</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ والإرسال التجريبي للمدير على نفس الجهاز.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
+      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج قابلة للتعبئة (معاينة محلية فقط).</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ والإرسال التجريبي للمدير على نفس الجهاز.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
       <div class="section-title"><h2>عينة من الروزنامة المركزية</h2></div><div class="panel">${table(central)}</div>`;
   } else if(view==='organization') $('content').innerHTML=organization();
   else if(view==='building') $('content').innerHTML=buildingMap();
@@ -4774,10 +4820,10 @@ function render(){
   else if(view==='routine'||view==='government') $('content').innerHTML=`<section class="hero"><h2>${TITLES[view]}</h2></section>${yearIntro()}${kpis(mainList())}${taskArea(mainList())}`;
   else if(view==='archive')$('content').innerHTML=archivePage();
   else if(view==='trash')$('content').innerHTML=trashPage();
-  else if(['reportCatalog','reportInbox','reportMine','reportDetail'].includes(view))$('content').innerHTML=reportPortal.page(view);
+  else if(['reportCatalog','reportInbox','reportMine','reportDetail','reportTemplates','reportBuilder'].includes(view))$('content').innerHTML=reportPortal.page(view);
   else if(view==='settings')renderSettings();
 }
-function navigate(target){if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة لعرض المدير فقط في النسخة التجريبية',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
+function navigate(target){if(['reportTemplates','reportBuilder'].includes(target)&&workspaceMode!=='manager'){notify('محرر تصميم النماذج متاح في وضع المدير فقط',true);return;}if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة لعرض المدير فقط في النسخة التجريبية',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
 
 function openTask(id){
   selectedTask=byId(id);if(!selectedTask)return;
@@ -5357,15 +5403,26 @@ const reportPortal = (() => {
   const DEPTS = {hr:HR,finance:FIN};
   let data = loadLocal(KEY, {reports:[]});
   if (!data || !Array.isArray(data.reports)) data={reports:[]};
+  data.schemaOverrides ||= {};
+  data.schemaHistory ||= {};
   let current='',stage=0,initialTask='',filterStatus='',filterDept='',filterFrom='',filterTo='',filterText='',reviewDraft='';
+  let designId='',designDraft=null,designOpenTable=-1;
   const clone=x=>JSON.parse(JSON.stringify(x));
+  // التقارير القديمة تبقى بنسخة تصميمها الأصلية مهما تغيّر النموذج لاحقاً.
+  let migrated=false;
+  for(const r of data.reports){
+    if(!r.templateSnapshot){const source=T.find(t=>t.id===r.templateId);if(source){r.templateSnapshot=clone(source);r.schemaRevision=1;migrated=true;}}
+  }
+  if(migrated)saveLocal(KEY,data);
   const fmt=s=>s ? stampView(s) : '—';
-  const template=id=>T.find(x=>x.id===id);
+  const originalTemplate=id=>T.find(x=>x.id===id);
+  const template=id=>data.schemaOverrides[id]?.schema || originalTemplate(id);
+  const reportTemplate=r=>r?.templateSnapshot || originalTemplate(r?.templateId);
   const record=id=>data.reports.find(r=>r.id===id);
   const isManager=()=>workspaceMode==='manager';
   const category=()=>workspaceDepartment===HR?'hr':workspaceDepartment===FIN?'finance':'';
   const validUser=r=>isManager() || (r.department===workspaceDepartment && r.schoolYear===selectedYear);
-  const visibleTemplates=()=>T.filter(t=>isManager() || t.department===category());
+  const visibleTemplates=()=>T.map(t=>template(t.id)).filter(t=>isManager() || t.department===category());
   const canEdit=r=>!isManager() && validUser(r) && ['draft','returned'].includes(r.status);
   const canReview=r=>isManager() && ['submitted','resubmitted'].includes(r.status);
   const inYear=r=>r.schoolYear===selectedYear;
@@ -5391,7 +5448,7 @@ const reportPortal = (() => {
     const list=yearCandidates(selectedYear).map(raw=>({...raw,...(changes[scopedKey(raw.id,selectedYear)]||{})})).filter(t=>!t.deleted&&t.department===dep);
     return `<option value="">غير مربوط بعمل محدد (يمكن ربطه لاحقاً)</option>${list.map(t=>`<option value="${e(t.id)}" ${chosen===t.id?'selected':''}>${e(t.title.slice(0,145))}</option>`).join('')}`;
   }
-  function reportTitle(r){return template(r.templateId)?.title||r.templateId;}
+  function reportTitle(r){return reportTemplate(r)?.title||r.templateId;}
   function reportRow(r){return `<article class="rp-report-row">
     <div class="rp-report-main"><span class="rp-code">${e(r.templateId)}</span><div><strong>${e(reportTitle(r))}</strong><small>${e(r.department)} · ${e(r.author||'اسم غير محدد')} · ${e(r.schoolYear)} · ${e(r.period||'دون فترة')}</small><small>${r.taskId?'مرتبط بعمل: '+e(r.taskTitle||r.taskId)+' · ':''} آخر تحديث: ${e(fmt(r.updatedAt))}</small></div></div>
     <div class="rp-report-actions">${status(r)}<button class="row-action" data-rp-open="${e(r.id)}">${isManager()?'فتح للمراجعة':'فتح التقرير'}</button></div></article>`;}
@@ -5399,8 +5456,8 @@ const reportPortal = (() => {
   function catalog(){
     if(!isManager()&&!category())return homeNav('نماذج التقارير','نماذج قسم المالية والموارد البشرية جاهزة للتعبئة.')+empty('القسم المحدد غير مدعوم حالياً','اختر الموارد البشرية أو الشؤون المالية والمحاسبة من أعلى الصفحة.');
     return homeNav('نماذج التقارير الإلكترونية',`${visibleTemplates().length} نموذجاً في ${selectedYear}. افتح نموذجاً لتعبئته داخل المنظومة.`)+`
-      <div class="rp-section-title"><h2>النماذج المتاحة</h2><div class="rp-actions"><button class="outline" data-view="reportMine">تقاريري</button>${isManager()?'<button class="outline" data-view="reportInbox">التقارير الواردة</button>':''}</div></div>
-      ${sourceNote()}<div class="rp-template-grid">${visibleTemplates().map(t=>`<article class="rp-template-card" data-category="${t.department}"><div class="rp-template-top"><span class="rp-code">${e(t.id)}</span><span>${departmentLabel(t)}</span></div><h3>${e(t.title)}</h3><p>${e(t.purpose||'النموذج المعتمد وفق المستند الأصلي.')}</p><div class="rp-template-foot"><small>${e(t.file||'')}</small>${isManager()?'<span class="muted">للتعبئة انتقل إلى وضع مسؤول القسم</span>':`<button class="primary" data-rp-new="${e(t.id)}">تعبئة التقرير</button>`}</div></article>`).join('')}</div>`;
+      <div class="rp-section-title"><h2>النماذج المتاحة</h2><div class="rp-actions">${isManager()?'<button class="primary" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button>':''}<button class="outline" data-view="reportMine">تقاريري</button>${isManager()?'<button class="outline" data-view="reportInbox">التقارير الواردة</button>':''}</div></div>
+      ${sourceNote()}<div class="rp-template-grid">${visibleTemplates().map(t=>`<article class="rp-template-card" data-category="${t.department}"><div class="rp-template-top"><span class="rp-code">${e(t.id)}</span><span>${departmentLabel(t)}</span></div><h3>${e(t.title)}</h3><p>${e(t.purpose||'النموذج المعتمد وفق المستند الأصلي.')}</p><div class="rp-template-foot"><small>${e(t.file||'')}</small>${isManager()?`<button class="primary" data-rp-design="${e(t.id)}">✎ تعديل تصميم النموذج</button>`:`<button class="primary" data-rp-new="${e(t.id)}">تعبئة التقرير</button>`}</div></article>`).join('')}</div>`;
   }
   function filterBar(includeDepartment){return `<div class="rp-filters"><label>بحث<input id="rpSearch" value="${e(filterText)}" placeholder="اسم التقرير أو المُعد أو العمل"></label><label>الحالة<select id="rpStatus"><option value="">جميع الحالات</option>${Object.entries(STATUS).filter(([k])=>k!=='draft'||!isManager()).map(([k,v])=>`<option value="${k}" ${filterStatus===k?'selected':''}>${v}</option>`).join('')}</select></label>${includeDepartment?`<label>القسم<select id="rpDepartment"><option value="">جميع الأقسام</option>${Object.values(DEPTS).map(d=>`<option value="${e(d)}" ${filterDept===d?'selected':''}>${e(d)}</option>`).join('')}</select></label>`:''}<label>من تاريخ<input type="date" id="rpFrom" value="${e(filterFrom)}"></label><label>إلى تاريخ<input type="date" id="rpTo" value="${e(filterTo)}"></label><button class="outline" data-rp-clear="1">إلغاء الفلاتر</button></div>`;}
   function inbox(){
@@ -5409,9 +5466,139 @@ const reportPortal = (() => {
     return homeNav('التقارير الواردة إلى المدير','تقارير الأقسام المرسلة للمراجعة، مع طلب التصحيح والاعتماد وأرشيف النسخ.')+`<div class="rp-section-title"><h2>وارد العام الدراسي ${e(selectedYear)}</h2><span class="rp-count">${list.length} تقرير</span></div>${filterBar(true)}<div id="rpResults">${list.length?list.map(reportRow).join(''):empty('لا توجد تقارير واردة بعد','اختر «مسؤول القسم» وأنشئ تقريراً تجريبياً، ثم أرسله للمراجعة.')}</div>`;
   }
   function mine(){const list=safeList(own());return homeNav(isManager()?'سجل التقارير الإلكترونية':'تقاريري ومسوداتي',isManager()?'الاطلاع على التقارير الإلكترونية حسب السنة الدراسية.':'مسوداتك وتقاريرك المرسلة والمُعادة للتعديل.')+`<div class="rp-section-title"><h2>${isManager()?'كل تقارير العام':'تقارير القسم'}</h2>${!isManager()?'<button class="primary" data-view="reportCatalog">+ تقرير جديد</button>':''}</div>${filterBar(isManager())}<div id="rpResults">${list.length?list.map(reportRow).join(''):empty('لا توجد تقارير محفوظة','يمكن إنشاء تقرير من صفحة نماذج التقارير.')}</div>`;}
+
+  /* ===== محرّر تصميم النماذج: خاص بواجهة المدير التجريبية ===== */
+  function designerList(){
+    if(!isManager())return empty('إدارة النماذج','اختر وضع المدير للمعاينة.');
+    const rows=T.map(base=>{const schema=template(base.id),override=data.schemaOverrides[base.id];
+      return `<article class="rp-designer-card"><span class="rp-code">${e(base.id)}</span> <span class="rp-designer-badge">${override?'معدّل — النسخة '+override.revision:'الأصل — النسخة 1'}</span>
+        <h3>${e(schema.title)}</h3><p>${e(departmentLabel(schema))} · ${(schema.tables||[]).length} جدول · ${(schema.extraFields||[]).length+(schema.fields||[]).length+(schema.selectFields||[]).length} حقل</p>
+        <button class="primary" data-rp-design="${e(base.id)}">تعديل خانات النموذج</button></article>`;}).join('');
+    return `<section class="hero"><h2>إدارة تصميم نماذج التقارير</h2><p>المدير يعدّل تصميم النماذج الـ24 دون تغيير الكود أو التقارير السابقة.</p></section>${guide()}
+      <div class="rp-designer-note"><strong>كيف تعمل التعديلات؟</strong> اختر النموذج، أضف أو احذف الخانات والأعمدة، ثم اضغط «اعتماد التصميم الجديد». التغيير يُستخدم في <strong>التقارير الجديدة فقط</strong>، ولا يغيّر تقارير محفوظة سابقاً. النماذج والتعديلات محفوظة على هذا المتصفح فقط.</div>
+      <div class="rp-template-grid">${rows}</div>`;
+  }
+  function startDesigner(id){
+    if(!isManager()){notify('محرّر النماذج متاح بوضع المدير فقط',true);return;}
+    const source=template(id);if(!source)return;
+    designId=id;designDraft=clone(source);designOpenTable=-1;view='reportBuilder';render();
+  }
+  const labelRow=(section,item,i)=>`<div class="rp-designer-field"><label>الخانة ${i+1}<input data-rp-design-field="${section},${i}" value="${e(item)}" placeholder="اسم الخانة"></label><button class="danger-outline" data-rp-design-remove-field="${section},${i}">حذف</button></div>`;
+  function designerPage(){
+    if(!isManager())return empty('تحرير تصميم النماذج','اختر وضع المدير.');
+    const t=designDraft;if(!t)return empty('لم تحدّد نموذجاً','افتح إدارة النماذج واختر نموذجاً.');
+    const rev=data.schemaOverrides[designId]?.revision||1;
+    return `<div class="rp-back-row"><button class="outline" data-view="reportTemplates">← جميع النماذج</button><span class="rp-designer-badge">${e(designId)} · النسخة ${rev} حالياً</span></div>
+      <section class="hero"><h2>تعديل تصميم: ${e(t.title)}</h2><p>حرّر خانات النص والقوائم والجداول ثم احفظ نسخة جديدة للاستخدام في التقارير المقبلة.</p></section>${guide()}
+      <div class="rp-designer-warning">التعديلات لا تطبّق على التقارير التي أُنشئت سابقاً، حتى لو كانت مسودات. التقارير الجديدة فقط تستخدم التصميم الجديد. هذه وظيفة تجريبية، وليست صلاحية دخول مؤمّنة.</div>
+      <section class="rp-designer-panel"><h3>معلومات النموذج</h3><div class="rp-designer-grid">
+        <label class="rp-label">عنوان التقرير<input data-rp-design-prop="title" value="${e(t.title)}" maxlength="250"></label>
+        <label class="rp-label">الغرض من التقرير<input data-rp-design-prop="purpose" value="${e(t.purpose||'')}"></label>
+      </div><p class="rp-hint">القسم: ${e(departmentLabel(t))} · مرجع النموذج الأصلي: ${e(t.file||'غير مسجل')}. لا يمكن تغيير القسم من هذا المحرّر.</p></section>
+      <div class="rp-designer-grid"><section class="rp-designer-panel"><div class="rp-designer-head"><h3>خانات النصوص والملاحظات</h3><button class="outline" data-rp-design-add-field="fields">+ خانة نصية</button></div>
+        ${(t.fields||[]).map((f,i)=>labelRow('fields',f,i)).join('')||'<p class="muted">لا توجد خانات نصية.</p>'}</section>
+        <section class="rp-designer-panel"><div class="rp-designer-head"><h3>خانات قرار المدير</h3><button class="outline" data-rp-design-add-field="managerFields">+ خانة للمدير</button></div>
+        ${(t.managerFields||[]).map((f,i)=>labelRow('managerFields',f,i)).join('')||'<p class="muted">لا توجد خانات مخصصة للمدير.</p>'}</section></div>
+      <section class="rp-designer-panel"><div class="rp-designer-head"><h3>حقول الموظف (نص، رقم، تاريخ، نص طويل، رابط)</h3><button class="outline" data-rp-design-add-extra="1">+ إضافة حقل</button></div>
+        ${(t.extraFields||[]).map(([name,type],i)=>`<div class="rp-designer-field"><label>اسم الحقل<input data-rp-design-extra="${i},0" value="${e(name)}"></label><label style="max-width:170px">نوع الحقل<select data-rp-design-extra="${i},1">
+          ${[['text','نص قصير'],['textarea','نص طويل'],['number','رقم'],['date','تاريخ'],['email','بريد إلكتروني'],['url','رابط']].map(([k,v])=>`<option value="${k}" ${type===k?'selected':''}>${v}</option>`).join('')}</select></label><button class="danger-outline" data-rp-design-del-extra="${i}">حذف</button></div>`).join('')||'<p class="muted">لا توجد حقول إضافية.</p>'}</section>
+      <section class="rp-designer-panel"><div class="rp-designer-head"><h3>قوائم الاختيار</h3><button class="outline" data-rp-design-add-select="1">+ إضافة قائمة</button></div>
+        ${(t.selectFields||[]).map((x,i)=>`<div class="rp-designer-field"><label>عنوان القائمة<input data-rp-design-select-label="${i}" value="${e(x.label)}"></label><label>الخيارات (افصل بينها بفاصلة أو سطر)<textarea rows="2" data-rp-design-select-options="${i}">${e((x.options||[]).join('، '))}</textarea></label><button class="danger-outline" data-rp-design-del-select="${i}">حذف</button></div>`).join('')||'<p class="muted">لا توجد قوائم اختيار.</p>'}</section>
+      <div class="rp-designer-head"><h2>جداول التقرير (${t.tables.length})</h2><button class="primary" data-rp-design-add-table="1">+ إضافة جدول</button></div>
+      ${t.tables.map((tb,ti)=>`<details class="rp-designer-table" ${designOpenTable===ti?'open':''}><summary>جدول ${ti+1}: ${e(tb.caption||tb.headers.join(' — '))} · ${tb.headers.length} أعمدة · ${tb.rows.length} صفوف</summary><div>
+        <div class="rp-designer-head"><label class="rp-label" style="flex:1">عنوان الجدول<input data-rp-design-caption="${ti}" value="${e(tb.caption||'')}"></label><button class="danger-outline" data-rp-design-del-table="${ti}">حذف الجدول</button></div>
+        <label class="rp-label"><input type="checkbox" data-rp-design-allow-add="${ti}" ${tb.allowAdd?'checked':''} style="width:auto"> السماح للموظف بإضافة صفوف عند التعبئة</label>
+        <div class="rp-designer-head"><h3>الأعمدة</h3><button class="outline" data-rp-design-add-col="${ti}">+ عمود</button></div>
+        <div class="rp-designer-cols">${tb.headers.map((h,ci)=>`<div class="rp-designer-field"><label>عمود ${ci+1}<input data-rp-design-column="${ti},${ci}" value="${e(h)}"></label><button class="danger-outline" title="حذف العمود" data-rp-design-del-col="${ti},${ci}">×</button></div>`).join('')}</div>
+        <div class="rp-designer-head"><h3>عناوين الصفوف الأساسية</h3><button class="outline" data-rp-design-add-row="${ti}">+ صف</button></div>
+        <p class="rp-hint">هذه العناوين تملأ العمود الأول تلقائياً. بقية الخانات يعبّئها الموظف في التقرير.</p>
+        <div class="rp-designer-rows">${tb.rows.map((r,ri)=>`<div class="rp-designer-field"><label>صف ${ri+1}<input data-rp-design-row="${ti},${ri}" value="${e(r[0]||'')}"></label><button class="danger-outline" data-rp-design-del-row="${ti},${ri}" title="حذف الصف">×</button></div>`).join('')}</div>
+        ${t.calc&&ti===0?'<div class="rp-designer-warning">تنبيه: إضافة أو حذف عمود في الجدول المحسوب سيوقف حساباته التلقائية في النسخة الجديدة فقط، تجنباً لنتائج خاطئة.</div>':''}
+      </div></details>`).join('')}
+      <div class="rp-designer-actions"><button class="primary" data-rp-design-save="1">✓ اعتماد التصميم الجديد</button>
+        <button class="outline" data-rp-design-cancel="1">إلغاء التعديلات</button>
+        <button class="outline" data-rp-design-undo="${e(designId)}" ${!(data.schemaHistory[designId]||[]).length?'disabled':''}>استعادة الإصدار السابق</button>
+        <button class="danger-outline" data-rp-design-reset="${e(designId)}" ${!data.schemaOverrides[designId]?'disabled':''}>استعادة النموذج الأصلي</button></div>`;
+  }
+  function syncDesign(action,button){
+    if(!isManager()||!designDraft)return;
+    const d=designDraft;
+    if(action==='add-field'){d[button.dataset.rpDesignAddField]||=[];d[button.dataset.rpDesignAddField].push('خانة جديدة');}
+    else if(action==='remove-field'){const [k,idx]=button.dataset.rpDesignRemoveField.split(',');d[k].splice(+idx,1);}
+    else if(action==='add-extra'){d.extraFields||=[];d.extraFields.push(['حقل جديد','text']);}
+    else if(action==='del-extra'){d.extraFields.splice(+button.dataset.rpDesignDelExtra,1);}
+    else if(action==='add-select'){d.selectFields||=[];d.selectFields.push({key:'قائمة جديدة',label:'قائمة جديدة',options:['نعم','لا']});}
+    else if(action==='del-select'){d.selectFields.splice(+button.dataset.rpDesignDelSelect,1);}
+    else if(action==='add-table'){const i=d.tables.length;d.tables.push({caption:'جدول جديد',headers:['البند','القيمة'],rows:[['','','']],allowAdd:true});if(d.stageTabs?.length)d.stageTabs[0].tables.push(i);designOpenTable=i;}
+    else if(action==='del-table'){
+      const i=+button.dataset.rpDesignDelTable;
+      if(d.stageTabs&&d.tables.length<=1){notify('نموذج المراحل يحتاج جدولاً واحداً على الأقل.',true);return;}
+      if(!confirm('حذف الجدول من النموذج الجديد؟ التقارير السابقة لن تتأثر.'))return;
+      d.tables.splice(i,1);
+      if(d.stageTabs)d.stageTabs.forEach(x=>x.tables=x.tables.filter(n=>n!==i).map(n=>n>i?n-1:n));
+      if(d.managerCells)d.managerCells=d.managerCells.filter(x=>x.table!==i).map(x=>({...x,table:x.table>i?x.table-1:x.table}));
+      if(i===0)delete d.calc;
+      designOpenTable=Math.max(0,Math.min(i,d.tables.length-1));
+    }
+    else if(action==='add-col'){
+      const ti=+button.dataset.rpDesignAddCol,tb=d.tables[ti];tb.headers.push('عمود جديد');tb.rows.forEach(r=>r.push(''));
+      if(ti===0)delete d.calc;
+      designOpenTable=ti;
+    }
+    else if(action==='del-col'){
+      const [ti,ci]=button.dataset.rpDesignDelCol.split(',').map(Number),tb=d.tables[ti];
+      if(tb.headers.length<2){notify('يجب إبقاء عمود واحد على الأقل.',true);return;}
+      if(!confirm('هل تريد حذف هذا العمود من تصميم التقارير الجديدة؟'))return;
+      tb.headers.splice(ci,1);tb.rows.forEach(r=>r.splice(ci,1));
+      if(d.managerCells)d.managerCells=d.managerCells.filter(x=>x.table!==ti||x.column!==ci).map(x=>({...x,column:x.table===ti&&x.column>ci?x.column-1:x.column}));
+      if(ti===0)delete d.calc;
+      designOpenTable=ti;
+    }
+    else if(action==='add-row'){const ti=+button.dataset.rpDesignAddRow,tb=d.tables[ti];tb.rows.push(tb.headers.map(()=>''));designOpenTable=ti;}
+    else if(action==='del-row'){const [ti,ri]=button.dataset.rpDesignDelRow.split(',').map(Number),tb=d.tables[ti];
+      if(tb.rows.length<=1){notify('يجب إبقاء صف واحد على الأقل.',true);return;}
+      tb.rows.splice(ri,1);designOpenTable=ti;
+    }
+    render();
+  }
+  function validateDraft(t){
+    if(!t.title?.trim())return 'اسم التقرير مطلوب';
+    // بعض النماذج الأصلية لا تحتوي جداول، بل ملحقاً أو خانات سردية فقط.
+    if([...(t.fields||[]),...(t.managerFields||[]),...(t.extraFields||[]).map(x=>x[0]),...(t.selectFields||[]).map(x=>x.label)].some(x=>!String(x||'').trim()))return 'لا يجوز ترك اسم خانة فارغاً';
+    for(const tb of t.tables){if(!tb.headers?.length||!tb.rows?.length)return 'كل جدول يحتاج عموداً وصفاً على الأقل';if(tb.headers.some(h=>!h.trim()))return 'لا يجوز ترك عنوان عمود فارغاً';}
+    const keys=[...(t.fields||[]),...(t.managerFields||[]),...(t.extraFields||[]).map(x=>x[0]),...(t.selectFields||[]).map(x=>x.label)].map(x=>x.trim());
+    if(new Set(keys).size!==keys.length)return 'هناك خانات مكررة بالاسم؛ أعطِ كل خانة اسماً مختلفاً.';
+    for(const def of t.selectFields||[]){if(!def.options.length)return 'كل قائمة اختيار تحتاج خياراً واحداً على الأقل';def.key=def.label.trim();}
+    return '';
+  }
+  function saveDesign(){
+    if(!isManager()||!designDraft)return;
+    const error=validateDraft(designDraft);if(error){notify(error,true);return;}
+    if(!confirm('اعتماد تصميم جديد للنموذج '+designId+'؟ يطبّق فقط على التقارير التي تُنشأ بعد الآن.'))return;
+    const id=designId,prev=data.schemaOverrides[id],history=data.schemaHistory[id]||[];
+    const latest=clone(designDraft);latest.title=latest.title.trim();
+    const next=clone(data);next.schemaOverrides[id]={schema:latest,revision:(prev?.revision||1)+1,updatedAt:stamp()};
+    next.schemaHistory[id]=[...history,{schema:clone(template(id)),revision:prev?.revision||1,at:stamp()}].slice(-15);
+    if(!saveLocal(KEY,next)){notify('لم يُحفظ التصميم؛ لا تغيّر الصفحة قبل تصدير النسخة.',true);return;}
+    data=next;designDraft=null;designId='';view='reportTemplates';render();notify('تم حفظ نسخة جديدة من النموذج للتقارير المقبلة.');
+  }
+  function restoreDesign(id,original=false){
+    if(!isManager()||!originalTemplate(id))return;
+    const last=(data.schemaHistory[id]||[]).at(-1);
+    if(!original&&!last){notify('لا توجد نسخة تصميم سابقة.',true);return;}
+    if(!original&&!confirm('استعادة التصميم السابق للتقارير الجديدة؟'))return;
+    if(original&&!confirm('استعادة تصميم النموذج الأصلي؟ ستبقى التقارير السابقة كما هي.'))return;
+    const next=clone(data),prev=data.schemaOverrides[id],history=next.schemaHistory[id]||[];
+    if(original){if(prev)history.push({schema:clone(template(id)),revision:prev.revision,at:stamp()});
+      next.schemaOverrides[id]={schema:clone(originalTemplate(id)),revision:(prev?.revision||1)+1,updatedAt:stamp()};
+      next.schemaHistory[id]=history.slice(-15);
+    } else {next.schemaHistory[id]=history.slice(0,-1);next.schemaOverrides[id]={schema:clone(last.schema),revision:(prev?.revision||1)+1,updatedAt:stamp()};}
+    if(!saveLocal(KEY,next)){notify('فشل حفظ استعادة التصميم',true);return;}
+    data=next;designId=id;designDraft=clone(template(id));designOpenTable=-1;view='reportBuilder';render();notify('تمت استعادة التصميم للتقارير الجديدة.');
+  }
   function create(id){const t=template(id);if(!t || isManager() || t.department!==category()){notify('اختر وضع مسؤول القسم الصحيح لبدء التقرير.',true);return;}
     const target=initialTask&&tasks.find(x=>x.id===initialTask&&x.department===DEPTS[t.department]);
-    const r={id:`JR-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,templateId:id,department:DEPTS[t.department],schoolYear:selectedYear,taskId:target?.id||'',taskTitle:target?.title||'',author:'',period:t.periodDefault||'',date:today(),attachmentUrl:'',activity:'',extra:{},selections:{},managerNarrative:{},status:'draft',tables:t.tables.map(tb=>tb.rows.map(row=>({values:clone(row),added:false}))),narrative:Object.fromEntries((t.fields||[]).map(f=>[f,''])),history:[],reviews:[],createdAt:stamp(),updatedAt:stamp(),submittedAt:null,approvedAt:null,touched:false};
+    const r={id:`JR-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,templateId:id,templateSnapshot:clone(t),schemaRevision:data.schemaOverrides[id]?.revision||1,department:DEPTS[t.department],schoolYear:selectedYear,taskId:target?.id||'',taskTitle:target?.title||'',author:'',period:t.periodDefault||'',date:today(),attachmentUrl:'',activity:'',extra:{},selections:{},managerNarrative:{},status:'draft',tables:t.tables.map(tb=>tb.rows.map(row=>({values:clone(row),added:false}))),narrative:Object.fromEntries((t.fields||[]).map(f=>[f,''])),history:[],reviews:[],createdAt:stamp(),updatedAt:stamp(),submittedAt:null,approvedAt:null,touched:false};
     data.reports.push(r);if(save()){current=r.id;stage=0;view='reportDetail';initialTask='';render();notify('تم إنشاء مسودة جديدة على هذا الجهاز.');}
   }
   function number(s){if(!String(s??'').trim())return null;const n=Number(String(s).replace(/[,%\s]/g,''));return Number.isFinite(n)?n:null;}
@@ -5433,7 +5620,7 @@ const reportPortal = (() => {
       return `<td>${fixed?`<strong>${e(v)}</strong>`:`<input class="rp-cell" data-rp-ti="${ti}" data-rp-ri="${ri}" data-rp-ci="${ci}" value="${e(v)}" aria-label="${e(spec.headers[ci])} الصف ${ri+1}" ${allowed?'':'readonly'} ${calc?'title="حساب تلقائي"':''}>`}</td>`;}).join('')}${edit&&spec.allowAdd?`<td>${row.added?`<button class="rp-del-row" data-rp-del-row="${ti},${ri}" title="حذف الصف">×</button>`:''}</td>`:''}</tr>`).join('')}</tbody></table></div>${t.sectionNotes?.[ti]?`<p class="rp-hint">${e(t.sectionNotes[ti])}</p>`:''}</section>`;
   }
   function extraFields(t,r){const edit=canEdit(r);const items=[];
-    for(const [label,type] of t.extraFields||[])items.push(`<label class="rp-label">${e(label)}<input data-rp-extra="${e(label)}" type="${type==='date'?'date':'text'}" value="${e(r.extra?.[label]||'')}" ${edit?'':'readonly'}></label>`);
+    for(const [label,type] of t.extraFields||[])items.push(`<label class="rp-label">${e(label)}${type==='textarea'?`<textarea data-rp-extra="${e(label)}" rows="3" ${edit?'':'readonly'}>${e(r.extra?.[label]||'')}</textarea>`:`<input data-rp-extra="${e(label)}" type="${['date','number','email','url'].includes(type)?type:'text'}" value="${e(r.extra?.[label]||'')}" ${edit?'':'readonly'}>`}</label>`);
     for(const def of t.selectFields||[])items.push(`<label class="rp-label">${e(def.label)}<select data-rp-select="${e(def.key)}" ${edit?'':'disabled'}><option value="">اختر</option>${def.options.map(v=>`<option ${r.selections?.[def.key]===v?'selected':''} value="${e(v)}">${e(v)}</option>`).join('')}</select></label>`);
     return items.length?`<section class="rp-form-section"><h3>معلومات إضافية</h3><div class="rp-field-grid">${items.join('')}</div></section>`:'';
   }
@@ -5446,9 +5633,9 @@ const reportPortal = (() => {
   function audit(r){const items=[...(r.history||[]).map(h=>({at:h.at,kind:h.type==='resubmitted'?'إعادة تسليم التقرير':'إرسال التقرير',details:'نسخة '+h.number})),...(r.reviews||[]).map(h=>({at:h.at,kind:h.action==='return'?'طلب تعديل':h.action==='approve'?'اعتماد المدير (تجريبي)':'تعليق المدير',details:h.comment||''}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     return `<section class="rp-form-section"><h3>سجل المراسلات والنسخ</h3>${items.length?items.map(h=>`<div class="rp-audit"><strong>${e(h.kind)}</strong><time>${e(fmt(h.at))}</time><p>${e(h.details)}</p></div>`).join(''):'<p class="muted">لم يُرسل هذا التقرير بعد.</p>'}</section>`;
   }
-  function detail(){const r=record(current);if(!r)return empty('التقرير غير موجود','ارجع إلى صفحة النماذج.');if(!validUser(r))return empty('لا توجد صلاحية معاينة','انتقل إلى القسم الملائم في وضع الموظف.');const t=template(r.templateId),edit=canEdit(r),review=canReview(r);
+  function detail(){const r=record(current);if(!r)return empty('التقرير غير موجود','ارجع إلى صفحة النماذج.');if(!validUser(r))return empty('لا توجد صلاحية معاينة','انتقل إلى القسم الملائم في وضع الموظف.');const t=reportTemplate(r),edit=canEdit(r),review=canReview(r);
     if(!t)return empty('النموذج غير موجود','');
-    return `<div class="rp-back-row"><button class="outline" data-view="${isManager()?'reportInbox':'reportMine'}">العودة إلى التقارير</button><span>${status(r)}</span></div><section class="hero"><h2>${e(t.title)}</h2><p>${e(r.department)} · ${e(r.schoolYear)} · ${e(r.id)}</p></section>${guide()}
+    return `<div class="rp-back-row"><button class="outline" data-view="${isManager()?'reportInbox':'reportMine'}">العودة إلى التقارير</button>${isManager()?`<button class="outline" data-rp-design="${e(r.templateId)}">✎ تعديل تصميم التقارير الجديدة</button>`:''}<span>${status(r)}</span></div><section class="hero"><h2>${e(t.title)}</h2><p>${e(r.department)} · ${e(r.schoolYear)} · ${e(r.id)} · إصدار النموذج ${e(r.schemaRevision||1)}</p></section>${guide()}
       <div class="rp-layout"><div class="rp-form-main"><section class="panel rp-entry-head"><h2>بيانات التقرير</h2><p class="muted">${e(t.purpose||'')}</p><div class="rp-field-grid"><label class="rp-label">اسم معدّ التقرير<input data-rp-meta="author" value="${e(r.author)}" ${edit?'':'readonly'} placeholder="الاسم الكامل"></label><label class="rp-label">الفترة التي يغطيها التقرير<input data-rp-meta="period" value="${e(r.period)}" ${edit?'':'readonly'} placeholder="الشهر أو الفترة"></label><label class="rp-label">تاريخ إعداد التقرير<input data-rp-meta="date" type="date" value="${e(r.date)}" ${edit?'':'readonly'}></label><label class="rp-label">العمل المرتبط بالتقرير<select data-rp-task="1" ${edit?'':'disabled'}>${taskOptions(r.department,r.taskId)}</select></label></div>${t.subheading?`<label class="rp-label">${e(t.subheading)}<input data-rp-meta="activity" value="${e(r.activity)}" ${edit?'':'readonly'}></label>`:''}${t.intro?`<div class="rp-hint">${e(t.intro)}</div>`:''}${t.sourceMethodology?`<div class="rp-hint">${e(t.sourceMethodology)}</div>`:''}</section>
       <section class="panel rp-form-panel">${extraFields(t,r)}${t.tables?.length?tables(t,r):'<p class="rp-hint">هذا النموذج يعتمد على مستند أو ملحق تفصيلي.</p>'}${t.attachmentHint?`<div class="rp-hint">${e(t.attachmentHint)}</div>`:''}<label class="rp-label">رابط الملحق التفصيلي أو ملف داعم (اختياري)<input data-rp-meta="attachmentUrl" type="url" value="${e(r.attachmentUrl||'')}" ${edit?'':'readonly'} placeholder="https://drive.google.com/..."></label>${narrative(t,r)}</section>
       ${isManager()?`<section class="panel rp-manager-review"><h2>مراجعة المدير العام</h2>${review?`<label class="rp-label">تعليق المدير وملاحظات التصحيح<textarea id="rpReviewText" rows="4" placeholder="اكتب ملاحظة للموظف أو سبب طلب التعديل...">${e(reviewDraft)}</textarea></label><div class="rp-actions"><button class="outline" data-rp-review="comment">حفظ تعليق</button><button class="outline" data-rp-review="return">طلب تعديل</button><button class="primary" data-rp-review="approve">اعتماد التقرير</button></div>`:'<p class="muted">لا توجد مراجعة نشطة؛ التقرير مسودة أو عاد للموظف أو تم اعتماده.</p>'}</section>`:''}${audit(r)}</div>
@@ -5465,12 +5652,19 @@ const reportPortal = (() => {
   function clearFilters(){filterText='';filterDept='';filterStatus='';filterFrom='';filterTo='';render();}
   function jumpTask(id){initialTask=id;view='reportCatalog';render();}
   function open(id){current=id;stage=0;reviewDraft='';view='reportDetail';render();}
-  function page(route){return route==='reportCatalog'?catalog():route==='reportInbox'?inbox():route==='reportMine'?mine():route==='reportDetail'?detail():catalog();}
+  function page(route){return route==='reportCatalog'?catalog():route==='reportInbox'?inbox():route==='reportMine'?mine():route==='reportDetail'?detail():route==='reportTemplates'?designerList():route==='reportBuilder'?designerPage():catalog();}
   function renderListOnly(){const box=$('rpResults');if(!box)return;const list=safeList(view==='reportInbox'?incoming():own());box.innerHTML=list.length?list.map(reportRow).join(''):empty('لا توجد نتائج مطابقة','جرّب تغيير التصفية.');}
   $('content').addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button)return;
     if(!Object.keys(button.dataset).some(k=>k.startsWith('rp')))return;
     event.stopPropagation();
+    if(button.dataset.rpDesign){startDesigner(button.dataset.rpDesign);return;}
+    if(button.dataset.rpDesignCancel){designDraft=null;designId='';view='reportTemplates';render();return;}
+    if(button.dataset.rpDesignSave){saveDesign();return;}
+    if(button.dataset.rpDesignUndo){restoreDesign(button.dataset.rpDesignUndo,false);return;}
+    if(button.dataset.rpDesignReset){restoreDesign(button.dataset.rpDesignReset,true);return;}
+    const designActions=[['rpDesignAddField','add-field'],['rpDesignRemoveField','remove-field'],['rpDesignAddExtra','add-extra'],['rpDesignDelExtra','del-extra'],['rpDesignAddSelect','add-select'],['rpDesignDelSelect','del-select'],['rpDesignAddTable','add-table'],['rpDesignDelTable','del-table'],['rpDesignAddCol','add-col'],['rpDesignDelCol','del-col'],['rpDesignAddRow','add-row'],['rpDesignDelRow','del-row']];
+    for(const [key,action] of designActions)if(button.dataset[key]!==undefined){syncDesign(action,button);return;}
     if(button.dataset.rpNew){create(button.dataset.rpNew);return;}
     if(button.dataset.rpOpen){open(button.dataset.rpOpen);return;}
     if(button.dataset.rpStage!==undefined){stage=Number(button.dataset.rpStage);render();return;}
@@ -5478,16 +5672,29 @@ const reportPortal = (() => {
     if(button.dataset.rpSend){submit(button.dataset.rpSend);return;}
     if(button.dataset.rpReview){review(button.dataset.rpReview);return;}
     if(button.dataset.rpSave){if(save())notify('حُفظ التقرير محلياً.');return;}
-    if(button.dataset.rpAddRow!==undefined){const r=record(current),t=template(r?.templateId);if(!r||!canEdit(r))return;const ti=Number(button.dataset.rpAddRow);if(!t.tables[ti]?.allowAdd)return;const row={values:t.tables[ti].headers.map(()=>''),added:true};const idx=r.tables[ti].findIndex(x=>/الإجمالي|الاجمالي|التكاليف الاجمالية|الفائض \/ العجز المتوقع/.test(String(x.values[0])));r.tables[ti].splice(idx>=0?idx:r.tables[ti].length,0,row);r.updatedAt=stamp();save();render();return;}
+    if(button.dataset.rpAddRow!==undefined){const r=record(current),t=reportTemplate(r);if(!r||!canEdit(r))return;const ti=Number(button.dataset.rpAddRow);if(!t.tables[ti]?.allowAdd)return;const row={values:t.tables[ti].headers.map(()=>''),added:true};const idx=r.tables[ti].findIndex(x=>/الإجمالي|الاجمالي|التكاليف الاجمالية|الفائض \/ العجز المتوقع/.test(String(x.values[0])));r.tables[ti].splice(idx>=0?idx:r.tables[ti].length,0,row);r.updatedAt=stamp();save();render();return;}
     if(button.dataset.rpDelRow){const r=record(current);if(!r||!canEdit(r))return;const [ti,ri]=button.dataset.rpDelRow.split(',').map(Number);if(!r.tables[ti]?.[ri]?.added)return;r.tables[ti].splice(ri,1);r.updatedAt=stamp();save();render();return;}
     if(button.dataset.rpPrint){window.print();return;}
-    if(button.dataset.rpExport){const r=record(current);if(r)blobDownload('jinan-electronic-report-'+r.id+'.json',JSON.stringify({report:r,template:template(r.templateId)},null,2));return;}
+    if(button.dataset.rpExport){const r=record(current);if(r)blobDownload('jinan-electronic-report-'+r.id+'.json',JSON.stringify({report:r,template:reportTemplate(r)},null,2));return;}
   });
   $('content').addEventListener('input',event=>{
-    const x=event.target;if(!['reportDetail','reportInbox','reportMine'].includes(view))return;
+    const x=event.target;
+    if(view==='reportBuilder'&&isManager()&&designDraft){
+      const d=designDraft;
+      if(x.hasAttribute('data-rp-design-prop')){d[x.dataset.rpDesignProp]=x.value;return;}
+      if(x.hasAttribute('data-rp-design-field')){const [key,idx]=x.dataset.rpDesignField.split(',');if(d[key])d[key][+idx]=x.value;return;}
+      if(x.hasAttribute('data-rp-design-extra')){const [idx,ci]=x.dataset.rpDesignExtra.split(',').map(Number);if(d.extraFields?.[idx])d.extraFields[idx][ci]=x.value;return;}
+      if(x.hasAttribute('data-rp-design-select-label')){const item=d.selectFields?.[+x.dataset.rpDesignSelectLabel];if(item)item.label=x.value;return;}
+      if(x.hasAttribute('data-rp-design-select-options')){const item=d.selectFields?.[+x.dataset.rpDesignSelectOptions];if(item)item.options=x.value.split(/[،,\n]/).map(v=>v.trim()).filter(Boolean);return;}
+      if(x.hasAttribute('data-rp-design-caption')){const tb=d.tables[+x.dataset.rpDesignCaption];if(tb)tb.caption=x.value;return;}
+      if(x.hasAttribute('data-rp-design-column')){const [ti,ci]=x.dataset.rpDesignColumn.split(',').map(Number);if(d.tables[ti])d.tables[ti].headers[ci]=x.value;return;}
+      if(x.hasAttribute('data-rp-design-row')){const [ti,ri]=x.dataset.rpDesignRow.split(',').map(Number);if(d.tables[ti]?.rows[ri])d.tables[ti].rows[ri][0]=x.value;return;}
+      return;
+    }
+    if(!['reportDetail','reportInbox','reportMine'].includes(view))return;
     if(x.id==='rpSearch'){filterText=x.value;renderListOnly();return;}
     if(x.id==='rpReviewText'){reviewDraft=x.value;return;}
-    const r=record(current),t=template(r?.templateId);if(!r||!t)return;
+    const r=record(current),t=reportTemplate(r);if(!r||!t)return;
     const edit=canEdit(r),manager=canReview(r);let changed=false;
     if(x.hasAttribute('data-rp-ti')){const ti=+x.dataset.rpTi,ri=+x.dataset.rpRi,ci=+x.dataset.rpCi, cell=r.tables[ti]?.[ri];if(!cell)return;const m=managerCell(t,ti,ci);if(!(edit&&!m&&!computed(t,ti,ci))&&!(manager&&m))return;cell.values[ci]=x.value;if(edit){calculate(t,cell,ti);for(let i=0;i<cell.values.length;i++)if(computed(t,ti,i)){const control=document.querySelector(`[data-rp-ti="${ti}"][data-rp-ri="${ri}"][data-rp-ci="${i}"]`);if(control)control.value=cell.values[i];}}changed=true;}
     else if(x.hasAttribute('data-rp-meta')&&edit){r[x.dataset.rpMeta]=x.value;changed=true;}
@@ -5498,7 +5705,12 @@ const reportPortal = (() => {
     if(changed){r.touched=true;r.updatedAt=stamp();save();}
   });
   $('content').addEventListener('change',event=>{
-    const x=event.target;if(!['reportDetail','reportInbox','reportMine'].includes(view))return;
+    const x=event.target;
+    if(view==='reportBuilder'&&isManager()&&designDraft){
+      if(x.hasAttribute('data-rp-design-allow-add')){const tb=designDraft.tables[+x.dataset.rpDesignAllowAdd];if(tb)tb.allowAdd=x.checked;}
+      return;
+    }
+    if(!['reportDetail','reportInbox','reportMine'].includes(view))return;
     if(x.id==='rpStatus')filterStatus=x.value;
     else if(x.id==='rpDepartment')filterDept=x.value;
     else if(x.id==='rpFrom')filterFrom=x.value;
@@ -5508,7 +5720,7 @@ const reportPortal = (() => {
     else return;
     renderListOnly();
   });
-  return {page,open,jumpTask,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
+  return {page,open,jumpTask,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
 })();
 
 
