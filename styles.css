@@ -315,3 +315,34 @@ button:disabled {cursor:not-allowed;opacity:.5}
 .deleted-item small{display:block;color:#6d8294;margin-top:5px}
 .deleted-item .quick-actions{margin-inline-start:auto}
 @media(max-width:650px){.deleted-item{align-items:stretch}.deleted-item .quick-actions{width:100%}.deleted-item .quick-actions button{flex:1}}
+
+/* ======================================================
+   الإصدار 7 — إجراءات المدير وفلتر الأنواع المتعدد
+   ====================================================== */
+.task-title-column{min-width:255px;max-width:520px;line-height:1.8}
+.task-title-column>b{display:block;font-size:12px;color:#1b3e54}
+.task-admin-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px}
+.task-admin-actions button{font-family:inherit;font-size:11px;font-weight:800;border-radius:7px;padding:5px 11px;border:1px solid transparent;white-space:nowrap}
+.task-inline-edit{background:#e7f2ff;color:#175a87;border-color:#c9dfef!important}
+.task-inline-delete{background:#fff0ed;color:#ac3e37;border-color:#f0cecb!important}
+.task-inline-edit:hover{background:#d9ebff}
+.task-inline-delete:hover{background:#ffe2db}
+.manager-help{background:#f0f8fa;border:1px solid #cbe5eb;border-right:4px solid #18aac0;border-radius:10px;padding:11px 15px;color:#28586e;font-size:12px;margin:0 0 15px}
+.type-table-heading{min-width:152px}
+.type-header-filter{background:#e5f4f5;color:#126572;border:1px solid #b9dce0;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:space-between;gap:13px;min-width:95px}
+.type-header-filter:hover,.type-header-filter[aria-expanded="true"]{background:#cde8ec;color:#0e5361;border-color:#75b5c0}
+.type-count{background:white;color:#196c7b;min-width:23px;text-align:center;padding:1px 5px;border-radius:6px}
+.multi-period-panel{background:#f5fbfd;border:1px solid #cce6ec;border-radius:11px;padding:15px 16px;margin-bottom:16px;box-shadow:0 2px 13px #1b6e7b09}
+.multi-period-panel[hidden]{display:none!important}
+.multi-period-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:5px;margin-bottom:13px}
+.multi-period-heading strong{color:#1a5067;font-size:13px}
+.multi-period-heading span{font-size:11px;color:#648394}
+.period-check-grid{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.period-check-label{display:inline-flex;align-items:center;gap:8px;border:1px solid #c8dee6;background:white;border-radius:9px;padding:7px 12px;cursor:pointer;min-width:99px;font-weight:700;font-size:12px;white-space:nowrap}
+.period-check-label:has(input:checked){border-color:#128b85;background:#e1f7ef;color:#075a55;box-shadow:0 1px 8px #16887610}
+.period-check-label input[type="checkbox"]{width:17px;height:17px;accent-color:#0c8b79;cursor:pointer;margin:0;flex-shrink:0}
+.multi-period-footer{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:14px;border-top:1px solid #daeaf0;padding-top:12px}
+.multi-period-footer span{color:#526f7e;font-size:11px}
+.no-matches{padding:25px;text-align:center;color:#5d7786;white-space:normal}
+@media(max-width:650px){.task-title-column{min-width:225px}.period-check-label{min-width:calc(50% - 5px)}.multi-period-panel{padding:11px}.multi-period-heading{display:block}}
+@media print{.task-admin-actions,.type-header-filter,.multi-period-panel{display:none!important}}

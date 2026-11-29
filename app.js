@@ -20,7 +20,7 @@ const ACTIVE_YEARS_STORE = 'jinan-active-academic-years-v5';
 const ARCHIVE_STORE = 'jinan-report-archive-v5';
 const BASE_YEAR = '2026-2027';
 const SCHOOL_YEARS = Array.from({length: 6}, (_,i) => `${2026+i}-${2027+i}`);
-const PERIOD_LABELS = {daily:'يومي',weekly:'أسبوعي',monthly:'شهري',term:'فصلي',seasonal:'موسمي',annual:'سنوي / بحسب الموعد',unknown:'غير محدد'};
+const PERIOD_LABELS = {daily:'يومي',weekly:'أسبوعي',monthly:'شهري',term:'فصلي',seasonal:'موسمي',annual:'سنوي',unknown:'غير محدد'};
 const SHEET_NAME = 'Jinan_Updates';
 const SCOPE = {
   calendar: 'https://www.googleapis.com/auth/calendar.events',
@@ -86,7 +86,8 @@ let workspaceDepartment=loadLocal(MODE_DEPT_STORE,'');
 let selectedYear = SCHOOL_YEARS.includes(loadLocal(YEAR_STORE, BASE_YEAR)) ? loadLocal(YEAR_STORE, BASE_YEAR) : BASE_YEAR;
 let activatedYears = {...{[BASE_YEAR]:true}, ...loadLocal(ACTIVE_YEARS_STORE,{})};
 let reportArchive = loadLocal(ARCHIVE_STORE,{});
-let periodicityFilter='';
+let periodicityFilters = new Set();
+let periodFilterVisible = false;
 let archiveDepartment='',archiveTaskId='',archiveFrom='',archiveTo='',archiveKind='',archiveYear=selectedYear;
 
 // لا نكرر أعمال Word تلقائياً في سنوات المستقبل: تُفعّل الخطة بطلب المستخدم فقط.
@@ -134,7 +135,7 @@ function changeYear(year){
   saveLocal(YEAR_STORE,year);
   archiveYear=year;
   buildTasks();
-  search='';statusFilter='';tab='all';
+  search='';statusFilter='';tab='all';periodicityFilters.clear();periodFilterVisible=false;
   if($('taskDialog').open)$('taskDialog').close();
   render();
 }
@@ -160,24 +161,61 @@ function kpis(list){const s=stats(list);return `<div class="kpis">${[['الأع�
 function cards(){return `<div class="departments">${departments.filter(d=>workspaceMode!=='employee'||d===workspaceDepartment).map(d=>{const s=stats(tasks.filter(t=>t.department===d)),percent=s.total?Math.round(100*s.done/s.total):0;return `<button class="dept" data-theme="${deptTheme(d)}" data-dept="${e(d)}"><strong>${e(d)}</strong><small>${s.total} بند · ${s.late} متأخر · ${percent}% منجز</small><span class="progress"><i style="width:${percent}%"></i></span></button>`;}).join('')}</div>`;}
 function linkButton(url,label='فتح التقرير'){return safeUrl(url)?`<a class="open-doc" href="${e(url)}" target="_blank" rel="noopener noreferrer">${e(label)}</a>`:'';}
 function rows(list){
-  if(!list.length)return '<tr><td colspan="7">لا توجد بنود مطابقة.</td></tr>';
+  if(!list.length) return '<tr><td colspan="7"><div class="no-matches">لا توجد أعمال مطابقة للأنواع والحالة والبحث المختارة. جرّب إزالة بعض خانات الاختيار.</div></td></tr>';
   return list.map(raw=>{
-    const t=task(raw),delivered=t.proofUrl&&t.receivedAt;
+    const t=task(raw), delivered=t.proofUrl&&t.receivedAt;
+    const managerButtons=workspaceMode==='manager'
+      ? `<div class="task-admin-actions" role="group" aria-label="إدارة العمل: ${e(t.title)}">
+          <button class="task-inline-edit" type="button" data-edit-task="${e(t.id)}" title="تعديل هذا العمل">✎ تعديل</button>
+          <button class="task-inline-delete" type="button" data-delete-task="${e(t.id)}" title="إلغاء هذا العمل وإرساله إلى الأعمال المحذوفة">✕ حذف</button>
+        </div>` : '';
     return `<tr>
-      <td><b>${e(t.title)}</b><small>${e(t.section||KIND_LABEL[t.kind]||'عمل')} | ${e(t.id)}</small></td>
+      <td class="task-title-column"><b>${e(t.title)}</b><small>${e(t.section||KIND_LABEL[t.kind]||'عمل')} | ${e(t.id)}</small>${managerButtons}</td>
       <td><span class="period-tag">${e(PERIOD_LABELS[periodicity(raw)]||'غير محدد')}</span><small>${e(t.frequency||KIND_LABEL[t.kind]||'—')}</small></td>
       <td class="${isLate(raw)?'late':''}">${e(t.deadlineText||(t.date?dateView(t.date):'تُحدّد'))}</td>
       <td><span class="tag" data-status="${e(t.status||'لم يُستلم')}">${e(t.status||'لم يُستلم')}</span></td>
       <td>${delivered?`<span class="receipt">${e(stampView(t.receivedAt))}</span><br>${linkButton(t.proofUrl)}`:t.proofUrl?linkButton(t.proofUrl):'<span class="muted">لم يصل رابط</span>'}</td>
       <td>${e(t.assignee||t.sourceAssignee||'—')}</td>
-      <td><div class="quick-actions"><button class="row-action" data-task="${e(t.id)}" type="button">فتح</button>${workspaceMode==='manager'?`<button class="row-action row-edit" type="button" data-edit-task="${e(t.id)}">تعديل</button><button class="row-action row-remove" type="button" data-delete-task="${e(t.id)}">حذف</button>`:''}<button class="row-action" data-history-id="${e(t.id)}" type="button">الأرشيف</button><button class="row-action row-reminder " data-remind="${e(t.id)}" type="button">🔔 أضف إلى تقويمي</button></div></td>
-      </tr>`;
+      <td><div class="quick-actions"><button class="row-action" data-task="${e(t.id)}" type="button">فتح</button><button class="row-action" data-history-id="${e(t.id)}" type="button">الأرشيف</button><button class="row-action row-reminder" data-remind="${e(t.id)}" type="button">🔔 التقويم</button></div></td>
+    </tr>`;
   }).join('');
 }
-function table(list){return `<div class="table-wrap"><table><thead><tr><th>العمل</th><th>النوع</th><th>الموعد</th><th>الحالة</th><th>التقرير ووقت الوصول</th><th>المسؤول</th><th>إجراءات</th></tr></thead><tbody>${rows(list)}</tbody></table></div><p class="muted">${list.length} بند</p>`;}
-function toolbar(){return `<div class="filters"><input id="search" placeholder="بحث عن تقرير أو عمل أو مسؤول" value="${e(search)}"><select id="statusFilter"><option value="">كل الحالات</option>${STATUSES.map(x=>`<option value="${e(x)}" ${statusFilter===x?'selected':''}>${e(x)}</option>`).join('')}</select><select id="periodicityFilter" aria-label="تصفية الأعمال بحسب الدورية"><option value="">كل الدوريات</option>${Object.entries(PERIOD_LABELS).map(([k,v])=>`<option value="${k}" ${periodicityFilter===k?'selected':''}>${v}</option>`).join('')}</select></div>`;}
-function filtered(list){const q=search.trim().toLocaleLowerCase('ar');return list.filter(raw=>{const t=task(raw),text=[t.title,t.department,t.section,t.deadlineText,t.evidence,t.assignee,t.sourceAssignee,t.managerAction,t.followUp,t.description].join(' ').toLocaleLowerCase('ar');return text.includes(q)&&(!statusFilter||t.status===statusFilter)&&(tab==='all'||t.kind===tab)&&(!periodicityFilter||periodicity(raw)===periodicityFilter);});}
-function taskArea(list,withTabs=false){const types=[['all','كل الأعمال'],['plan','الأعمال السنوية'],['routine','التقارير الثابتة'],['oversight','الرقابة والمتابعة'],['calendar','الروزنامة'],['government','المعاملات الرسمية']];return `${withTabs?`<div class="tabs">${types.map(([k,v])=>`<button class="tab ${tab===k?'active':''}" type="button" data-tab="${k}">${v}</button>`).join('')}</div>`:''}${toolbar()}<div class="panel" id="results">${table(filtered(list))}</div>`;}
+function periodCheckboxPanel(){
+  return `<div class="multi-period-panel" id="periodMultiPanel" ${periodFilterVisible?'':'hidden'}>
+      <div class="multi-period-heading"><strong>اختر أنواع الأعمال المطلوب عرضها</strong><span>يمكن تحديد نوع واحد أو عدة أنواع معاً</span></div>
+      <div class="period-check-grid" role="group" aria-label="تصفية متعددة حسب النوع">
+        ${Object.entries(PERIOD_LABELS).map(([key,label])=>`<label class="period-check-label"><input class="period-check" type="checkbox" value="${key}" ${periodicityFilters.has(key)?'checked':''}><span>${e(label)}</span></label>`).join('')}
+      </div>
+      <div class="multi-period-footer"><span id="periodSelectionText">${periodicityFilters.size ? 'تم اختيار '+periodicityFilters.size+' أنواع' : 'تظهر جميع أنواع الأعمال'}</span><button class="outline" type="button" data-action="clearPeriodFilter">إظهار كل الأنواع</button></div>
+    </div>`;
+}
+function table(list, interactive=false){
+  return `${interactive?periodCheckboxPanel():''}
+    <div class="table-wrap"><table>
+    <thead><tr><th>العمل</th>
+    <th class="type-table-heading">${interactive?
+      `<button type="button" id="periodFilterToggle" class="type-header-filter" data-action="togglePeriodFilter" aria-expanded="${periodFilterVisible?'true':'false'}" aria-controls="periodMultiPanel" title="اختيار نوع أو أكثر بخانات اختيار">
+        النوع <span class="type-count" id="periodFilterCount">${periodicityFilters.size?`(${periodicityFilters.size})`:'⌄'}</span>
+      </button>`:'النوع'}</th>
+    <th>الموعد</th><th>الحالة</th><th>التقرير ووقت الوصول</th><th>المسؤول</th><th>إجراءات</th>
+    </tr></thead><tbody ${interactive?'id="taskRows"':''}>${rows(list)}</tbody></table></div>
+    <p class="muted" ${interactive?'id="resultsCount"':''}>${list.length} بند</p>`;
+}
+function toolbar(){
+  return `<div class="filters"><input id="search" placeholder="بحث عن تقرير أو عمل أو مسؤول" value="${e(search)}"><select id="statusFilter"><option value="">كل الحالات</option>${STATUSES.map(x=>`<option value="${e(x)}" ${statusFilter===x?'selected':''}>${e(x)}</option>`).join('')}</select></div>`;
+}
+function filtered(list){
+  const q=search.trim().toLocaleLowerCase('ar');
+  return list.filter(raw=>{
+    const t=task(raw);
+    const text=[t.title,t.department,t.section,t.deadlineText,t.evidence,t.assignee,t.sourceAssignee,t.managerAction,t.followUp,t.description].join(' ').toLocaleLowerCase('ar');
+    return text.includes(q)&&(!statusFilter||t.status===statusFilter)&&(tab==='all'||t.kind===tab)&&(!periodicityFilters.size||periodicityFilters.has(periodicity(raw)));
+  });
+}
+function taskArea(list,withTabs=false){
+  const types=[['all','كل الأعمال'],['plan','الأعمال السنوية'],['routine','التقارير الثابتة'],['oversight','الرقابة والمتابعة'],['calendar','الروزنامة'],['government','المعاملات الرسمية']];
+  return `${withTabs?`<div class="tabs">${types.map(([k,v])=>`<button class="tab ${tab===k?'active':''}" type="button" data-tab="${k}">${v}</button>`).join('')}</div>`:''}${toolbar()}<div class="panel" id="results">${table(filtered(list),true)}</div>`;
+}
 function mainList(){
   const selected=view==='allTasks'?tasks:view==='department'?tasks.filter(t=>t.department===department):view==='calendar'?tasks.filter(t=>t.kind==='calendar'&&(!month||t.month===month)):tasks.filter(t=>t.kind===view);
   return workspaceMode==='employee'&&workspaceDepartment ? selected.filter(t=>t.department===workspaceDepartment):selected;
@@ -193,7 +231,17 @@ function setWorkspaceDisplay(){
   $('refreshCloud').textContent='تحديث تقارير الأقسام من Google';
 }
 
-function updateRows(){const el=$('results');if(el)el.innerHTML=table(filtered(mainList()));}
+function updateRows(){
+  const list=filtered(mainList());
+  const body=$('taskRows');
+  if(body)body.innerHTML=rows(list);
+  const count=$('resultsCount');
+  if(count)count.textContent=list.length+' بند';
+  const badge=$('periodFilterCount');
+  if(badge)badge.textContent=periodicityFilters.size?'('+periodicityFilters.size+')':'⌄';
+  const msg=$('periodSelectionText');
+  if(msg)msg.textContent=periodicityFilters.size?'تم اختيار '+periodicityFilters.size+' أنواع':'تظهر جميع أنواع الأعمال';
+}
 
 /* الهيكلية المعتمدة في المخطط المرفق لعام 2026-2027.
    حقول الوصف الوظيفي تظل فارغة إلى أن تُعتمد رسمياً. */
@@ -417,15 +465,15 @@ function render(){
   else if(view==='building') $('content').innerHTML=buildingMap();
   else if(view==='departments') $('content').innerHTML=`<section class="hero"><h2>الأقسام الإدارية</h2><p>كل قسم بلونه، مع إمكانية إضافة أعمال وتوثيق تقارير.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}<div class="button-row"><h2>أقسام المؤسسة</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}`;
   else if(view==='jobs') $('content').innerHTML=jobsPage();
-  else if(view==='allTasks'){$('content').innerHTML=`<section class="hero"><h2>جميع أعمال الإدارة</h2><p>تصفية الأعمال حسب دوريتها وحالتها، مع اختيار السنة الدراسية.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(mainList())}<div class="button-row"><span></span><button type="button" class="outline" data-view="trash">الأعمال المحذوفة (${deletedTasks().length})</button></div>${taskArea(mainList(),true)}`;}
-  else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${taskArea(list,true)}`;}
+  else if(view==='allTasks'){$('content').innerHTML=`<section class="hero"><h2>جميع أعمال الإدارة</h2><p>تصفية الأعمال حسب دوريتها وحالتها، مع اختيار السنة الدراسية.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(mainList())}<div class="button-row"><span></span><button type="button" class="outline" data-view="trash">الأعمال المحذوفة (${deletedTasks().length})</button></div>${workspaceMode==='manager'?`<p class="manager-help">اختر «تعديل» أو «حذف» تحت اسم أي عمل. اضغط «النوع ⌄» في رأس الجدول لاختيار أكثر من دورية.</p>`:''}${taskArea(mainList(),true)}`;}
+  else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${workspaceMode==='manager'?`<p class="manager-help">✎ <strong>تعديل</strong> أو ✕ <strong>حذف</strong> موجودان تحت اسم كل عمل مباشرةً. الحذف قابل للاستعادة من «الأعمال المحذوفة»، ولا يمسّ تقاريره المؤرشفة.</p>`:''}${taskArea(list,true)}`;}
   else if(view==='calendar') {$('content').innerHTML=`${yearIntro()}<div class="panel"><div class="actions"><button class="outline" data-action="ics">تصدير المواعيد المؤرّخة ICS</button></div><div class="months"><button data-month="" class="${!month?'active':''}">كل الأشهر</button>${MONTHS.map(m=>`<button data-month="${e(m)}" class="${month===m?'active':''}">${e(m)}</button>`).join('')}</div></div>${taskArea(mainList())}`;}
   else if(view==='routine'||view==='government') $('content').innerHTML=`<section class="hero"><h2>${TITLES[view]}</h2></section>${yearIntro()}${kpis(mainList())}${taskArea(mainList())}`;
   else if(view==='archive')$('content').innerHTML=archivePage();
   else if(view==='trash')$('content').innerHTML=trashPage();
   else if(view==='settings')renderSettings();
 }
-function navigate(target){view=target;search='';tab='all';statusFilter='';periodicityFilter='';render();}
+function navigate(target){view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
 
 function openTask(id){
   selectedTask=byId(id);if(!selectedTask)return;
@@ -869,6 +917,19 @@ document.addEventListener('click',async ev=>{
     $('visualZoomLabel').textContent=next+'%';
     return;
   }
+  if(btn.dataset.action==='togglePeriodFilter'){
+    periodFilterVisible=!periodFilterVisible;
+    const panel=$('periodMultiPanel');
+    if(panel)panel.hidden=!periodFilterVisible;
+    btn.setAttribute('aria-expanded',String(periodFilterVisible));
+    return;
+  }
+  if(btn.dataset.action==='clearPeriodFilter'){
+    periodicityFilters.clear();
+    document.querySelectorAll('.period-check').forEach(input=>{input.checked=false;});
+    updateRows();
+    return;
+  }
   if(btn.dataset.year){changeYear(btn.dataset.year);return;}
   if(btn.dataset.historyId){openReportArchive(btn.dataset.historyId);return;}
   if(btn.dataset.deletedHistory){openReportArchive(btn.dataset.deletedHistory);return;}
@@ -930,7 +991,12 @@ document.addEventListener('change',ev=>{
   }
 
   if(ev.target.id==='statusFilter'){statusFilter=ev.target.value;updateRows();}
-  if(ev.target.id==='periodicityFilter'){periodicityFilter=ev.target.value;updateRows();}
+  if(ev.target.classList.contains('period-check')){
+    if(ev.target.checked)periodicityFilters.add(ev.target.value);
+    else periodicityFilters.delete(ev.target.value);
+    updateRows();
+    return;
+  }
   if(ev.target.id==='jobDepartmentFilter'){jobDepartment=ev.target.value;render();}
   if(ev.target.id==='backupFile'){void restore(ev.target.files?.[0]);}
 });
