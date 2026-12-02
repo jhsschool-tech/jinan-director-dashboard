@@ -597,6 +597,19 @@ button:disabled {cursor:not-allowed;opacity:.5}
 @media(max-width:600px){.ai-settings-grid,.ai-prompts,.ai-login{grid-template-columns:1fr}.ai-headline{padding:14px}.ai-headline strong{font-size:24px}}
 @media print{.ai-control-panel,.ai-connect,.ai-result-actions{display:none!important}.ai-layout{display:block}}
 
+
+/* v12.1 — Free-form analytical request */
+.ai-free-box{margin:20px 0 8px;padding:17px 18px;border:1px solid #a9d6db;border-right:5px solid #008d90;border-radius:13px;background:linear-gradient(135deg,#f2fafb,#fff)}
+.ai-free-box h3{font-size:17px;margin:0 0 7px;color:#135369}
+.ai-free-box .ai-question-label{margin:10px 0 12px}
+.ai-free-box textarea{min-height:134px;resize:vertical;line-height:1.95}
+.ai-free-help{font-size:11px;color:#647f90;display:block;margin:6px 0 12px}
+.ai-free-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ai-free-actions button{background:#086b7c;border:1px solid #086b7c;color:#fff;padding:11px 19px;border-radius:9px;font-weight:800}
+.ai-free-actions button:hover{background:#07576b}
+.ai-quick-explainer{margin:4px 0 12px;color:#688092;font-size:11px}
+@media(max-width:600px){.ai-free-box{padding:13px}.ai-free-actions button{width:100%}}
+
 </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   
@@ -625,12 +638,12 @@ button:disabled {cursor:not-allowed;opacity:.5}
       <button data-view="government">المعاملات الرسمية</button>
       <button data-view="settings">الإعدادات والربط مع Google</button>
     </nav>
-    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 12.0 — المحلل الذكي</span></p>
+    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 12.1 — التحليل الحر</span></p>
   </aside>
   <div class="workspace">
     <header class="topbar">
       <div><small>ثانوية الجنان / الإدارة العامة</small><h1 id="pageTitle">لوحة القيادة</h1></div>
-      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v12.0</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
+      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v12.1</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
           <label for="workspaceMode">وضع العمل</label>
           <select id="workspaceMode"><option value="manager">المدير</option><option value="employee">مسؤول القسم</option></select>
           <select id="workspaceDepartment" aria-label="القسم الذي تتابعه" hidden></select>
@@ -6085,9 +6098,17 @@ const jinanAi = (() => {
         <h3>مصادر البيانات</h3><div class="ai-sources">
           ${[['reports','التقارير الإلكترونية'],['tasks','المهام ونسب الإنجاز'],['notes','ملاحظات المدير (قد تحتوي بيانات شخصية)'],['personnel','إحصاءات إجراءات الموظفين دون الأسماء']].map(([k,title])=>`<label><input type="checkbox" data-ai-source="${k}" ${sources[k]?'checked':''}> ${title}</label>`).join('')}
         </div><p class="field-hint">لا تُرسل ملفات Drive أو أسماء الموظفين من سجلات الإجراءات. قد تتضمن النصوص الحرة أسماء؛ راجع البيانات قبل السماح بالتحليل الحقيقي.</p>
-        <h3>طلبات التحليل السريع</h3><div class="ai-prompts">${opts.map(([k,title])=>`<button type="button" data-ai-mode="${k}" class="${mode===k?'selected':''}">${escape(title)}</button>`).join('')}</div>
-        <label class="ai-question-label">توجيه إضافي (اختياري)<textarea id="aiQuestion" rows="3" placeholder="مثلاً: حدّد أسباب تأخر التقارير واقترح متابعة أسبوعية">${escape(question)}</textarea></label>
-        <div class="ai-buttons"><button type="button" class="primary" id="aiRun" data-ai-action="run" ${busy?'disabled':''}>${busy?'جارٍ التحليل…':'✦ تحليل بالذكاء الاصطناعي'}</button><button type="button" class="outline" data-ai-action="preview">معاينة البيانات قبل إرسالها</button></div>
+        <div class="ai-free-box" id="aiFreeAnalysisArea">
+          <h3>✍️ التحليل الحر — اكتب ما تريد تحليله</h3>
+          <p class="ai-quick-explainer">اسأل سؤالك بصياغتك الخاصة، مثل: ما أسباب تأخّر أعمال الموارد البشرية هذا الشهر؟ أو قارِن نتائج التقارير وقدّم خطة متابعة. سيُستخدم القسم والفترة ومصادر البيانات التي اخترتها أعلاه.</p>
+          <label class="ai-question-label" for="aiQuestion">طلب التحليل الخاص بك
+            <textarea id="aiQuestion" rows="5" maxlength="800" placeholder="اكتب هنا سؤالك أو طلبك بالتفصيل...">${escape(question)}</textarea>
+          </label>
+          <span class="ai-free-help">يمكنك كتابة حتى 800 حرف. لا ترسل بيانات شخصية حسّاسة قبل تفعيل الصلاحيات والموافقة على مشاركة البيانات.</span>
+          <div class="ai-free-actions"><button type="button" data-ai-action="run-custom" ${busy?'disabled':''}>✦ تنفيذ التحليل الحر</button></div>
+        </div>
+        <h3>أو اختر تحليلاً سريعاً جاهزاً</h3><div class="ai-prompts">${opts.map(([k,title])=>`<button type="button" data-ai-mode="${k}" class="${mode===k?'selected':''}">${escape(title)}</button>`).join('')}</div>
+        <div class="ai-buttons"><button type="button" class="primary" id="aiRun" data-ai-action="run" ${busy?'disabled':''}>${busy?'جارٍ التحليل…':'✦ تنفيذ التحليل المحدّد'}</button><button type="button" class="outline" data-ai-action="preview">معاينة البيانات قبل إرسالها</button></div>
       </section>
       <section class="panel ai-result-panel"><h2>نتيجة التحليل</h2><p class="muted">سيظهر التحليل هنا مع أرقام الأعمال والتقارير المستخدمة كمراجع.</p><div id="aiResults" class="ai-results">${analysisText?escape(analysisText):'<div class="ai-empty">لم يتم تحليل أي بيانات بعد. يمكنك معاينة البيانات حتى قبل تفعيل Firebase.</div>'}</div><div class="ai-result-actions"><button type="button" class="outline" data-ai-action="copy" ${!analysisText?'disabled':''}>نسخ النتيجة</button><button type="button" class="outline" data-ai-action="download" ${!analysisText?'disabled':''}>حفظ التقرير TXT</button></div></section></div>
       <details class="panel ai-connect"><summary><b>إعداد الاتصال الآمن مع Firebase وOpenAI</b> — إعداد لمرة واحدة</summary><p class="note">مفتاح OpenAI السري يوضع في Firebase Secret Manager فقط، ولا يوضع في أي حقل داخل الموقع. هذه الحقول تخص إعدادات Firebase العامة غير السرية.</p>
@@ -6204,6 +6225,14 @@ const jinanAi = (() => {
     try{
       if(action==='preview')preview();
       if(action==='clear-focus')clear();
+      if(action==='run-custom'){
+        const typed=($('aiQuestion')?.value||question).trim();
+        if(!typed){notify('اكتب سؤالك في خانة التحليل الحر أولاً.',true);$('aiQuestion')?.focus();return;}
+        if(typed.length>800){notify('الحد الأقصى للطلب 800 حرف.',true);return;}
+        question=typed;
+        mode='custom';
+        await run();
+      }
       if(action==='run')await run();
       if(action==='copy'&&analysisText){await navigator.clipboard.writeText(analysisText);notify('نُسخت النتيجة');}
       if(action==='download')download();
