@@ -498,6 +498,38 @@ button:disabled {cursor:not-allowed;opacity:.5}
 .rp-designer-card p{font-size:12px;color:#6c8393}
 .rp-designer-badge{font-size:11px;border-radius:50px;background:#e7f5f0;color:#136d51;padding:4px 10px;display:inline-block}
 @media(max-width:850px){.rp-designer-grid{grid-template-columns:1fr}}
+
+/* ===== الإصدار 11: تقارير كل قسم، وأرشيف النسخ بالتواريخ ===== */
+.rp-dept-module{margin:20px 0 25px;border:1px solid #d6e5ed;border-right:5px solid #9763c8;background:#fff;border-radius:14px;padding:18px;box-shadow:0 5px 18px #133d5408}
+.rp-dept-module[data-dept="finance"]{border-right-color:#c19a29}
+.rp-dept-module .rp-section-title{margin:0 0 12px}
+.rp-dept-module .rp-section-title h2{font-size:17px}
+.rp-dept-summary{color:#59768a;margin:0 0 12px;font-size:12px}
+.rp-dept-scroll{overflow:auto;max-height:450px;border:1px solid #e0e9ee;border-radius:9px}
+.rp-dept-table{min-width:700px;font-size:12px;width:100%;border-collapse:collapse}
+.rp-dept-table th{position:sticky;top:0;background:#eaf3f7;color:#245068;z-index:1}
+.rp-dept-table td,.rp-dept-table th{padding:11px 12px;border-bottom:1px solid #e7eef2;text-align:right}
+.rp-dept-table td:first-child{min-width:245px}
+.rp-dept-table td:nth-child(3){min-width:175px}
+.rp-task-electronic{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:7px 0}
+.rp-task-electronic .rp-badge{font-size:10px;padding:3px 8px}
+.rp-task-electronic .rp-link{border:1px solid #bfdee7;color:#17647d;background:#eaf6f9;border-radius:7px;padding:5px 9px;font-weight:700;font-size:11px}
+.rp-task-electronic .rp-link-alt{border-color:#e1d3f2;color:#76449b;background:#f8f1fc}
+.rp-archive-list{display:grid;gap:12px}
+.rp-archive-item{background:white;border:1px solid #dfebf0;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.rp-archive-item strong{display:block;font-size:14px;color:#193e55}
+.rp-archive-item small{display:block;font-size:11px;color:#758a9b;margin:3px 0}
+.rp-archive-item .rp-actions{justify-content:flex-start}
+.rp-archive-controls{display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1fr;gap:10px;align-items:end}
+.rp-archive-controls label{font-size:11px;font-weight:800;color:#496578;min-width:0}
+.rp-archive-controls select,.rp-archive-controls input{margin-top:5px;width:100%}
+.rp-history-view{background:#fff8e9;border:1px solid #f1dfa9;border-right:4px solid #c18e2d;border-radius:10px;padding:12px 15px;margin:10px 0 16px;font-weight:700}
+.rp-history-picker{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:13px;border:1px solid #d5e4ed;border-radius:10px;background:#f7fafc;margin:12px 0}
+.rp-history-picker button{border:1px solid #b9cfda;border-radius:8px;background:white;padding:8px 11px;font-size:11px;color:#315a6f}
+.rp-history-picker button.active{background:#154e6c;color:white;border-color:#154e6c}
+@media(max-width:1000px){.rp-archive-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){.rp-archive-item{grid-template-columns:1fr}.rp-archive-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.rp-archive-controls{grid-template-columns:1fr}}
 </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   
@@ -530,7 +562,7 @@ button:disabled {cursor:not-allowed;opacity:.5}
   <div class="workspace">
     <header class="topbar">
       <div><small>ثانوية الجنان / الإدارة العامة</small><h1 id="pageTitle">لوحة القيادة</h1></div>
-      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v10.1</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
+      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v11.0</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
           <label for="workspaceMode">وضع العمل</label>
           <select id="workspaceMode"><option value="manager">المدير</option><option value="employee">مسؤول القسم</option></select>
           <select id="workspaceDepartment" aria-label="القسم الذي تتابعه" hidden></select>
@@ -4137,7 +4169,7 @@ const SCOPE = {
 };
 const STATUSES = ['لم يُستلم','تم الاستلام','قيد المراجعة','مُقفل','متعثر'];
 const MONTHS = ['تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول','كانون الثاني','شباط','آذار','نيسان','أيار','حزيران'];
-const TITLES = {reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
+const TITLES = {reportDepartmentArchive:'أرشيف التقارير الإلكترونية للقسم',reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
 const KIND_LABEL = {plan:'عمل سنوي',routine:'تقرير ثابت',oversight:'متابعة ورقابة',calendar:'روزنامة',government:'معاملة رسمية'};
 
 function loadLocal(key, fallback) {
@@ -4284,7 +4316,7 @@ function rows(list){
       <td><span class="period-tag">${e(PERIOD_LABELS[periodicity(raw)]||'غير محدد')}</span><small>${e(t.frequency||KIND_LABEL[t.kind]||'—')}</small></td>
       <td class="${isLate(raw)?'late':''}">${e(t.deadlineText||(t.date?dateView(t.date):'تُحدّد'))}</td>
       <td><span class="tag" data-status="${e(t.status||'لم يُستلم')}">${e(t.status||'لم يُستلم')}</span></td>
-      <td>${delivered?`<span class="receipt">${e(stampView(t.receivedAt))}</span><br>${linkButton(t.proofUrl)}`:t.proofUrl?linkButton(t.proofUrl):'<span class="muted">لم يصل رابط</span>'}</td>
+      <td>${reportPortal.taskCell(t.id,t.department,selectedYear)}${delivered?`<span class="receipt">${e(stampView(t.receivedAt))}</span><br>${linkButton(t.proofUrl)}`:t.proofUrl?linkButton(t.proofUrl):(!reportPortal.hasLinked(t.id,selectedYear)?'<span class="muted">لا يوجد رابط تقرير ورقي</span>':'')}</td>
       <td>${e(t.assignee||t.sourceAssignee||'—')}</td>
       <td><div class="quick-actions"><button class="row-action" data-task="${e(t.id)}" type="button">فتح</button><button class="row-action" data-history-id="${e(t.id)}" type="button">الأرشيف</button><button class="row-action row-reminder" data-remind="${e(t.id)}" type="button">🔔 التقويم</button></div></td>
     </tr>`;
@@ -4307,7 +4339,7 @@ function table(list, interactive=false){
       `<button type="button" id="periodFilterToggle" class="type-header-filter" data-action="togglePeriodFilter" aria-expanded="${periodFilterVisible?'true':'false'}" aria-controls="periodMultiPanel" title="اختيار نوع أو أكثر بخانات اختيار">
         النوع <span class="type-count" id="periodFilterCount">${periodicityFilters.size?`(${periodicityFilters.size})`:'⌄'}</span>
       </button>`:'النوع'}</th>
-    <th>الموعد</th><th>الحالة</th><th>التقرير ووقت الوصول</th><th>المسؤول</th><th>إجراءات</th>
+    <th>الموعد</th><th>الحالة</th><th>التقارير الإلكترونية والروابط</th><th>المسؤول</th><th>إجراءات</th>
     </tr></thead><tbody ${interactive?'id="taskRows"':''}>${rows(list)}</tbody></table></div>
     <p class="muted" ${interactive?'id="resultsCount"':''}>${list.length} بند</p>`;
 }
@@ -4815,12 +4847,12 @@ function render(){
   else if(view==='jobs') $('content').innerHTML=jobsPage();
   else if(view==='personnel') $('content').innerHTML=personnelPage();
   else if(view==='allTasks'){$('content').innerHTML=`<section class="hero"><h2>جميع أعمال الإدارة</h2><p>تصفية الأعمال حسب دوريتها وحالتها، مع اختيار السنة الدراسية.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(mainList())}<div class="button-row"><span></span><button type="button" class="outline" data-view="trash">الأعمال المحذوفة (${deletedTasks().length})</button></div>${workspaceMode==='manager'?`<p class="manager-help">اختر «تعديل» أو «حذف» تحت اسم أي عمل. اضغط «النوع ⌄» في رأس الجدول لاختيار أكثر من دورية.</p>`:''}${taskArea(mainList(),true)}`;}
-  else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${workspaceMode==='manager'?`<p class="manager-help">✎ <strong>تعديل</strong> أو ✕ <strong>حذف</strong> موجودان تحت اسم كل عمل مباشرةً. الحذف قابل للاستعادة من «الأعمال المحذوفة»، ولا يمسّ تقاريره المؤرشفة.</p>`:''}${taskArea(list,true)}`;}
+  else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}${reportPortal.departmentPanel(department)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${workspaceMode==='manager'?`<p class="manager-help">✎ <strong>تعديل</strong> أو ✕ <strong>حذف</strong> موجودان تحت اسم كل عمل مباشرةً. الحذف قابل للاستعادة من «الأعمال المحذوفة»، ولا يمسّ تقاريره المؤرشفة.</p>`:''}${taskArea(list,true)}`;}
   else if(view==='calendar') {$('content').innerHTML=`${yearIntro()}<div class="panel"><div class="actions"><button class="outline" data-action="ics">تصدير المواعيد المؤرّخة ICS</button></div><div class="months"><button data-month="" class="${!month?'active':''}">كل الأشهر</button>${MONTHS.map(m=>`<button data-month="${e(m)}" class="${month===m?'active':''}">${e(m)}</button>`).join('')}</div></div>${taskArea(mainList())}`;}
   else if(view==='routine'||view==='government') $('content').innerHTML=`<section class="hero"><h2>${TITLES[view]}</h2></section>${yearIntro()}${kpis(mainList())}${taskArea(mainList())}`;
   else if(view==='archive')$('content').innerHTML=archivePage();
   else if(view==='trash')$('content').innerHTML=trashPage();
-  else if(['reportCatalog','reportInbox','reportMine','reportDetail','reportTemplates','reportBuilder'].includes(view))$('content').innerHTML=reportPortal.page(view);
+  else if(['reportCatalog','reportInbox','reportMine','reportDetail','reportTemplates','reportBuilder','reportDepartmentArchive'].includes(view))$('content').innerHTML=reportPortal.page(view);
   else if(view==='settings')renderSettings();
 }
 function navigate(target){if(['reportTemplates','reportBuilder'].includes(target)&&workspaceMode!=='manager'){notify('محرر تصميم النماذج متاح في وضع المدير فقط',true);return;}if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة لعرض المدير فقط في النسخة التجريبية',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
@@ -5398,7 +5430,7 @@ $('personnelDeleteFromDialog').addEventListener('click',()=>{if(editingPersonnel
 const reportPortal = (() => {
   const T = window.JINAN_REPORT_TEMPLATES || [];
   const KEY = 'jinan-director-integrated-electronic-reports-v1';
-  const STATUS = {draft:'مسودة',submitted:'بانتظار المراجعة',returned:'طلب تعديل',resubmitted:'أُعيد إرساله',approved:'معتمد تجريبياً'};
+  const STATUS = {historic:'نسخة تسليم سابقة',draft:'مسودة',submitted:'بانتظار المراجعة',returned:'طلب تعديل',resubmitted:'أُعيد إرساله',approved:'معتمد تجريبياً'};
   const HR = 'إدارة الموارد البشرية', FIN = 'الشؤون المالية والمحاسبة';
   const DEPTS = {hr:HR,finance:FIN};
   let data = loadLocal(KEY, {reports:[]});
@@ -5407,6 +5439,8 @@ const reportPortal = (() => {
   data.schemaHistory ||= {};
   let current='',stage=0,initialTask='',filterStatus='',filterDept='',filterFrom='',filterTo='',filterText='',reviewDraft='';
   let designId='',designDraft=null,designOpenTable=-1;
+  let arcDept='',arcTemplate='',arcYear='',arcFrom='',arcTo='',arcStatus='',arcText='',arcTask='';
+  let snapshotIndex=-1,returnToReportView='reportInbox';
   const clone=x=>JSON.parse(JSON.stringify(x));
   // التقارير القديمة تبقى بنسخة تصميمها الأصلية مهما تغيّر النموذج لاحقاً.
   let migrated=false;
@@ -5421,9 +5455,9 @@ const reportPortal = (() => {
   const record=id=>data.reports.find(r=>r.id===id);
   const isManager=()=>workspaceMode==='manager';
   const category=()=>workspaceDepartment===HR?'hr':workspaceDepartment===FIN?'finance':'';
-  const validUser=r=>isManager() || (r.department===workspaceDepartment && r.schoolYear===selectedYear);
+  const validUser=r=>isManager() || r.department===workspaceDepartment;
   const visibleTemplates=()=>T.map(t=>template(t.id)).filter(t=>isManager() || t.department===category());
-  const canEdit=r=>!isManager() && validUser(r) && ['draft','returned'].includes(r.status);
+  const canEdit=r=>!isManager() && validUser(r) && r.schoolYear===selectedYear && ['draft','returned'].includes(r.status);
   const canReview=r=>isManager() && ['submitted','resubmitted'].includes(r.status);
   const inYear=r=>r.schoolYear===selectedYear;
   const allYear=()=>data.reports.filter(inYear);
@@ -5453,6 +5487,89 @@ const reportPortal = (() => {
     <div class="rp-report-main"><span class="rp-code">${e(r.templateId)}</span><div><strong>${e(reportTitle(r))}</strong><small>${e(r.department)} · ${e(r.author||'اسم غير محدد')} · ${e(r.schoolYear)} · ${e(r.period||'دون فترة')}</small><small>${r.taskId?'مرتبط بعمل: '+e(r.taskTitle||r.taskId)+' · ':''} آخر تحديث: ${e(fmt(r.updatedAt))}</small></div></div>
     <div class="rp-report-actions">${status(r)}<button class="row-action" data-rp-open="${e(r.id)}">${isManager()?'فتح للمراجعة':'فتح التقرير'}</button></div></article>`;}
   function homeNav(title,detail){return `<section class="hero"><h2>${title}</h2><p>${detail}</p></section>${guide()}${metrics()}`;}
+  /* التقارير داخل جدول القسم، بما فيها التقارير المتكررة ذات التاريخ المختلف */
+  function deptTemplates(dept){
+    const key=dept===HR?'hr':dept===FIN?'finance':'';
+    return key?T.filter(t=>t.department===key).map(t=>template(t.id)):[];
+  }
+  function submittedRecords(dept){
+    return data.reports.filter(r=>r.department===dept && r.status!=='draft');
+  }
+  function archiveDate(r){return r.date || String(r.submittedAt||r.updatedAt||'').slice(0,10);}
+  function dateText(s){return s?String(s):'تاريخ غير محدد';}
+  function taskRecords(id,year){
+    return data.reports.filter(r=>r.taskId===id && r.schoolYear===year && r.status!=='draft')
+      .sort((a,b)=>String(b.submittedAt||b.updatedAt).localeCompare(String(a.submittedAt||a.updatedAt)));
+  }
+  function hasLinked(id,year){return taskRecords(id,year).length>0;}
+  function taskCell(id,dept,year){
+    const list=taskRecords(id,year),latest=list[0],supported=deptTemplates(dept).length>0;
+    if(!latest){return supported && !isManager() && workspaceDepartment===dept
+      ? `<div class="rp-task-electronic"><button class="rp-link" data-rp-task-create="${e(id)}">+ تعبئة تقرير إلكتروني</button></div>`:'';}
+    return `<div class="rp-task-electronic">
+      ${status(latest)} <span class="receipt">${e(dateText(archiveDate(latest)))}</span>
+      <button type="button" class="rp-link" data-rp-open="${e(latest.id)}">فتح التقرير الإلكتروني</button>
+      <button type="button" class="rp-link rp-link-alt" data-rp-archive-task="${e(id)}" data-rp-dept-value="${e(dept)}">أرشيف النسخ (${list.length})</button>
+    </div>`;
+  }
+  function departmentPanel(dept){
+    const specs=deptTemplates(dept);
+    if(!specs.length)return `<section class="rp-dept-module"><div class="rp-section-title"><h2>التقارير الإلكترونية للقسم</h2></div><p class="muted">لم نُنشئ نماذج إلكترونية لهذا القسم بعد. النماذج المتاحة حالياً للمالية والموارد البشرية فقط.</p></section>`;
+    const byYear=submittedRecords(dept).filter(r=>r.schoolYear===selectedYear);
+    return `<section class="rp-dept-module" data-dept="${dept===HR?'hr':'finance'}">
+      <div class="rp-section-title"><h2>📋 جدول التقارير الإلكترونية — ${e(dept)}</h2><div class="rp-actions">
+        <button type="button" class="outline" data-rp-dept="${e(dept)}">كل أرشيف تقارير القسم</button>
+        <button type="button" class="primary" data-view="reportCatalog">${isManager()?'عرض النماذج':'تعبئة تقرير جديد'}</button>
+      </div></div>
+      <p class="rp-dept-summary">اضغط «فتح آخر تقرير» لمشاهدة النموذج المعبّأ، أو «أرشيف التواريخ» للوصول إلى تقرير الشهر أو التاريخ المطلوب. الأرشيف يحفظ كل تقرير متكرر كنسخة مستقلة.</p>
+      <div class="rp-dept-scroll"><table class="rp-dept-table"><thead><tr><th>اسم النموذج الإلكتروني</th><th>تقارير ${e(selectedYear)}</th><th>آخر تقرير خلال السنة</th><th>الإجراءات</th></tr></thead><tbody>
+      ${specs.map(t=>{const list=byYear.filter(r=>r.templateId===t.id).sort((a,b)=>String(b.submittedAt||b.updatedAt).localeCompare(String(a.submittedAt||a.updatedAt))),latest=list[0];return `<tr>
+        <td><strong>${e(t.title)}</strong><small class="muted">${e(t.id)}</small></td>
+        <td><span class="rp-count">${list.length} تقرير</span></td>
+        <td>${latest?`${e(dateText(archiveDate(latest)))}<br><small>${e(latest.period||'')}</small>`:'لا توجد تقارير مرسلة بعد'}</td>
+        <td><div class="quick-actions">${latest?`<button type="button" class="row-action" data-rp-open="${e(latest.id)}">فتح آخر تقرير</button>`:''}
+        <button type="button" class="row-action" data-rp-archive-template="${e(t.id)}" data-rp-dept-value="${e(dept)}">أرشيف التواريخ</button>
+        ${!isManager()&&workspaceDepartment===dept?`<button type="button" class="row-action" data-rp-new="${e(t.id)}">+ تقرير جديد</button>`:''}
+        </div></td></tr>`;}).join('')}
+      </tbody></table></div></section>`;
+  }
+  function openArchive(dept,tmpl='',taskId=''){
+    if(!isManager() && dept!==workspaceDepartment){notify('اختر قسمك أولاً.',true);return;}
+    arcDept=dept;arcTemplate=tmpl;arcTask=taskId;arcYear=selectedYear;
+    arcFrom='';arcTo='';arcStatus='';arcText='';snapshotIndex=-1;
+    view='reportDepartmentArchive';render();
+  }
+  function archivePage(){
+    if(!arcDept)arcDept=isManager()?HR:workspaceDepartment;
+    if(!isManager()&&arcDept!==workspaceDepartment)return empty('غير متاح','اختر القسم الصحيح.');
+    const spec=deptTemplates(arcDept),items=submittedRecords(arcDept).filter(r=>
+      (!arcYear||r.schoolYear===arcYear) &&
+      (!arcTemplate||r.templateId===arcTemplate) &&
+      (!arcTask||r.taskId===arcTask) &&
+      (!arcStatus||r.status===arcStatus) &&
+      (!arcFrom||archiveDate(r)>=arcFrom) &&
+      (!arcTo||archiveDate(r)<=arcTo) &&
+      (!arcText||[reportTitle(r),r.period,r.author,r.taskTitle,r.date].join(' ').toLocaleLowerCase('ar').includes(arcText.toLocaleLowerCase('ar')))
+    ).sort((a,b)=>String(archiveDate(b)).localeCompare(String(archiveDate(a))) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    return `<section class="hero"><h2>أرشيف التقارير الإلكترونية — ${e(arcDept)}</h2><p>كل تقرير متكرر يُحفظ برقم مستقل، ويمكن البحث عنه بتاريخ إعداده والفترة والسنة الدراسية.</p></section>${guide()}
+      <div class="panel"><div class="rp-section-title"><h2>البحث في النسخ حسب التاريخ</h2><button type="button" class="outline" data-rp-archive-back="1">العودة إلى جدول القسم</button></div>
+      <div class="rp-archive-controls">
+       <label>السنة الدراسية<select id="rpArchiveYear"><option value="">جميع السنوات</option>${SCHOOL_YEARS.map(y=>`<option value="${e(y)}" ${arcYear===y?'selected':''}>${e(y)}</option>`).join('')}</select></label>
+       <label>نوع التقرير<select id="rpArchiveTemplate"><option value="">كل نماذج القسم</option>${spec.map(t=>`<option value="${e(t.id)}" ${arcTemplate===t.id?'selected':''}>${e(t.title)}</option>`).join('')}</select></label>
+       <label>من تاريخ<input type="date" id="rpArchiveFrom" value="${e(arcFrom)}"></label>
+       <label>إلى تاريخ<input type="date" id="rpArchiveTo" value="${e(arcTo)}"></label>
+       <label>الحالة<select id="rpArchiveStatus"><option value="">كل الحالات</option>${Object.entries(STATUS).filter(([k])=>!['draft','historic'].includes(k)).map(([k,v])=>`<option value="${e(k)}" ${arcStatus===k?'selected':''}>${e(v)}</option>`).join('')}</select></label>
+      </div><div class="filters" style="margin:13px 0 0"><input id="rpArchiveText" value="${e(arcText)}" placeholder="بحث باسم التقرير أو الشهر أو مُعدّ التقرير"><button type="button" class="outline" data-rp-archive-clear="1">إظهار كل تواريخ القسم</button></div>
+      </div>
+      <div class="rp-section-title"><h2>التقارير المحفوظة (${items.length})</h2><span class="muted">اضغط «فتح النسخة» لعرض التقرير كاملاً</span></div>
+      <div class="rp-archive-list">${items.length?items.map(r=>`<article class="rp-archive-item"><div><strong>${e(reportTitle(r))}</strong>
+       <small>تاريخ إعداد التقرير: ${e(dateText(archiveDate(r)))} · الفترة: ${e(r.period||'غير محددة')} · العام الدراسي: ${e(r.schoolYear)}</small>
+       <small>إرسال: ${e(fmt(r.submittedAt))} · المُعدّ: ${e(r.author||'—')} ${r.taskId?' · العمل: '+e(r.taskTitle||r.taskId):''}</small>
+       <span class="rp-code">${e(r.id)}</span></div>
+       <div class="rp-actions">${status(r)}<button type="button" class="primary" data-rp-open="${e(r.id)}">فتح النسخة</button>
+       ${(r.history||[]).length?`<button type="button" class="outline" data-rp-open-snapshot="${e(r.id)}">نسخ التسليم (${r.history.length})</button>`:''}
+       </div></article>`).join(''):empty('لا توجد تقارير بالتواريخ المختارة','غيّر السنة أو التاريخ أو امسح الفلاتر لعرض جميع النسخ.')}</div>`;
+  }
   function catalog(){
     if(!isManager()&&!category())return homeNav('نماذج التقارير','نماذج قسم المالية والموارد البشرية جاهزة للتعبئة.')+empty('القسم المحدد غير مدعوم حالياً','اختر الموارد البشرية أو الشؤون المالية والمحاسبة من أعلى الصفحة.');
     return homeNav('نماذج التقارير الإلكترونية',`${visibleTemplates().length} نموذجاً في ${selectedYear}. افتح نموذجاً لتعبئته داخل المنظومة.`)+`
@@ -5633,9 +5750,16 @@ const reportPortal = (() => {
   function audit(r){const items=[...(r.history||[]).map(h=>({at:h.at,kind:h.type==='resubmitted'?'إعادة تسليم التقرير':'إرسال التقرير',details:'نسخة '+h.number})),...(r.reviews||[]).map(h=>({at:h.at,kind:h.action==='return'?'طلب تعديل':h.action==='approve'?'اعتماد المدير (تجريبي)':'تعليق المدير',details:h.comment||''}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     return `<section class="rp-form-section"><h3>سجل المراسلات والنسخ</h3>${items.length?items.map(h=>`<div class="rp-audit"><strong>${e(h.kind)}</strong><time>${e(fmt(h.at))}</time><p>${e(h.details)}</p></div>`).join(''):'<p class="muted">لم يُرسل هذا التقرير بعد.</p>'}</section>`;
   }
-  function detail(){const r=record(current);if(!r)return empty('التقرير غير موجود','ارجع إلى صفحة النماذج.');if(!validUser(r))return empty('لا توجد صلاحية معاينة','انتقل إلى القسم الملائم في وضع الموظف.');const t=reportTemplate(r),edit=canEdit(r),review=canReview(r);
+  function detail(){const original=record(current);if(!original)return empty('التقرير غير موجود','ارجع إلى صفحة النماذج.');if(!validUser(original))return empty('لا توجد صلاحية معاينة','انتقل إلى القسم الملائم في وضع الموظف.');
+    const historyItem=snapshotIndex>=0?(original.history||[])[snapshotIndex]:null;
+    const r=historyItem?{...original,...clone(historyItem.snapshot),status:'historic',updatedAt:historyItem.at,history:(original.history||[]).filter(h=>h.at<=historyItem.at),reviews:(original.reviews||[]).filter(h=>h.at<=historyItem.at)}:original;
+    const t=reportTemplate(original),edit=canEdit(r),review=canReview(r);
     if(!t)return empty('النموذج غير موجود','');
-    return `<div class="rp-back-row"><button class="outline" data-view="${isManager()?'reportInbox':'reportMine'}">العودة إلى التقارير</button>${isManager()?`<button class="outline" data-rp-design="${e(r.templateId)}">✎ تعديل تصميم التقارير الجديدة</button>`:''}<span>${status(r)}</span></div><section class="hero"><h2>${e(t.title)}</h2><p>${e(r.department)} · ${e(r.schoolYear)} · ${e(r.id)} · إصدار النموذج ${e(r.schemaRevision||1)}</p></section>${guide()}
+    return `<div class="rp-back-row"><button class="outline" data-view="${e(returnToReportView)}">العودة إلى ${returnToReportView==='reportDepartmentArchive'?'أرشيف تواريخ القسم':returnToReportView==='department'?'جدول القسم':'التقارير'}</button>${isManager()?`<button class="outline" data-rp-design="${e(r.templateId)}">✎ تعديل تصميم التقارير الجديدة</button>`:''}<span>${status(r)}</span></div><section class="hero"><h2>${e(t.title)}</h2><p>${e(r.department)} · ${e(r.schoolYear)} · ${e(r.id)} · إصدار النموذج ${e(r.schemaRevision||1)}</p></section>${guide()}
+      ${(original.history||[]).length?`<div class="rp-history-picker"><strong>📅 نسخ التسليم بتاريخها:</strong>
+       <button type="button" data-rp-snapshot="-1" class="${snapshotIndex===-1?'active':''}">آخر نسخة حالية</button>
+       ${(original.history||[]).map((h,i)=>`<button type="button" data-rp-snapshot="${i}" class="${snapshotIndex===i?'active':''}">تسليم ${h.number} — ${e(fmt(h.at))}</button>`).join('')}</div>`:''}
+      ${historyItem?`<div class="rp-history-view">تستعرض الآن نسخة التسليم رقم ${historyItem.number} بتاريخ ${e(fmt(historyItem.at))}. هذه نسخة مؤرشفة للقراءة فقط؛ أي تغييرات لاحقة لا تؤثر عليها.</div>`:''}
       <div class="rp-layout"><div class="rp-form-main"><section class="panel rp-entry-head"><h2>بيانات التقرير</h2><p class="muted">${e(t.purpose||'')}</p><div class="rp-field-grid"><label class="rp-label">اسم معدّ التقرير<input data-rp-meta="author" value="${e(r.author)}" ${edit?'':'readonly'} placeholder="الاسم الكامل"></label><label class="rp-label">الفترة التي يغطيها التقرير<input data-rp-meta="period" value="${e(r.period)}" ${edit?'':'readonly'} placeholder="الشهر أو الفترة"></label><label class="rp-label">تاريخ إعداد التقرير<input data-rp-meta="date" type="date" value="${e(r.date)}" ${edit?'':'readonly'}></label><label class="rp-label">العمل المرتبط بالتقرير<select data-rp-task="1" ${edit?'':'disabled'}>${taskOptions(r.department,r.taskId)}</select></label></div>${t.subheading?`<label class="rp-label">${e(t.subheading)}<input data-rp-meta="activity" value="${e(r.activity)}" ${edit?'':'readonly'}></label>`:''}${t.intro?`<div class="rp-hint">${e(t.intro)}</div>`:''}${t.sourceMethodology?`<div class="rp-hint">${e(t.sourceMethodology)}</div>`:''}</section>
       <section class="panel rp-form-panel">${extraFields(t,r)}${t.tables?.length?tables(t,r):'<p class="rp-hint">هذا النموذج يعتمد على مستند أو ملحق تفصيلي.</p>'}${t.attachmentHint?`<div class="rp-hint">${e(t.attachmentHint)}</div>`:''}<label class="rp-label">رابط الملحق التفصيلي أو ملف داعم (اختياري)<input data-rp-meta="attachmentUrl" type="url" value="${e(r.attachmentUrl||'')}" ${edit?'':'readonly'} placeholder="https://drive.google.com/..."></label>${narrative(t,r)}</section>
       ${isManager()?`<section class="panel rp-manager-review"><h2>مراجعة المدير العام</h2>${review?`<label class="rp-label">تعليق المدير وملاحظات التصحيح<textarea id="rpReviewText" rows="4" placeholder="اكتب ملاحظة للموظف أو سبب طلب التعديل...">${e(reviewDraft)}</textarea></label><div class="rp-actions"><button class="outline" data-rp-review="comment">حفظ تعليق</button><button class="outline" data-rp-review="return">طلب تعديل</button><button class="primary" data-rp-review="approve">اعتماد التقرير</button></div>`:'<p class="muted">لا توجد مراجعة نشطة؛ التقرير مسودة أو عاد للموظف أو تم اعتماده.</p>'}</section>`:''}${audit(r)}</div>
@@ -5651,13 +5775,26 @@ const reportPortal = (() => {
   function blobDownload(name,text,mime='application/json'){const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   function clearFilters(){filterText='';filterDept='';filterStatus='';filterFrom='';filterTo='';render();}
   function jumpTask(id){initialTask=id;view='reportCatalog';render();}
-  function open(id){current=id;stage=0;reviewDraft='';view='reportDetail';render();}
-  function page(route){return route==='reportCatalog'?catalog():route==='reportInbox'?inbox():route==='reportMine'?mine():route==='reportDetail'?detail():route==='reportTemplates'?designerList():route==='reportBuilder'?designerPage():catalog();}
+  function open(id,showHistory=false){
+    const r=record(id);if(!r)return;
+    returnToReportView=['department','reportDepartmentArchive','reportInbox','reportMine'].includes(view)?view:(isManager()?'reportInbox':'reportMine');
+    current=id;stage=0;reviewDraft='';snapshotIndex=showHistory && (r.history||[]).length?0:-1;
+    view='reportDetail';render();
+  }
+  function page(route){return route==='reportCatalog'?catalog():route==='reportInbox'?inbox():route==='reportMine'?mine():route==='reportDetail'?detail():route==='reportTemplates'?designerList():route==='reportBuilder'?designerPage():route==='reportDepartmentArchive'?archivePage():catalog();}
   function renderListOnly(){const box=$('rpResults');if(!box)return;const list=safeList(view==='reportInbox'?incoming():own());box.innerHTML=list.length?list.map(reportRow).join(''):empty('لا توجد نتائج مطابقة','جرّب تغيير التصفية.');}
   $('content').addEventListener('click',event=>{
     const button=event.target.closest('button');if(!button)return;
     if(!Object.keys(button.dataset).some(k=>k.startsWith('rp')))return;
     event.stopPropagation();
+    if(button.dataset.rpDept){openArchive(button.dataset.rpDept);return;}
+    if(button.dataset.rpArchiveTemplate){openArchive(button.dataset.rpDeptValue,button.dataset.rpArchiveTemplate);return;}
+    if(button.dataset.rpArchiveTask){openArchive(button.dataset.rpDeptValue,'',button.dataset.rpArchiveTask);return;}
+    if(button.dataset.rpTaskCreate){jumpTask(button.dataset.rpTaskCreate);return;}
+    if(button.dataset.rpArchiveBack){department=arcDept;view='department';render();return;}
+    if(button.dataset.rpArchiveClear){arcYear='';arcFrom='';arcTo='';arcStatus='';arcText='';arcTemplate='';arcTask='';render();return;}
+    if(button.dataset.rpSnapshot!==undefined){snapshotIndex=Number(button.dataset.rpSnapshot);render();return;}
+    if(button.dataset.rpOpenSnapshot){open(button.dataset.rpOpenSnapshot,true);return;}
     if(button.dataset.rpDesign){startDesigner(button.dataset.rpDesign);return;}
     if(button.dataset.rpDesignCancel){designDraft=null;designId='';view='reportTemplates';render();return;}
     if(button.dataset.rpDesignSave){saveDesign();return;}
@@ -5693,6 +5830,7 @@ const reportPortal = (() => {
     }
     if(!['reportDetail','reportInbox','reportMine'].includes(view))return;
     if(x.id==='rpSearch'){filterText=x.value;renderListOnly();return;}
+    if(x.id==='rpArchiveText' && view==='reportDepartmentArchive'){arcText=x.value;return;}
     if(x.id==='rpReviewText'){reviewDraft=x.value;return;}
     const r=record(current),t=reportTemplate(r);if(!r||!t)return;
     const edit=canEdit(r),manager=canReview(r);let changed=false;
@@ -5706,6 +5844,16 @@ const reportPortal = (() => {
   });
   $('content').addEventListener('change',event=>{
     const x=event.target;
+    if(view==='reportDepartmentArchive'){
+      const keys={rpArchiveYear:'arcYear',rpArchiveTemplate:'arcTemplate',rpArchiveFrom:'arcFrom',rpArchiveTo:'arcTo',rpArchiveStatus:'arcStatus',rpArchiveText:'arcText'};
+      if(keys[x.id]){const key=keys[x.id];if(key==='arcYear')arcYear=x.value;
+       else if(key==='arcTemplate')arcTemplate=x.value;
+       else if(key==='arcFrom')arcFrom=x.value;
+       else if(key==='arcTo')arcTo=x.value;
+       else if(key==='arcStatus')arcStatus=x.value;
+       else if(key==='arcText')arcText=x.value;
+       render();return;}
+    }
     if(view==='reportBuilder'&&isManager()&&designDraft){
       if(x.hasAttribute('data-rp-design-allow-add')){const tb=designDraft.tables[+x.dataset.rpDesignAllowAdd];if(tb)tb.allowAdd=x.checked;}
       return;
@@ -5720,7 +5868,7 @@ const reportPortal = (() => {
     else return;
     renderListOnly();
   });
-  return {page,open,jumpTask,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
+  return {page,open,jumpTask,departmentPanel,taskCell,hasLinked,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
 })();
 
 
