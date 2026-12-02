@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="cloud-locked">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102b43">
-  <meta name="jinan-build" content="10.1-designer-shortcut">
+  <meta name="jinan-build" content="13.0-firebase-auth-firestore">
   <title>منظومة أعمال المدير العام | ثانوية الجنان</title>
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
@@ -598,7 +598,7 @@ button:disabled {cursor:not-allowed;opacity:.5}
 @media print{.ai-control-panel,.ai-connect,.ai-result-actions{display:none!important}.ai-layout{display:block}}
 
 
-/* v12.1 — Free-form analytical request */
+/* v13.0 — Free-form analytical request */
 .ai-free-box{margin:20px 0 8px;padding:17px 18px;border:1px solid #a9d6db;border-right:5px solid #008d90;border-radius:13px;background:linear-gradient(135deg,#f2fafb,#fff)}
 .ai-free-box h3{font-size:17px;margin:0 0 7px;color:#135369}
 .ai-free-box .ai-question-label{margin:10px 0 12px}
@@ -610,7 +610,23 @@ button:disabled {cursor:not-allowed;opacity:.5}
 .ai-quick-explainer{margin:4px 0 12px;color:#688092;font-size:11px}
 @media(max-width:600px){.ai-free-box{padding:13px}.ai-free-actions button{width:100%}}
 
+
+
+/* Firebase database lock: client display is not a security boundary; Firestore Rules are. */
+html.cloud-locked .layout{filter:blur(6px);pointer-events:none;user-select:none}
+#jinanCloudGate{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:#102b43d9;padding:18px;overflow-y:auto}
+#jinanCloudGate[hidden]{display:none!important}
+.cloud-login{width:min(490px,100%);background:white;border-radius:18px;padding:26px;box-shadow:0 15px 50px #0c263d55;display:grid;gap:13px;max-height:96vh;overflow:auto}
+.cloud-login h2{font-size:20px;margin:0;color:#12374f}.cloud-login p{margin:0;line-height:1.85}.cloud-login small{color:#536b7b}
+.cloud-login input{direction:ltr;text-align:left}.cloud-login button{background:#008d90;color:white;border:0;border-radius:10px;padding:11px 14px;font:inherit}
+.cloud-login button:disabled{opacity:.5;cursor:wait}.cloud-login .error{color:#a82a3a;font-weight:bold;white-space:pre-wrap}
+.cloud-toolbar{display:flex;gap:8px;align-items:center;justify-content:flex-start;flex-wrap:wrap;margin:6px 0 10px}
+.cloud-toolbar button{background:#e7f5f3;color:#086f6a;border:1px solid #c2e0db;border-radius:9px;padding:8px;font:inherit}
+.cloud-notice{font-size:12px;background:#ecf5fa;border-radius:9px;padding:10px 14px;line-height:1.9}
+
 </style>
+  <script>window.JINAN_DB_ENABLED = true;</script>
+  <script src="./firebase-config.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   
 </head>
@@ -638,16 +654,16 @@ button:disabled {cursor:not-allowed;opacity:.5}
       <button data-view="government">المعاملات الرسمية</button>
       <button data-view="settings">الإعدادات والربط مع Google</button>
     </nav>
-    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 12.1 — التحليل الحر</span></p>
+    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 13.0 — قاعدة البيانات المشتركة</span></p>
   </aside>
   <div class="workspace">
     <header class="topbar">
       <div><small>ثانوية الجنان / الإدارة العامة</small><h1 id="pageTitle">لوحة القيادة</h1></div>
-      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v12.1</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
+      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v13.0</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="صلاحيات الدخول تضبط تلقائياً من حساب Firebase">
           <label for="workspaceMode">وضع العمل</label>
           <select id="workspaceMode"><option value="manager">المدير</option><option value="employee">مسؤول القسم</option></select>
           <select id="workspaceDepartment" aria-label="القسم الذي تتابعه" hidden></select>
-        </div><span id="syncIndicator" class="sync-indicator" aria-live="polite">محلي</span><button id="refreshCloud" class="outline" type="button">تحديث من Google</button><button id="exportBtn" class="outline" type="button">نسخة احتياطية</button></div>
+        </div><span id="syncIndicator" class="sync-indicator" aria-live="polite">Firebase</span><button id="refreshCloud" class="outline" type="button">تحديث من Firebase</button><button id="exportBtn" class="outline" type="button">نسخة احتياطية</button></div>
     </header>
     <main id="content"><div class="panel">جارٍ تحميل أعمال الإدارة...</div></main>
   </div>
@@ -793,7 +809,7 @@ button:disabled {cursor:not-allowed;opacity:.5}
       <button type="submit" class="primary">حفظ الإجراء</button>
       <button type="button" class="danger-outline" id="personnelDeleteFromDialog" hidden>حذف الإجراء من السجل</button>
     </div>
-    <p class="note">هذه مساحة تجريبية محفوظة على الجهاز فقط، وليست ملفاً وظيفياً مؤمّناً. لا تُدخل بيانات تأديبية حقيقية قبل تفعيل حسابات وصلاحيات وتخزين مشفّر مناسب.</p>
+    <p class="note">بيانات الإجراءات تحفظ في Firebase بصلاحيات المدير. المرفقات المُختارة من الجهاز فقط لا تنتقل إلى الأجهزة الأخرى، فلا تعتمد عليها كمرفقات رسمية قبل تفعيل تخزين الملفات السحابي.</p>
   </form>
 </dialog>
 
@@ -4228,6 +4244,7 @@ window.JINAN_REPORT_TEMPLATES = [
 
 const $ = id => document.getElementById(id);
 const e = value => String(value ?? '').replace(/[&<>"']/g, x => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const CLOUD_SHARABLE_KEYS=new Set(['jinan-manager-changes-word-v2','jinan-extra-tasks-v3','jinan-job-descriptions-v3','jinan-active-academic-years-v5','jinan-report-archive-v5','jinan-personnel-actions-v8','jinan-director-integrated-electronic-reports-v1']);
 const STORE = 'jinan-manager-changes-word-v2';
 const CONFIG_STORE = 'jinan-manager-config-v1';
 const EXTRA_STORE = 'jinan-extra-tasks-v3';
@@ -4254,10 +4271,20 @@ const TITLES = {aiAnalyst:'المحلل الذكي للإدارة العامة',
 const KIND_LABEL = {plan:'عمل سنوي',routine:'تقرير ثابت',oversight:'متابعة ورقابة',calendar:'روزنامة',government:'معاملة رسمية'};
 
 function loadLocal(key, fallback) {
+  // Cloud records must never silently fall back to another user's local records.
+  if(window.JINAN_DB_ENABLED && CLOUD_SHARABLE_KEYS.has(key))return fallback;
   try {const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback;}
   catch (error) {console.warn('التخزين المحلي غير متاح', error);return fallback;}
 }
 function saveLocal(key, value) {
+  if(window.JINAN_DB_ENABLED && CLOUD_SHARABLE_KEYS.has(key)) {
+    if(!window.JinanCloud?.ready || !window.JinanCloud?.profile) {
+      console.error('Cloud authentication is required before saving',key);
+      return false;
+    }
+    window.JinanCloud.persist(key,value);
+    return true; // queued: authoritative confirmation arrives via sync indicator
+  }
   try {localStorage.setItem(key, JSON.stringify(value));return true;}
   catch (error) {console.error('تعذّر التخزين المحلي',error);return false;}
 }
@@ -4446,12 +4473,15 @@ function mainList(){
 function filteredByWorkspace(items){return workspaceMode==='employee'&&workspaceDepartment?items.filter(t=>t.department===workspaceDepartment):items;}
 function setWorkspaceDisplay(){
   $('schoolYearSelect').innerHTML=SCHOOL_YEARS.map(y=>`<option value="${y}" ${selectedYear===y?'selected':''}>${y}</option>`).join('');
+  if(window.JINAN_DB_ENABLED&&window.JinanCloud?.profile){workspaceMode=window.JinanCloud.profile.role==='director'?'manager':'employee';workspaceDepartment=window.JinanCloud.profile.department||'';}
   $('workspaceMode').value=workspaceMode;
+  $('workspaceMode').disabled=!!window.JINAN_DB_ENABLED;
   $('workspaceDepartment').innerHTML=departments.map(d=>`<option value="${e(d)}">${e(d)}</option>`).join('');
-  if(!departments.includes(workspaceDepartment))workspaceDepartment=departments[0]||'';
+  if(!departments.includes(workspaceDepartment))workspaceDepartment=workspaceMode==='employee'?(departments[0]||''):'';
   $('workspaceDepartment').value=workspaceDepartment;
   $('workspaceDepartment').hidden=workspaceMode!=='employee';
-  $('refreshCloud').textContent='تحديث تقارير الأقسام من Google';
+  $('workspaceDepartment').disabled=!!window.JINAN_DB_ENABLED;
+  $('refreshCloud').textContent=window.JINAN_DB_ENABLED?'تحديث من Firebase':'تحديث تقارير الأقسام من Google';
   $('personnelNav').hidden = workspaceMode !== 'manager';
   $('reportInboxNav').hidden=workspaceMode!=='manager';
   $('aiAnalystNav').hidden=workspaceMode!=='manager';
@@ -4572,14 +4602,14 @@ function renderSettings(){
         <div class="actions"><button class="primary" data-action="saveConfig">حفظ الإعدادات</button><button class="outline" data-action="connectCalendar">ربط Google Calendar</button><button class="outline" data-action="connectMail">ربط Gmail للإرسال</button></div>
         <p class="field-hint">فعّل Calendar API وGmail API في Google Cloud، وأضف عنوان موقع GitHub Pages إلى Authorized JavaScript origins. إذن gmail.send حساس وقد يتطلب التحقق من التطبيق أو إضافتك إلى Test users.</p>
       </div>
-      <div class="panel"><h2>مزامنة الأعمال بين الأجهزة</h2>
+      <div class="panel"><h2>قاعدة البيانات المركزية — Firebase</h2>
         <label>Google Spreadsheet ID<input id="sheetId" dir="ltr" value="${e(config.sheetId)}"></label>
         <div class="actions"><button class="outline" data-action="connectSheets">ربط Google Sheets</button><button class="outline" data-action="syncCloud">مزامنة الآن</button></div>
-        <p class="field-hint">يُنشأ جدول Jinan_Updates في ملف Sheets، وتُرسل إليه التحديثات بعد ربط الحساب. يُحدّث الموقع البيانات عند المزامنة أو آلياً أثناء فتحه كل 90 ثانية ما دام الإذن سارياً. يجب مشاركة ملف Sheets فقط مع الحسابات المصرّح لها؛ هذا النموذج لا يفرض أدوار المدير/الموظف.</p>
-        <div class="note">تاريخ التسليم يُسجَّل من ساعة جهاز من أضاف رابط التقرير، وليس ختم وصول معتمداً من خادم.</div>
+        <p class="field-hint">تم نقل الحفظ الأساسي إلى Firebase Firestore، مع حسابات مستخدمين وقواعد صلاحيات لكل قسم. خاصية Google Sheets القديمة غير مفعلة ولا تزامن قاعدة البيانات.</p>
+        <div class="note">تاريخ واجهة التقرير صادر عن جهاز المستخدم؛ وFirebase يحفظ وقت تعديل السجل على الخادم. يجب الرجوع لوقت الخادم للتحقق الرسمي من الاستلام.</div>
       </div>
     </div>
-    <div class="panel"><h2>نسخ احتياطي واستعادة</h2><div class="actions"><button class="outline" data-action="backup">تنزيل نسخة احتياطية</button><button class="outline" data-action="restore">استيراد نسخة احتياطية</button><button class="outline" data-action="ics">تصدير ICS</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
+    <div class="panel"><h2>نسخ احتياطي واستعادة</h2><div class="actions"><button class="outline" type="button" id="cloudRefresh" onclick="window.JinanCloud?.refresh()">تحديث من Firebase</button><button class="outline" type="button" id="cloudImportLegacy" onclick="window.JinanCloud?.importLegacy()">ترحيل بيانات المتصفح القديم (مرة واحدة)</button><button class="outline" type="button" id="cloudLogout" onclick="window.JinanCloud?.logout()">تسجيل خروج Firebase</button><button class="outline" data-action="backup">تنزيل نسخة احتياطية</button><button class="outline" data-action="restore">استيراد نسخة احتياطية</button><button class="outline" data-action="ics">تصدير ICS</button><input id="backupFile" type="file" accept=".json,application/json" hidden></div>
     <div class="note">لا تضع روابط حساسة أو أسماء متعلمين أو مستندات شخصية في ملفات GitHub العامة. وحماية ملفات Google Drive تعتمد على صلاحياتها الفعلية، وليس على إخفاء الرابط في الموقع.</div></div>`;
 }
 
@@ -4674,7 +4704,7 @@ function archivePage(){
       <label>إلى تاريخ<input type="date" id="archiveTo" value="${e(archiveTo)}"></label>
     </div><div class="archive-summary">عدد السجلات: <strong>${entries.length}</strong><button type="button" class="outline" data-action="clearArchiveFilters">مسح الفلاتر</button></div></div>
     <div class="panel">${historyList(entries)}</div>
-    <p class="note">الأرشيف السابق لإضافة هذه الميزة قد يتضمن فقط أحدث رابط محفوظ لكل تقرير. الأرشيف الجديد يحتفظ بكل نسخة جديدة من الآن فصاعداً. الحفظ محلي حتى تفعّل مزامنة Google Sheets.</p>`;
+    <p class="note">الأرشيف السابق لإضافة هذه الميزة قد يتضمن فقط أحدث رابط محفوظ لكل تقرير. الأرشيف الجديد يحتفظ بكل نسخة جديدة من الآن فصاعداً. تحفظ البيانات في Firebase عند نجاح المزامنة.</p>`;
 }
 function openReportArchive(id){
   archiveTaskId=id;archiveDepartment='';archiveFrom='';archiveTo='';archiveKind='';archiveYear='';
@@ -4740,7 +4770,7 @@ function personnelOptions(value='',includeBlank=false){
   return (includeBlank?'<option value="">غير محدد</option>':'')+opts;
 }
 function personnelPage(){
-  if(workspaceMode!=='manager')return `<div class="note">صفحة إجراءات الموظفين غير ظاهرة في وضع مسؤول القسم. هذه واجهة فقط، وليست حماية فعلية لبيانات الأفراد.</div>`;
+  if(workspaceMode!=='manager')return `<div class="note">صفحة إجراءات الموظفين غير ظاهرة في وضع مسؤول القسم. تتحقق صلاحيات الدخول من الحساب وقواعد Firestore.</div>`;
   const records=personnelRecords();
   const visible=records.filter(x=>{
     if((x.type||'incentive')!==personnelTab||Boolean(x.deleted)!==personnelShowDeleted)return false;
@@ -4783,7 +4813,7 @@ function personnelPage(){
       </div>
       <div id="personnelResults">${personnelTable(visible)}</div>
     </div>
-    <div class="note"><strong>خصوصية الموظفين:</strong> هذه النسخة للتصميم والتجربة فقط. الأسماء والقرارات تحفظ على المتصفح المحلي وغير مشفّرة؛ لا تُخزّن بيانات فعلية قبل تفعيل المصادقة وصلاحيات الوصول. الروابط الخارجية تُفتح بحسب صلاحيات الملف في Drive. المرفق المحلي لا يزامن بين الأجهزة.</div>`;
+    <div class="note"><strong>خصوصية الموظفين:</strong> سجلات الأسماء والقرارات تحفظ في Firebase ولا يستطيع قراءتها إلا الحساب المخوّل بالمدير وفق قواعد Firestore. روابط Drive لها صلاحيات منفصلة، والمرفقات المحلية من الجهاز لا تتزامن بين الأجهزة.</div>`;
 }
 function personnelTable(records){
   if(!records.length)return '<div class="personnel-empty">لا توجد إجراءات مطابقة في هذا القسم والسنة الدراسية. يمكنك إضافة إجراء جديد.</div>';
@@ -4878,7 +4908,7 @@ async function savePersonnelAction(){
   personnelTab=type;
   $('personnelDialog').close();
   render();
-  notify('تم حفظ الإجراء في سجل '+record.schoolYear+' محلياً');
+  notify('تم تسجيل الإجراء؛ ستظهر حالة حفظ Firebase أعلى الصفحة.');
 }
 function deletePersonnelAction(id){
   const old=personnelActions[id];
@@ -4921,7 +4951,7 @@ function render(){
     const central=tasks.filter(t=>t.kind==='calendar').slice(0,15);
     $('content').innerHTML=`<section class="hero"><h2>لوحة متابعة المدير العام</h2><p>الأعمال الأصلية من Word، مع روابط التقارير ووقت التسليم وملاحظات المدير وتذكيرات Google.</p></section>
       <div class="legend">بمجرد حفظ رابط التقرير داخل العمل يُسجّل وقت وصوله على الجهاز. لن يظهر لمستخدم آخر إلا بعد مزامنة البيانات باستخدام Google Sheets أو مشاركة النسخة الاحتياطية.</div>
-      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary" data-view="aiAnalyst">✦ المحلل الذكي</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج قابلة للتعبئة (معاينة محلية فقط).</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ والإرسال التجريبي للمدير على نفس الجهاز.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
+      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary" data-view="aiAnalyst">✦ المحلل الذكي</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج إلكترونية محفوظة في Firebase.</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ، وتظهر للمدير من أجهزة أخرى بعد تحديث Firebase.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
       <div class="section-title"><h2>عينة من الروزنامة المركزية</h2></div><div class="panel">${table(central)}</div>`;
   } else if(view==='organization') $('content').innerHTML=organization();
   else if(view==='building') $('content').innerHTML=buildingMap();
@@ -4938,7 +4968,7 @@ function render(){
   else if(['reportCatalog','reportInbox','reportMine','reportDetail','reportTemplates','reportBuilder','reportDepartmentArchive'].includes(view))$('content').innerHTML=reportPortal.page(view);
   else if(view==='settings')renderSettings();
 }
-function navigate(target){if(['reportTemplates','reportBuilder'].includes(target)&&workspaceMode!=='manager'){notify('محرر تصميم النماذج متاح في وضع المدير فقط',true);return;}if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة لعرض المدير فقط في النسخة التجريبية',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
+function navigate(target){if(window.JINAN_DB_ENABLED&&!window.JinanCloud?.ready)return;if(['reportTemplates','reportBuilder'].includes(target)&&workspaceMode!=='manager'){notify('محرر تصميم النماذج متاح في وضع المدير فقط',true);return;}if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة متاحة للمدير فقط وفق صلاحيات Firebase',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
 
 function openTask(id){
   selectedTask=byId(id);if(!selectedTask)return;
@@ -4981,6 +5011,7 @@ function persist(type,id,value){
   return true;
 }
 function queueCloudEvent(event){
+  if(window.JINAN_DB_ENABLED)return; // Firestore is authoritative, no duplicate Google Sheets queue.
   pending=[...pending,event];
   saveLocal(PENDING_STORE,pending);
   indicator(`بانتظار مزامنة (${pending.length})`,'warn');
@@ -5143,17 +5174,18 @@ function download(name,text,mime){const a=document.createElement('a'),url=URL.cr
 function backup(){download('jinan-director-backup-v5.json',JSON.stringify({changes,customTasks,jobs,pending,config,selectedYear,activatedYears,reportArchive,personnelActions,electronicReports:reportPortal.saveExport(),exportedAt:stamp()},null,2),'application/json');}
 async function restore(file){
   if(!file)return;
+  if(window.JINAN_DB_ENABLED&&window.JinanCloud?.profile?.role!=='director'){notify('استيراد النسخة الاحتياطية للمدير فقط',true);return;}
   try{
     const data=JSON.parse(await file.text());
     if(!data.changes||typeof data.changes!=='object')throw Error('نسخة احتياطية غير صحيحة');
-    if(!confirm('استيراد النسخة الاحتياطية سيستبدل المعلومات المحلية الحالية. متابعة؟'))return;
+    if(!confirm('استيراد هذه النسخة سيغيّر سجلات قاعدة البيانات المشتركة. هل تأكدت من أخذ نسخة احتياطية وموافقة المسؤول؟'))return;
     changes=data.changes;customTasks=data.customTasks||{};jobs=data.jobs||{};pending=data.pending||[];
     activatedYears={...{[BASE_YEAR]:true},...(data.activatedYears||{})};
     reportArchive=data.reportArchive||{};
     personnelActions=data.personnelActions||{};if(data.electronicReports)reportPortal.restoreExport(data.electronicReports);
     if(SCHOOL_YEARS.includes(data.selectedYear))selectedYear=data.selectedYear;
     if(![saveLocal(STORE,changes),saveLocal(EXTRA_STORE,customTasks),saveLocal(JOB_STORE,jobs),saveLocal(PENDING_STORE,pending),saveLocal(ACTIVE_YEARS_STORE,activatedYears),saveLocal(ARCHIVE_STORE,reportArchive),saveLocal(PERSONNEL_STORE,personnelActions),saveLocal(YEAR_STORE,selectedYear)].every(Boolean))throw Error('تعذّر حفظ جزء من النسخة المستوردة');
-    buildTasks();render();notify('استُعيدت النسخة الاحتياطية محلياً');
+    buildTasks();render();notify('بدأت استعادة النسخة الاحتياطية؛ تأكد من اكتمال حفظ Firebase');
   }catch(err){notify(err.message,true);}
 }
 function exportIcs(){
@@ -5330,6 +5362,7 @@ function applyRemoteEvent(record){
   else if(type==='year_activation' && SCHOOL_YEARS.includes(id))activatedYears[id]=true;
 }
 async function readCloud(interactive=true){
+  if(window.JINAN_DB_ENABLED){notify('بيانات المدرسة تُقرأ الآن من Firebase؛ استخدم زر «تحديث من Firebase».',true);return;}
   const base=sheetBase(),range=encodeURIComponent(`'${SHEET_NAME}'!A2:E10000`);
   const data=await googleApi(`${base}/values/${range}`,'GET',undefined,SCOPE.sheets,interactive);
   let count=0;
@@ -5344,6 +5377,7 @@ async function readCloud(interactive=true){
   return count;
 }
 async function syncCloud({silent=false,interactive=true}={}){
+  if(window.JINAN_DB_ENABLED){if(!silent)notify('Firebase هي قاعدة البيانات المعتمدة؛ استخدم «تحديث من Firebase».');return;}
   if(syncBusy)return;
   if(!config.sheetId){if(!silent)notify('أدخل Spreadsheet ID في الإعدادات',true);return;}
   syncBusy=true;
@@ -5465,6 +5499,7 @@ document.addEventListener('change',ev=>{
     else if(key==='archiveTo')archiveTo=ev.target.value;
     render();return;
   }
+  if(window.JINAN_DB_ENABLED && ['workspaceMode','workspaceDepartment'].includes(ev.target.id)){notify('يحدد حساب Firebase صلاحيات المستخدم وقسمه؛ لا يمكن تبديلها من الواجهة.',true);return;}
   if(ev.target.id==='workspaceMode'){
     workspaceMode=ev.target.value==='employee'?'employee':'manager';
     if(workspaceMode==='employee'&&view==='personnel')view='dashboard';
@@ -5490,9 +5525,9 @@ document.addEventListener('change',ev=>{
 $('openAllHistory').addEventListener('click',()=>{if(selectedTask)openReportArchive(selectedTask.id);});
 $('openElectronicReport').addEventListener('click',()=>{if(!selectedTask)return;const id=selectedTask.id;$('taskDialog').close();reportPortal.jumpTask(id);});
 $('exportBtn').addEventListener('click',backup);
-$('refreshCloud').addEventListener('click',()=>syncCloud());
+$('refreshCloud').addEventListener('click',()=>window.JINAN_DB_ENABLED?window.JinanCloud?.refresh():syncCloud());
 $('closeDialog').addEventListener('click',()=>$('taskDialog').close());
-$('taskForm').addEventListener('submit',ev=>{ev.preventDefault();if(saveTask()){$('taskDialog').close();notify('تم حفظ التغييرات محلياً'+(config.sheetId?' وسيُحاول إرسالها إلى Google Sheets':'؛ لعرضها للمدير من جهاز آخر، اربط Google Sheets'));}});
+$('taskForm').addEventListener('submit',ev=>{ev.preventDefault();if(saveTask()){$('taskDialog').close();notify('تم تحديث العمل؛ راجع مؤشر المزامنة مع Firebase أعلى الشاشة.');}});
 $('remindDirect').addEventListener('click',remindFromDialog);
 $('editCustomTask').addEventListener('click',()=>{if(!selectedTask)return;const id=selectedTask.id;$('taskDialog').close();openNewTask(id);});
 $('sendComment').addEventListener('click',sendCommentEmail);
@@ -5513,7 +5548,7 @@ $('personnelDeleteFromDialog').addEventListener('click',()=>{if(editingPersonnel
 const reportPortal = (() => {
   const T = window.JINAN_REPORT_TEMPLATES || [];
   const KEY = 'jinan-director-integrated-electronic-reports-v1';
-  const STATUS = {historic:'نسخة تسليم سابقة',draft:'مسودة',submitted:'بانتظار المراجعة',returned:'طلب تعديل',resubmitted:'أُعيد إرساله',approved:'معتمد تجريبياً'};
+  const STATUS = {historic:'نسخة تسليم سابقة',draft:'مسودة',submitted:'بانتظار المراجعة',returned:'طلب تعديل',resubmitted:'أُعيد إرساله',approved:'معتمد'};
   const HR = 'إدارة الموارد البشرية', FIN = 'الشؤون المالية والمحاسبة';
   const DEPTS = {hr:HR,finance:FIN};
   // Matches verified against the 2026-2027 Word task list; no generic department activation.
@@ -5550,7 +5585,7 @@ const reportPortal = (() => {
   const allYear=()=>data.reports.filter(inYear);
   const own=()=>allYear().filter(validUser);
   const incoming=()=>allYear().filter(r=>r.status!=='draft');
-  const save=()=>{if(!saveLocal(KEY,data)){notify('تعذّر الحفظ المحلي؛ لا تستخدم معلومات حقيقية.',true);return false;}return true;};
+  const save=()=>{if(!saveLocal(KEY,data)){notify('تعذّر بدء الحفظ في Firebase؛ تحقّق من تسجيل الدخول.',true);return false;}return true;};
   const status=r=>`<span class="rp-badge rp-${e(r.status)}">${e(STATUS[r.status]||'—')}</span>`;
   const departmentLabel=t=>t.department==='hr'?'الموارد البشرية':'المالية / المحاسبة';
   const safeList=(items)=>items.filter(r=>{
@@ -5562,7 +5597,7 @@ const reportPortal = (() => {
     return true;
   }).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   function empty(title,text){return `<div class="rp-empty"><div class="rp-empty-icon">▤</div><strong>${e(title)}</strong><p>${e(text)}</p></div>`;}
-  function guide(){return `<div class="rp-demo-warning"><strong>واجهة تجريبية محلية:</strong> الإرسال والاعتماد يظهران عند تبديل «وضع العمل» على <strong>هذا المتصفح فقط</strong>. لا يوجد دخول آمن، ولا إرسال بين الأجهزة، ولا تُستخدم بيانات الموظفين أو التقارير المالية الحقيقية هنا.</div>`;}
+  function guide(){return `<div class="rp-demo-warning"><strong>قاعدة بيانات مشتركة:</strong> الإرسال والاعتماد يُحفظان في Firebase بعد تسجيل الدخول؛ الصلاحيات تُطبّق عبر قواعد قاعدة البيانات، ويُفضّل اختبار الحسابات قبل الاستخدام الفعلي.</div>`;}
   function metrics(){const rr=isManager()?allYear():own();const list=[['النماذج',visibleTemplates().length],['قيد المراجعة',rr.filter(x=>['submitted','resubmitted'].includes(x.status)).length],['مطلوب تعديل',rr.filter(x=>x.status==='returned').length],['معتمد',rr.filter(x=>x.status==='approved').length]];return `<div class="rp-metrics">${list.map(([name,n])=>`<div class="rp-metric"><span>${name}</span><strong>${n}</strong></div>`).join('')}</div>`;}
   function sourceNote(){return `<p class="rp-source">تم إعداد الحقول من نماذج التقارير الستة التي زوّدتنا بها؛ بعض النماذج تتطلب ملحقاً تفصيلياً خارج المستند، ويمكن إضافة رابطه عند التعبئة.</p>`;}
   function taskOptions(dep,chosen=''){
@@ -5703,7 +5738,7 @@ const reportPortal = (() => {
   function inbox(){
     if(!isManager())return empty('التقارير الواردة للمدير','اختر وضع المدير في أعلى الصفحة للمعاينة.');
     const list=safeList(incoming());
-    return homeNav('التقارير الواردة إلى المدير','تقارير الأقسام المرسلة للمراجعة، مع طلب التصحيح والاعتماد وأرشيف النسخ.')+`<div class="rp-section-title"><h2>وارد العام الدراسي ${e(selectedYear)}</h2><span class="rp-count">${list.length} تقرير</span></div>${filterBar(true)}<div id="rpResults">${list.length?list.map(reportRow).join(''):empty('لا توجد تقارير واردة بعد','اختر «مسؤول القسم» وأنشئ تقريراً تجريبياً، ثم أرسله للمراجعة.')}</div>`;
+    return homeNav('التقارير الواردة إلى المدير','تقارير الأقسام المرسلة للمراجعة، مع طلب التصحيح والاعتماد وأرشيف النسخ.')+`<div class="rp-section-title"><h2>وارد العام الدراسي ${e(selectedYear)}</h2><span class="rp-count">${list.length} تقرير</span></div>${filterBar(true)}<div id="rpResults">${list.length?list.map(reportRow).join(''):empty('لا توجد تقارير واردة بعد','سجّل الدخول بحساب مسؤول القسم، ثم أنشئ تقريراً وأرسله للمراجعة.')}</div>`;
   }
   function mine(){const list=safeList(own());return homeNav(isManager()?'سجل التقارير الإلكترونية':'تقاريري ومسوداتي',isManager()?'الاطلاع على التقارير الإلكترونية حسب السنة الدراسية.':'مسوداتك وتقاريرك المرسلة والمُعادة للتعديل.')+`<div class="rp-section-title"><h2>${isManager()?'كل تقارير العام':'تقارير القسم'}</h2>${!isManager()?'<button class="primary" data-view="reportCatalog">+ تقرير جديد</button>':''}</div>${filterBar(isManager())}<div id="rpResults">${list.length?list.map(reportRow).join(''):empty('لا توجد تقارير محفوظة','يمكن إنشاء تقرير من صفحة نماذج التقارير.')}</div>`;}
 
@@ -5715,7 +5750,7 @@ const reportPortal = (() => {
         <h3>${e(schema.title)}</h3><p>${e(departmentLabel(schema))} · ${(schema.tables||[]).length} جدول · ${(schema.extraFields||[]).length+(schema.fields||[]).length+(schema.selectFields||[]).length} حقل</p>
         <button class="primary" data-rp-design="${e(base.id)}">تعديل خانات النموذج</button></article>`;}).join('');
     return `<section class="hero"><h2>إدارة تصميم نماذج التقارير</h2><p>المدير يعدّل تصميم النماذج الـ24 دون تغيير الكود أو التقارير السابقة.</p></section>${guide()}
-      <div class="rp-designer-note"><strong>كيف تعمل التعديلات؟</strong> اختر النموذج، أضف أو احذف الخانات والأعمدة، ثم اضغط «اعتماد التصميم الجديد». التغيير يُستخدم في <strong>التقارير الجديدة فقط</strong>، ولا يغيّر تقارير محفوظة سابقاً. النماذج والتعديلات محفوظة على هذا المتصفح فقط.</div>
+      <div class="rp-designer-note"><strong>كيف تعمل التعديلات؟</strong> اختر النموذج، أضف أو احذف الخانات والأعمدة، ثم اضغط «اعتماد التصميم الجديد». التغيير يُستخدم في <strong>التقارير الجديدة فقط</strong>، ولا يغيّر تقارير محفوظة سابقاً. النماذج والتعديلات تُحفظ في Firebase بعد اكتمال المزامنة.</div>
       <div class="rp-template-grid">${rows}</div>`;
   }
   function startDesigner(id){
@@ -5730,7 +5765,7 @@ const reportPortal = (() => {
     const rev=data.schemaOverrides[designId]?.revision||1;
     return `<div class="rp-back-row"><button class="outline" data-view="reportTemplates">← جميع النماذج</button><span class="rp-designer-badge">${e(designId)} · النسخة ${rev} حالياً</span></div>
       <section class="hero"><h2>تعديل تصميم: ${e(t.title)}</h2><p>حرّر خانات النص والقوائم والجداول ثم احفظ نسخة جديدة للاستخدام في التقارير المقبلة.</p></section>${guide()}
-      <div class="rp-designer-warning">التعديلات لا تطبّق على التقارير التي أُنشئت سابقاً، حتى لو كانت مسودات. التقارير الجديدة فقط تستخدم التصميم الجديد. هذه وظيفة تجريبية، وليست صلاحية دخول مؤمّنة.</div>
+      <div class="rp-designer-warning">التعديلات لا تطبّق على التقارير التي أُنشئت سابقاً، حتى لو كانت مسودات. التقارير الجديدة فقط تستخدم التصميم الجديد. صلاحية تصميم النماذج مقيّدة بحساب المدير في Firebase.</div>
       <section class="rp-designer-panel"><h3>معلومات النموذج</h3><div class="rp-designer-grid">
         <label class="rp-label">عنوان التقرير<input data-rp-design-prop="title" value="${e(t.title)}" maxlength="250"></label>
         <label class="rp-label">الغرض من التقرير<input data-rp-design-prop="purpose" value="${e(t.purpose||'')}"></label>
@@ -5870,7 +5905,7 @@ const reportPortal = (() => {
   function tables(t,r){if(!t.stageTabs)return t.tables.map((tb,i)=>table(t,r,i)).join('');
     const chosen=t.stageTabs[stage]||t.stageTabs[0];return `<div class="rp-hint">التقييم الفردي موزّع بحسب المراحل التعليمية كما في المستند الأصلي. اختر المرحلة لعرض الجدول وتعبئته.</div>${table(t,r,0)}<div class="rp-stage-tabs">${t.stageTabs.map((tab,i)=>`<button class="${stage===i?'active':''}" data-rp-stage="${i}">${e(tab.name)}</button>`).join('')}</div>${chosen.tables.map(i=>table(t,r,i)).join('')}`;
   }
-  function audit(r){const items=[...(r.history||[]).map(h=>({at:h.at,kind:h.type==='resubmitted'?'إعادة تسليم التقرير':'إرسال التقرير',details:'نسخة '+h.number})),...(r.reviews||[]).map(h=>({at:h.at,kind:h.action==='return'?'طلب تعديل':h.action==='approve'?'اعتماد المدير (تجريبي)':'تعليق المدير',details:h.comment||''}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  function audit(r){const items=[...(r.history||[]).map(h=>({at:h.at,kind:h.type==='resubmitted'?'إعادة تسليم التقرير':'إرسال التقرير',details:'نسخة '+h.number})),...(r.reviews||[]).map(h=>({at:h.at,kind:h.action==='return'?'طلب تعديل':h.action==='approve'?'اعتماد المدير':'تعليق المدير',details:h.comment||''}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     return `<section class="rp-form-section"><h3>سجل المراسلات والنسخ</h3>${items.length?items.map(h=>`<div class="rp-audit"><strong>${e(h.kind)}</strong><time>${e(fmt(h.at))}</time><p>${e(h.details)}</p></div>`).join(''):'<p class="muted">لم يُرسل هذا التقرير بعد.</p>'}</section>`;
   }
   // عرض جميع تواريخ التقرير نفسه داخل صفحة التقرير، وليس آخر تقرير فقط.
@@ -5904,14 +5939,14 @@ const reportPortal = (() => {
       <div class="rp-layout"><div class="rp-form-main"><section class="panel rp-entry-head"><h2>بيانات التقرير</h2><p class="muted">${e(t.purpose||'')}</p><div class="rp-field-grid"><label class="rp-label">اسم معدّ التقرير<input data-rp-meta="author" value="${e(r.author)}" ${edit?'':'readonly'} placeholder="الاسم الكامل"></label><label class="rp-label">الفترة التي يغطيها التقرير<input data-rp-meta="period" value="${e(r.period)}" ${edit?'':'readonly'} placeholder="الشهر أو الفترة"></label><label class="rp-label">تاريخ إعداد التقرير<input data-rp-meta="date" type="date" value="${e(r.date)}" ${edit?'':'readonly'}></label><label class="rp-label">العمل المرتبط بالتقرير<select data-rp-task="1" ${edit?'':'disabled'}>${taskOptions(r.department,r.taskId)}</select></label></div>${t.subheading?`<label class="rp-label">${e(t.subheading)}<input data-rp-meta="activity" value="${e(r.activity)}" ${edit?'':'readonly'}></label>`:''}${t.intro?`<div class="rp-hint">${e(t.intro)}</div>`:''}${t.sourceMethodology?`<div class="rp-hint">${e(t.sourceMethodology)}</div>`:''}</section>
       <section class="panel rp-form-panel">${extraFields(t,r)}${t.tables?.length?tables(t,r):'<p class="rp-hint">هذا النموذج يعتمد على مستند أو ملحق تفصيلي.</p>'}${t.attachmentHint?`<div class="rp-hint">${e(t.attachmentHint)}</div>`:''}<label class="rp-label">رابط الملحق التفصيلي أو ملف داعم (اختياري)<input data-rp-meta="attachmentUrl" type="url" value="${e(r.attachmentUrl||'')}" ${edit?'':'readonly'} placeholder="https://drive.google.com/..."></label>${narrative(t,r)}</section>
       ${isManager()?`<section class="panel rp-manager-review"><h2>مراجعة المدير العام</h2>${review?`<label class="rp-label">تعليق المدير وملاحظات التصحيح<textarea id="rpReviewText" rows="4" placeholder="اكتب ملاحظة للموظف أو سبب طلب التعديل...">${e(reviewDraft)}</textarea></label><div class="rp-actions"><button class="outline" data-rp-review="comment">حفظ تعليق</button><button class="outline" data-rp-review="return">طلب تعديل</button><button class="primary" data-rp-review="approve">اعتماد التقرير</button></div>`:'<p class="muted">لا توجد مراجعة نشطة؛ التقرير مسودة أو عاد للموظف أو تم اعتماده.</p>'}</section>`:''}${audit(r)}</div>
-      <aside class="rp-side"><div class="panel"><h3>إجراءات التقرير</h3><div class="rp-side-actions">${edit?`<button class="primary" data-rp-send="${e(r.id)}">${r.status==='returned'?'إعادة الإرسال بعد التعديل':'إرسال إلى المدير'}</button><button class="outline" data-rp-save="1">حفظ المسودة</button>`:''}<button class="outline" data-rp-print="1">طباعة / حفظ PDF</button><button class="outline" data-rp-export="1">تصدير التقرير JSON</button></div><dl class="rp-meta"><dt>الحالة</dt><dd>${e(STATUS[r.status])}</dd><dt>أول إنشاء</dt><dd>${e(fmt(r.createdAt))}</dd><dt>آخر تحديث</dt><dd>${e(fmt(r.updatedAt))}</dd><dt>مرات التسليم</dt><dd>${(r.history||[]).length}</dd></dl><p class="rp-hint">الحفظ والإرسال محليان. لم يُرفع التقرير إلى خادم المدرسة.</p></div></aside></div>`;
+      <aside class="rp-side"><div class="panel"><h3>إجراءات التقرير</h3><div class="rp-side-actions">${edit?`<button class="primary" data-rp-send="${e(r.id)}">${r.status==='returned'?'إعادة الإرسال بعد التعديل':'إرسال إلى المدير'}</button><button class="outline" data-rp-save="1">حفظ المسودة</button>`:''}<button class="outline" data-rp-print="1">طباعة / حفظ PDF</button><button class="outline" data-rp-export="1">تصدير التقرير JSON</button></div><dl class="rp-meta"><dt>الحالة</dt><dd>${e(STATUS[r.status])}</dd><dt>أول إنشاء</dt><dd>${e(fmt(r.createdAt))}</dd><dt>آخر تحديث</dt><dd>${e(fmt(r.updatedAt))}</dd><dt>مرات التسليم</dt><dd>${(r.history||[]).length}</dd></dl><p class="rp-hint">عند الاتصال، تُحفظ البيانات في Firebase وتظهر على الأجهزة المصرح لها بعد التحديث. راجع حالة المزامنة في أعلى الشاشة.</p></div></aside></div>`;
   }
   function hasContent(r){if(!r.author?.trim())return false;if(r.touched)return true;return Object.values(r.narrative||{}).some(x=>String(x).trim());}
-  function submit(id){const r=record(id);if(!r||!canEdit(r))return;if(!hasContent(r)){notify('أدخل اسم مُعد التقرير وبعض البيانات قبل الإرسال.',true);return;}if(!confirm('تسجيل إرسال تجريبي على هذا الجهاز فقط؟'))return;
-    const now=stamp(),type=r.status==='returned'?'resubmitted':'submitted';r.history.push({number:r.history.length+1,at:now,type,snapshot:{tables:clone(r.tables),narrative:clone(r.narrative),managerNarrative:clone(r.managerNarrative),extra:clone(r.extra),selections:clone(r.selections),date:r.date,period:r.period,attachmentUrl:r.attachmentUrl}});r.status=type;r.submittedAt=now;r.updatedAt=now;if(save()){render();notify('ظهر التقرير في «التقارير الواردة» عند تبديل العرض إلى المدير على الجهاز نفسه.');}
+  function submit(id){const r=record(id);if(!r||!canEdit(r))return;if(!hasContent(r)){notify('أدخل اسم مُعد التقرير وبعض البيانات قبل الإرسال.',true);return;}if(!confirm('إرسال التقرير إلى قاعدة بيانات المدرسة ليراه المدير؟'))return;
+    const now=stamp(),type=r.status==='returned'?'resubmitted':'submitted';r.history.push({number:r.history.length+1,at:now,type,snapshot:{tables:clone(r.tables),narrative:clone(r.narrative),managerNarrative:clone(r.managerNarrative),extra:clone(r.extra),selections:clone(r.selections),date:r.date,period:r.period,attachmentUrl:r.attachmentUrl}});r.status=type;r.submittedAt=now;r.updatedAt=now;if(save()){render();notify('أُرسل التقرير إلى Firebase؛ تحقّق من اكتمال المزامنة أعلى الصفحة.');}
   }
-  function review(action){const r=record(current);if(!r||!canReview(r))return;const comment=($('rpReviewText')?.value||'').trim();if(action==='return'&&!comment){notify('يجب كتابة ملاحظة قبل طلب التعديل.',true);return;}if(action==='approve'&&!confirm('اعتماد تجريبي دون توقيع رسمي أو تحديث قاعدة بيانات مشتركة؟'))return;
-    const now=stamp();r.reviews.push({at:now,action,comment});r.updatedAt=now;if(action==='return')r.status='returned';if(action==='approve'){r.status='approved';r.approvedAt=now;}reviewDraft='';if(save()){render();notify(action==='return'?'تم طلب تعديل التقرير تجريبياً.':action==='approve'?'تم الاعتماد داخل الواجهة التجريبية.':'تم حفظ تعليق المدير.');}
+  function review(action){const r=record(current);if(!r||!canReview(r))return;const comment=($('rpReviewText')?.value||'').trim();if(action==='return'&&!comment){notify('يجب كتابة ملاحظة قبل طلب التعديل.',true);return;}if(action==='approve'&&!confirm('اعتماد هذا التقرير في قاعدة البيانات؟'))return;
+    const now=stamp();r.reviews.push({at:now,action,comment});r.updatedAt=now;if(action==='return')r.status='returned';if(action==='approve'){r.status='approved';r.approvedAt=now;}reviewDraft='';if(save()){render();notify(action==='return'?'تم طلب تعديل التقرير؛ راجع حالة المزامنة.':action==='approve'?'تم تسجيل قرار الاعتماد؛ راجع حالة المزامنة.':'تم حفظ تعليق المدير.');}
   }
   function blobDownload(name,text,mime='application/json'){const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   function clearFilters(){filterText='';filterDept='';filterStatus='';filterFrom='';filterTo='';render();}
@@ -5969,7 +6004,7 @@ const reportPortal = (() => {
     if(button.dataset.rpClear){clearFilters();return;}
     if(button.dataset.rpSend){submit(button.dataset.rpSend);return;}
     if(button.dataset.rpReview){review(button.dataset.rpReview);return;}
-    if(button.dataset.rpSave){if(save())notify('حُفظ التقرير محلياً.');return;}
+    if(button.dataset.rpSave){if(save())notify('تم طلب حفظ التقرير في Firebase؛ راجع مؤشر المزامنة.');return;}
     if(button.dataset.rpAddRow!==undefined){const r=record(current),t=reportTemplate(r);if(!r||!canEdit(r))return;const ti=Number(button.dataset.rpAddRow);if(!t.tables[ti]?.allowAdd)return;const row={values:t.tables[ti].headers.map(()=>''),added:true};const idx=r.tables[ti].findIndex(x=>/الإجمالي|الاجمالي|التكاليف الاجمالية|الفائض \/ العجز المتوقع/.test(String(x.values[0])));r.tables[ti].splice(idx>=0?idx:r.tables[ti].length,0,row);r.updatedAt=stamp();save();render();return;}
     if(button.dataset.rpDelRow){const r=record(current);if(!r||!canEdit(r))return;const [ti,ri]=button.dataset.rpDelRow.split(',').map(Number);if(!r.tables[ti]?.[ri]?.added)return;r.tables[ti].splice(ri,1);r.updatedAt=stamp();save();render();return;}
     if(button.dataset.rpPrint){window.print();return;}
@@ -6041,7 +6076,7 @@ const reportPortal = (() => {
     else return;
     renderListOnly();
   });
-  return {page,open,jumpTask,departmentPanel,taskCell,hasLinked,isEnabled,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};data.taskBindings ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
+  return {page,open,jumpTask,departmentPanel,taskCell,hasLinked,isEnabled,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),loadCloud:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};data.taskBindings ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}}},restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};data.taskBindings ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
 })();
 
 
@@ -6086,8 +6121,8 @@ const jinanAi = (() => {
     if(workspaceMode!=='manager')return '<section class="panel">هذه الصفحة مخصصة للمدير العام. وضع المدير الحالي واجهة عرض فقط، أما التحليل الفعلي فيتطلب حساب Firebase بصفة director.</section>';
     const opts=[['performance','تحليل أداء الأقسام'],['problems','استخراج أبرز المشكلات المتكررة'],['meeting','إعداد تقرير للاجتماع الإداري'],['plan','اقتراح خطة تطويرية']];
     const scoped=focusReport?reportDB().reports.find(x=>x.id===focusReport):null;
-    return `<section class="hero ai-hero"><h2>✦ المحلل الذكي للإدارة العامة</h2><p>Jinan AI Management Analyst — تحليل مدعوم بالمصادر المحلية، مع مراجعة المدير قبل اعتماد أي توصية.</p></section>
-      <div class="ai-headline"><div><small>الاستهلاك الشهري (حدّ مشترك، يُحتسب على الخادم)</small><strong id="aiUsed">${used===null?'—':used} / 500</strong><div class="ai-meter"><i style="width:${used===null?0:Math.min(100,used/5)}%"></i></div></div><div class="ai-head-status">${connected?`<span class="ai-connected">متصل: ${escape(signedEmail)}</span>`:'غير متصل بقاعدة Firebase — لا يوجد تحليل فعلي حتى الربط'}</div></div>
+    return `<section class="hero ai-hero"><h2>✦ المحلل الذكي للإدارة العامة</h2><p>Jinan AI Management Analyst — تحليل بيانات المدرسة المحددة، مع مراجعة المدير قبل اعتماد أي توصية.</p></section>
+      <div class="ai-headline"><div><small>الاستهلاك الشهري (حدّ مشترك، يُحتسب على الخادم)</small><strong id="aiUsed">${used===null?'—':used} / 500</strong><div class="ai-meter"><i style="width:${used===null?0:Math.min(100,used/5)}%"></i></div></div><div class="ai-head-status">${(connected||window.JinanCloud?.ready)?`<span class="ai-connected">متصل: ${escape(window.JinanCloud?.auth?.currentUser?.email||signedEmail)}</span>`:'غير متصل بقاعدة Firebase — لا يوجد تحليل فعلي حتى الربط'}</div></div>
       <div class="ai-layout"><section class="panel ai-control-panel"><h2>إعداد التحليل</h2>
         ${scoped?`<div class="ai-focused"><b>التقرير المحدّد:</b> ${escape(scoped.templateSnapshot?.title||scoped.templateId)} <small> ${escape(scoped.schoolYear)} · ${escape(scoped.date||'')}</small><button type="button" class="outline" data-ai-action="clear-focus">إلغاء التحديد</button></div>`:''}
         <div class="ai-settings-grid">
@@ -6111,12 +6146,7 @@ const jinanAi = (() => {
         <div class="ai-buttons"><button type="button" class="primary" id="aiRun" data-ai-action="run" ${busy?'disabled':''}>${busy?'جارٍ التحليل…':'✦ تنفيذ التحليل المحدّد'}</button><button type="button" class="outline" data-ai-action="preview">معاينة البيانات قبل إرسالها</button></div>
       </section>
       <section class="panel ai-result-panel"><h2>نتيجة التحليل</h2><p class="muted">سيظهر التحليل هنا مع أرقام الأعمال والتقارير المستخدمة كمراجع.</p><div id="aiResults" class="ai-results">${analysisText?escape(analysisText):'<div class="ai-empty">لم يتم تحليل أي بيانات بعد. يمكنك معاينة البيانات حتى قبل تفعيل Firebase.</div>'}</div><div class="ai-result-actions"><button type="button" class="outline" data-ai-action="copy" ${!analysisText?'disabled':''}>نسخ النتيجة</button><button type="button" class="outline" data-ai-action="download" ${!analysisText?'disabled':''}>حفظ التقرير TXT</button></div></section></div>
-      <details class="panel ai-connect"><summary><b>إعداد الاتصال الآمن مع Firebase وOpenAI</b> — إعداد لمرة واحدة</summary><p class="note">مفتاح OpenAI السري يوضع في Firebase Secret Manager فقط، ولا يوضع في أي حقل داخل الموقع. هذه الحقول تخص إعدادات Firebase العامة غير السرية.</p>
-        <div class="ai-settings-grid"><label>Firebase Web API Key<input id="aiCfgKey" value="${escape(cfg.apiKey)}" autocomplete="off"></label><label>Auth Domain<input id="aiCfgAuth" value="${escape(cfg.authDomain)}"></label><label>Project ID<input id="aiCfgProject" value="${escape(cfg.projectId)}"></label><label>App ID<input id="aiCfgApp" value="${escape(cfg.appId)}"></label><label>Cloud Functions Region<input id="aiCfgRegion" value="${escape(cfg.region)}"></label></div>
-        <button type="button" class="outline" data-ai-action="save-config">حفظ إعدادات Firebase العامة</button>
-        <div class="ai-login"><label>بريد حساب المدير على Firebase<input id="aiEmail" type="email" placeholder="director@school.edu"></label><label>كلمة مرور حساب Firebase<input id="aiPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></label><button type="button" class="primary" data-ai-action="login">تسجيل دخول المدير</button><button type="button" class="outline" data-ai-action="logout">تسجيل خروج</button><button type="button" class="outline" data-ai-action="usage">تحديث العداد</button></div>
-        <p class="field-hint">تسجيل الدخول ينجح فقط بعد إنشاء حسابك ومنحه صفة director في Firestore من لوحة الإدارة الموثوقة. لا تكفي قائمة «وضع العمل» الحالية لتفعيل الذكاء الاصطناعي.</p>
-      </details>`;
+      <section class="panel ai-connect"><h3>🔒 اتصال OpenAI الآمن</h3><p>يُستخدم حساب Firebase الذي دخلت به إلى المنظومة تلقائياً. لتفعيل نتائج التحليل الحقيقية، انشر وظيفة <code>jinanAiAnalyst</code> من الحزمة الخلفية، وضع المفتاح السري في Secret Manager فقط. لا تضع مفتاح OpenAI هنا.</p></section>`;
   }
   function paint(){if(view==='aiAnalyst'){$('content').innerHTML=ui();$('pageTitle').textContent='المحلل الذكي للإدارة العامة';}}
   function textTrim(v,n=200){return String(v??'').replace(/[\r\n\t]+/g,' ').trim().slice(0,n);}
@@ -6177,7 +6207,7 @@ const jinanAi = (() => {
     if(JSON.stringify(obj).length>41000){obj.tasks=obj.tasks.slice(0,38);obj.reports=obj.reports.slice(0,4);obj.truncated=true;}
     return obj;
   }
-  function preview(){lastContext=gather();const d=lastContext;analysisText=`معاينة البيانات قبل التحليل (ليست نتيجة ذكاء اصطناعي)\n\nالقسم: ${d.department}\nالفترة: ${d.period.start} إلى ${d.period.end}\nنوع الطلب: ${d.requestType}\nالتقارير: ${d.sourceInfo.reports}\nالأعمال: ${d.sourceInfo.tasks}\nإجراءات الموظفين (إحصاءات فقط): ${d.sourceInfo.personnel}\nملاحظات المدير: ${d.sourceInfo.notes?'مفعلة':'غير مفعلة'}\n${d.truncated?'تم تقليص حجم بعض السجلات لتناسب الطلب.':''}\n\nهذه معاينة محلية. لن يتم الاتصال بواجهة OpenAI إلا عند تفعيل Firebase Authentication والخدمة الخلفية.`;paint();}
+  function preview(){lastContext=gather();const d=lastContext;analysisText=`معاينة البيانات قبل التحليل (ليست نتيجة ذكاء اصطناعي)\n\nالقسم: ${d.department}\nالفترة: ${d.period.start} إلى ${d.period.end}\nنوع الطلب: ${d.requestType}\nالتقارير: ${d.sourceInfo.reports}\nالأعمال: ${d.sourceInfo.tasks}\nإجراءات الموظفين (إحصاءات فقط): ${d.sourceInfo.personnel}\nملاحظات المدير: ${d.sourceInfo.notes?'مفعلة':'غير مفعلة'}\n${d.truncated?'تم تقليص حجم بعض السجلات لتناسب الطلب.':''}\n\nهذه معاينة للبيانات دون إرسالها إلى OpenAI. يتطلب التحليل الحقيقي نشر وظيفة Cloud Functions مع المفتاح السري.`;paint();}
   async function loadSdk(){
     if(sdk)return sdk;
     const v='13.4.0',base=`https://www.gstatic.com/firebasejs/${v}`;
@@ -6185,6 +6215,11 @@ const jinanAi = (() => {
     sdk={a,b,c};return sdk;
   }
   async function connect(){
+    if(window.JinanCloud?.ready&&window.JinanCloud.profile?.role==='director'){
+      const m=await loadSdk();
+      app=window.JinanCloud.app;auth=window.JinanCloud.auth;fn=m.c.getFunctions(app,window.JINAN_FIREBASE_CONFIG?.region||'us-central1');
+      connected=true;signedEmail=auth.currentUser?.email||'';return m;
+    }
     if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)throw Error('أدخل إعدادات مشروع Firebase العامة أولاً.');
     const m=await loadSdk();
     if(!app){app=m.a.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,appId:cfg.appId},'JinanAIAnalyst');auth=m.b.getAuth(app);fn=m.c.getFunctions(app,cfg.region||'us-central1');await auth.authStateReady();}
@@ -6203,7 +6238,7 @@ const jinanAi = (() => {
     const context=gather();
     const hasData=context.reports.length||context.tasks.length||context.personnelStatistics.total;
     if(!hasData){notify('لا توجد بيانات ضمن الفترة والمصادر المختارة. غيّر التصفية أو عاين البيانات أولاً.',true);return;}
-    if(!connected){notify('يجب أولاً إعداد Firebase وتسجيل دخول المدير. لا يمكن استخدام مفتاح OpenAI داخل GitHub.',true);return;}
+    if(!connected){try{await connect();}catch(err){notify('فعّل اتصال Firebase أولاً: '+err.message,true);return;}}
     busy=true;paint();
     try{
       const result=await call('analyze',{context});
@@ -6269,6 +6304,30 @@ const jinanAi = (() => {
 })();
 
 
+
+// Called only after Firebase Authentication + authorized profile + Firestore data load.
+window.jinanKnownDepartment=function(name){return departments.includes(name);};
+window.jinanGetDepartment=function(id){
+  return baseTasks.find(x=>x.id===id)?.department || customTasks[id]?.department || window.jinanImportDepartments?.[id] || tasks.find(x=>x.id===id)?.department || '';
+};
+window.jinanApplyCloudState=function(payload,profile){
+  if(!profile||!['director','employee'].includes(profile.role))throw Error('حساب غير مصرح به');
+  changes=payload.changes||{};
+  customTasks=payload.customTasks||{};
+  jobs=payload.jobs||{};
+  reportArchive=payload.reportArchive||{};
+  personnelActions=profile.role==='director'?(payload.personnelActions||{}):{};
+  activatedYears={...{[BASE_YEAR]:true},...(payload.activatedYears||{})};
+  workspaceMode=profile.role==='director'?'manager':'employee';
+  workspaceDepartment=profile.department||'';
+  reportPortal.loadCloud(payload.electronicReports||{reports:[],schemaOverrides:{},schemaHistory:{},taskBindings:{}});
+  buildTasks();
+  render();
+  indicator('متصل بـ Firebase · '+(profile.role==='director'?'المدير العام':profile.department),'ok');
+};
+
+let jinanAppInitResolve;
+window.jinanAppInitialized=new Promise(resolve=>{jinanAppInitResolve=resolve;});
 (async function initialize(){
   try{
     const embedded=$('embeddedData');
@@ -6278,16 +6337,30 @@ const jinanAi = (() => {
     if(!Array.isArray(data.tasks)||!Array.isArray(data.departments)||data.tasks.some(t=>!t.id||!t.title||!t.department))throw Error('صيغة ملف الأعمال غير صحيحة');
     baseTasks=data.tasks;departments=data.departments;
     buildTasks();
-    indicator(pending.length?`غير متزامن (${pending.length})`:'حفظ محلي',pending.length?'warn':'');
-    render();
-  }catch(error){console.error(error);$('content').innerHTML=`<div class="note">${e(error.message)} — تأكد من رفع data/tasks.json مع الملفات الأخرى.</div>`;}
+    indicator(window.JINAN_DB_ENABLED?'بانتظار دخول Firebase':(pending.length?`غير متزامن (${pending.length})`:'حفظ محلي'),window.JINAN_DB_ENABLED?'warn':(pending.length?'warn':''));
+    render();jinanAppInitResolve(true);
+  }catch(error){jinanAppInitResolve(false);console.error(error);$('content').innerHTML=`<div class="note">${e(error.message)} — تأكد من رفع data/tasks.json مع الملفات الأخرى.</div>`;}
 })();
 
 // تحديث دوري صامت للبيانات المشتركة؛ لا يفتح نافذة OAuth من تلقاء نفسه.
 setInterval(()=>{
-  if(document.visibilityState==='visible'&&config.sheetId&&canUseScope(SCOPE.sheets))void syncCloud({silent:true,interactive:false});
+  if(!window.JINAN_DB_ENABLED&&document.visibilityState==='visible'&&config.sheetId&&canUseScope(SCOPE.sheets))void syncCloud({silent:true,interactive:false});
 },90000);
 
 </script>
+
+<div id="jinanCloudGate" role="dialog" aria-modal="true" aria-labelledby="jinanCloudTitle">
+  <div class="cloud-login">
+    <h2 id="jinanCloudTitle">🔐 ثانوية الجنان — الدخول إلى قاعدة البيانات</h2>
+    <p>يجب تسجيل الدخول بحساب مدرسي مصرح به للوصول إلى التقارير والأعمال. صلاحيات المدير والموظفين يحددها Firebase، وليس خياراً في الشاشة.</p>
+    <label>البريد الإلكتروني<input id="jinanCloudEmail" type="email" autocomplete="username" placeholder="name@school.edu.lb"></label>
+    <label>كلمة المرور<input id="jinanCloudPassword" type="password" autocomplete="current-password"></label>
+    <button type="button" id="jinanCloudSignIn">تسجيل الدخول</button>
+    <p class="error" id="jinanCloudError" role="alert"></p>
+    <small id="jinanCloudStatus">جارٍ تهيئة الاتصال الآمن...</small>
+  </div>
+</div>
+
+<script type="module" src="./firebase-bridge.js"></script>
 </body>
 </html>
