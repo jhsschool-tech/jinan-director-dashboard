@@ -530,6 +530,73 @@ button:disabled {cursor:not-allowed;opacity:.5}
 @media(max-width:1000px){.rp-archive-controls{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.rp-archive-item{grid-template-columns:1fr}.rp-archive-controls{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.rp-archive-controls{grid-template-columns:1fr}}
+
+/* v11.2 — الحالة الإلكترونية داخل سجل الأعمال نفسه */
+.rp-inline-state{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:5px 10px;font-size:11px;font-weight:800;white-space:nowrap}
+.rp-inline-state.is-active{background:#e4f7ed;color:#146d44;border:1px solid #b9e6ce}
+.rp-inline-state.is-pending{background:#f1f4f7;color:#586a7c;border:1px solid #dbe3ea}
+.rp-task-electronic{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px}
+.rp-task-electronic .rp-link{border:1px solid #bfdee7;color:#17647d;background:#eaf6f9;border-radius:7px;padding:5px 9px;font-weight:700;font-size:11px;white-space:nowrap}
+.rp-bind-details{width:100%;margin-top:3px;font-size:11px;color:#547080}
+.rp-bind-details summary{cursor:pointer;display:inline-block;text-decoration:underline;text-underline-offset:3px}
+.rp-bind-details select{margin-top:6px;max-width:290px;width:100%;background:white;font-size:11px;padding:6px 8px}
+.rp-inline-row-count{font-size:10px;color:#687f8d}
+
+
+/* v11.2: archive of repeated reports within each individual report screen */
+.rp-report-date-archive{border-right:4px solid #148b87}
+.rp-report-date-archive .rp-section-title{align-items:start;gap:12px;flex-wrap:wrap}
+.rp-report-date-archive .rp-section-title h2{font-size:18px;margin:0 0 4px}
+.rp-report-date-archive .rp-section-title p{margin:0}
+.rp-report-date-items{display:grid;gap:8px}
+.rp-report-date-row{display:flex;justify-content:space-between;align-items:center;gap:14px;background:#fafcfd;border:1px solid #dce8ee;border-radius:10px;padding:10px 13px}
+.rp-report-date-row.is-current{background:#e8f8f4;border-color:#72bdb4}
+.rp-report-date-main{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-width:0}
+.rp-report-date-main strong{white-space:nowrap;color:#17415a}
+.rp-report-date-main small{color:#587487}
+.rp-report-date-row button{white-space:nowrap}
+@media(max-width:680px){.rp-report-date-row{flex-direction:column;align-items:stretch}.rp-report-date-row button{width:100%}}
+
+/* JINAN AI Management Analyst v12 */
+.ai-hero{background:linear-gradient(115deg,#0d4255,#175d72);}
+.ai-headline{border:1px solid #cfe1e8;background:#fff;padding:20px 23px;margin:16px 0;border-radius:15px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.ai-headline small{display:block;color:#667e90;margin-bottom:4px}
+.ai-headline strong{font-size:28px;color:#134358;display:block}
+.ai-meter{background:#eaf1f5;height:8px;width:220px;max-width:100%;border-radius:8px;overflow:hidden;margin-top:10px}
+.ai-meter i{display:block;height:100%;background:#168e91}
+.ai-head-status{font-size:12px;color:#775f33}
+.ai-connected{color:#157a55;font-weight:700}
+.ai-layout{display:grid;grid-template-columns:minmax(340px,1fr) minmax(340px,1fr);gap:16px;align-items:start}
+.ai-layout .panel{margin-bottom:0}
+.ai-layout h2{font-size:18px}
+.ai-layout h3{font-size:14px;margin:20px 0 8px}
+.ai-settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ai-settings-grid label,.ai-login label{font-weight:700;display:block;font-size:12px}
+.ai-settings-grid input,.ai-settings-grid select,.ai-login input{margin-top:6px}
+.ai-sources{display:grid;gap:8px;margin-bottom:10px}
+.ai-sources label{display:flex;align-items:center;gap:8px;background:#f7fafc;border:1px solid #e0e9ee;border-radius:8px;padding:10px}
+.ai-sources input{width:auto;accent-color:#008d90}
+.ai-prompts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ai-prompts button{background:#eef5f8;border:1px solid #d6e5eb;border-radius:9px;padding:12px;color:#164259;text-align:center}
+.ai-prompts button.selected{background:#0e8184;color:#fff;border-color:#0e8184}
+.ai-question-label{display:block;margin:15px 0 10px;font-weight:700}
+.ai-question-label textarea{display:block;margin-top:5px}
+.ai-buttons,.ai-result-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.ai-results{background:#f8fbfd;border:1px solid #dce9ee;border-radius:10px;min-height:270px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:2.1;font-size:13px}
+.ai-empty{margin:65px auto;text-align:center;color:#7890a2}
+.ai-connect{margin-top:18px}
+.ai-connect summary{cursor:pointer;padding:3px 0}
+.ai-connect .ai-settings-grid{margin:16px 0}
+.ai-login{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin:15px 0}
+.ai-login button{min-height:41px}
+.ai-focused{border-right:4px solid #008d90;background:#e9f8f6;padding:13px;border-radius:9px;margin:12px 0;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.ai-focused small{color:#617b88}
+.ai-analysis-btn{background:#e9f6f8!important;color:#026b7d!important;border:1px solid #c6e8ec!important}
+.ai-analyzer-link{background:#1b5b75!important;color:#fff!important}
+@media(max-width:980px){.ai-layout{grid-template-columns:1fr}}
+@media(max-width:600px){.ai-settings-grid,.ai-prompts,.ai-login{grid-template-columns:1fr}.ai-headline{padding:14px}.ai-headline strong{font-size:24px}}
+@media print{.ai-control-panel,.ai-connect,.ai-result-actions{display:none!important}.ai-layout{display:block}}
+
 </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   
@@ -542,6 +609,7 @@ button:disabled {cursor:not-allowed;opacity:.5}
       <button data-view="dashboard" class="active">لوحة القيادة</button>
       <button data-view="reportCatalog" id="reportCatalogNav" class="reports-nav-spotlight">📝 نماذج التقارير الإلكترونية</button>
       <button data-view="reportMine" id="reportMineNav">تقاريري ومسوداتي</button>
+      <button data-view="aiAnalyst" id="aiAnalystNav" class="ai-analyzer-link">✦ المحلل الذكي للإدارة العامة</button>
       <button data-view="reportInbox" id="reportInboxNav">التقارير الواردة <span id="reportInboxCount"></span></button>
       <button data-view="reportTemplates" id="reportTemplatesNav">🛠️ إدارة تصميم النماذج</button>
       <button data-view="organization">الهيكلية الإدارية</button>
@@ -557,12 +625,12 @@ button:disabled {cursor:not-allowed;opacity:.5}
       <button data-view="government">المعاملات الرسمية</button>
       <button data-view="settings">الإعدادات والربط مع Google</button>
     </nav>
-    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 10.1 — محرّر النماذج</span></p>
+    <p class="sidebar-note">خطة ثانوية الجنان 2026–2027 <span style="display:block;font-size:10px;opacity:.85">الإصدار 12.0 — المحلل الذكي</span></p>
   </aside>
   <div class="workspace">
     <header class="topbar">
       <div><small>ثانوية الجنان / الإدارة العامة</small><h1 id="pageTitle">لوحة القيادة</h1></div>
-      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v11.0</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
+      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v12.0</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="اختيار نوع العرض فقط، وليس نظام صلاحيات محمياً">
           <label for="workspaceMode">وضع العمل</label>
           <select id="workspaceMode"><option value="manager">المدير</option><option value="employee">مسؤول القسم</option></select>
           <select id="workspaceDepartment" aria-label="القسم الذي تتابعه" hidden></select>
@@ -4169,7 +4237,7 @@ const SCOPE = {
 };
 const STATUSES = ['لم يُستلم','تم الاستلام','قيد المراجعة','مُقفل','متعثر'];
 const MONTHS = ['تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول','كانون الثاني','شباط','آذار','نيسان','أيار','حزيران'];
-const TITLES = {reportDepartmentArchive:'أرشيف التقارير الإلكترونية للقسم',reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
+const TITLES = {aiAnalyst:'المحلل الذكي للإدارة العامة',reportDepartmentArchive:'أرشيف التقارير الإلكترونية للقسم',reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
 const KIND_LABEL = {plan:'عمل سنوي',routine:'تقرير ثابت',oversight:'متابعة ورقابة',calendar:'روزنامة',government:'معاملة رسمية'};
 
 function loadLocal(key, fallback) {
@@ -4316,7 +4384,7 @@ function rows(list){
       <td><span class="period-tag">${e(PERIOD_LABELS[periodicity(raw)]||'غير محدد')}</span><small>${e(t.frequency||KIND_LABEL[t.kind]||'—')}</small></td>
       <td class="${isLate(raw)?'late':''}">${e(t.deadlineText||(t.date?dateView(t.date):'تُحدّد'))}</td>
       <td><span class="tag" data-status="${e(t.status||'لم يُستلم')}">${e(t.status||'لم يُستلم')}</span></td>
-      <td>${reportPortal.taskCell(t.id,t.department,selectedYear)}${delivered?`<span class="receipt">${e(stampView(t.receivedAt))}</span><br>${linkButton(t.proofUrl)}`:t.proofUrl?linkButton(t.proofUrl):(!reportPortal.hasLinked(t.id,selectedYear)?'<span class="muted">لا يوجد رابط تقرير ورقي</span>':'')}</td>
+      <td>${reportPortal.taskCell(t.id,t.department,selectedYear)}${delivered?`<span class="receipt">${e(stampView(t.receivedAt))}</span><br>${linkButton(t.proofUrl)}`:t.proofUrl?linkButton(t.proofUrl):''}</td>
       <td>${e(t.assignee||t.sourceAssignee||'—')}</td>
       <td><div class="quick-actions"><button class="row-action" data-task="${e(t.id)}" type="button">فتح</button><button class="row-action" data-history-id="${e(t.id)}" type="button">الأرشيف</button><button class="row-action row-reminder" data-remind="${e(t.id)}" type="button">🔔 التقويم</button></div></td>
     </tr>`;
@@ -4339,7 +4407,7 @@ function table(list, interactive=false){
       `<button type="button" id="periodFilterToggle" class="type-header-filter" data-action="togglePeriodFilter" aria-expanded="${periodFilterVisible?'true':'false'}" aria-controls="periodMultiPanel" title="اختيار نوع أو أكثر بخانات اختيار">
         النوع <span class="type-count" id="periodFilterCount">${periodicityFilters.size?`(${periodicityFilters.size})`:'⌄'}</span>
       </button>`:'النوع'}</th>
-    <th>الموعد</th><th>الحالة</th><th>التقارير الإلكترونية والروابط</th><th>المسؤول</th><th>إجراءات</th>
+    <th>الموعد</th><th>الحالة</th><th>التفعيل الإلكتروني / أرشيف التقارير</th><th>المسؤول</th><th>إجراءات</th>
     </tr></thead><tbody ${interactive?'id="taskRows"':''}>${rows(list)}</tbody></table></div>
     <p class="muted" ${interactive?'id="resultsCount"':''}>${list.length} بند</p>`;
 }
@@ -4373,6 +4441,7 @@ function setWorkspaceDisplay(){
   $('refreshCloud').textContent='تحديث تقارير الأقسام من Google';
   $('personnelNav').hidden = workspaceMode !== 'manager';
   $('reportInboxNav').hidden=workspaceMode!=='manager';
+  $('aiAnalystNav').hidden=workspaceMode!=='manager';
   $('reportTemplatesNav').hidden=workspaceMode!=='manager';
   $('designerQuickAccess').hidden=workspaceMode!=='manager';
   $('reportMineNav').hidden=workspaceMode==='manager';
@@ -4839,7 +4908,7 @@ function render(){
     const central=tasks.filter(t=>t.kind==='calendar').slice(0,15);
     $('content').innerHTML=`<section class="hero"><h2>لوحة متابعة المدير العام</h2><p>الأعمال الأصلية من Word، مع روابط التقارير ووقت التسليم وملاحظات المدير وتذكيرات Google.</p></section>
       <div class="legend">بمجرد حفظ رابط التقرير داخل العمل يُسجّل وقت وصوله على الجهاز. لن يظهر لمستخدم آخر إلا بعد مزامنة البيانات باستخدام Google Sheets أو مشاركة النسخة الاحتياطية.</div>
-      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج قابلة للتعبئة (معاينة محلية فقط).</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ والإرسال التجريبي للمدير على نفس الجهاز.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
+      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary" data-view="aiAnalyst">✦ المحلل الذكي</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج قابلة للتعبئة (معاينة محلية فقط).</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ والإرسال التجريبي للمدير على نفس الجهاز.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
       <div class="section-title"><h2>عينة من الروزنامة المركزية</h2></div><div class="panel">${table(central)}</div>`;
   } else if(view==='organization') $('content').innerHTML=organization();
   else if(view==='building') $('content').innerHTML=buildingMap();
@@ -4847,11 +4916,12 @@ function render(){
   else if(view==='jobs') $('content').innerHTML=jobsPage();
   else if(view==='personnel') $('content').innerHTML=personnelPage();
   else if(view==='allTasks'){$('content').innerHTML=`<section class="hero"><h2>جميع أعمال الإدارة</h2><p>تصفية الأعمال حسب دوريتها وحالتها، مع اختيار السنة الدراسية.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(mainList())}<div class="button-row"><span></span><button type="button" class="outline" data-view="trash">الأعمال المحذوفة (${deletedTasks().length})</button></div>${workspaceMode==='manager'?`<p class="manager-help">اختر «تعديل» أو «حذف» تحت اسم أي عمل. اضغط «النوع ⌄» في رأس الجدول لاختيار أكثر من دورية.</p>`:''}${taskArea(mainList(),true)}`;}
-  else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}${reportPortal.departmentPanel(department)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${workspaceMode==='manager'?`<p class="manager-help">✎ <strong>تعديل</strong> أو ✕ <strong>حذف</strong> موجودان تحت اسم كل عمل مباشرةً. الحذف قابل للاستعادة من «الأعمال المحذوفة»، ولا يمسّ تقاريره المؤرشفة.</p>`:''}${taskArea(list,true)}`;}
+  else if(view==='department') {const list=mainList();$('content').innerHTML=`<section class="hero"><h2>${e(department)}</h2><p>الاستحقاقات والتقارير وقرارات المدير ومواعيدها.</p></section>${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${kpis(list)}<div class="button-row"><h2>سجل أعمال القسم</h2><div class="quick-actions"><button class="outline" type="button" data-dept-archive="${e(department)}">أرشيف تقارير القسم</button><button class="outline" type="button" data-view="trash">الأعمال المحذوفة (${deletedTasks().filter(t=>t.department===department).length})</button><button class="primary" data-action="newTask">+ إضافة عمل لهذا القسم</button></div></div>${workspaceMode==='manager'?`<p class="manager-help">✎ <strong>تعديل</strong> أو ✕ <strong>حذف</strong> موجودان تحت اسم كل عمل مباشرةً. الحذف قابل للاستعادة من «الأعمال المحذوفة»، ولا يمسّ تقاريره المؤرشفة.</p>`:''}${taskArea(list,true)}`;}
   else if(view==='calendar') {$('content').innerHTML=`${yearIntro()}<div class="panel"><div class="actions"><button class="outline" data-action="ics">تصدير المواعيد المؤرّخة ICS</button></div><div class="months"><button data-month="" class="${!month?'active':''}">كل الأشهر</button>${MONTHS.map(m=>`<button data-month="${e(m)}" class="${month===m?'active':''}">${e(m)}</button>`).join('')}</div></div>${taskArea(mainList())}`;}
   else if(view==='routine'||view==='government') $('content').innerHTML=`<section class="hero"><h2>${TITLES[view]}</h2></section>${yearIntro()}${kpis(mainList())}${taskArea(mainList())}`;
   else if(view==='archive')$('content').innerHTML=archivePage();
   else if(view==='trash')$('content').innerHTML=trashPage();
+  else if(view==='aiAnalyst')$('content').innerHTML=jinanAi.ui();
   else if(['reportCatalog','reportInbox','reportMine','reportDetail','reportTemplates','reportBuilder','reportDepartmentArchive'].includes(view))$('content').innerHTML=reportPortal.page(view);
   else if(view==='settings')renderSettings();
 }
@@ -5433,14 +5503,18 @@ const reportPortal = (() => {
   const STATUS = {historic:'نسخة تسليم سابقة',draft:'مسودة',submitted:'بانتظار المراجعة',returned:'طلب تعديل',resubmitted:'أُعيد إرساله',approved:'معتمد تجريبياً'};
   const HR = 'إدارة الموارد البشرية', FIN = 'الشؤون المالية والمحاسبة';
   const DEPTS = {hr:HR,finance:FIN};
+  // Matches verified against the 2026-2027 Word task list; no generic department activation.
+  const DEFAULT_TASK_LINKS = {"WORD-T07-R01":"FIN-01","WORD-T07-R02":"FIN-02","WORD-T07-R03":"FIN-03","WORD-T07-R04":"FIN-04","WORD-T08-R02":"FIN-05","WORD-T08-R03":"FIN-06","WORD-T08-R04":"FIN-07","WORD-T08-R05":"FIN-08","WORD-T08-R06":"FIN-09","WORD-T08-R07":"FIN-10","WORD-T08-R08":"FIN-11","WORD-T08-R09":"FIN-12","WORD-T08-R10":"FIN-13","WORD-T07-R05":"FIN-14","WORD-T07-R06":"FIN-15","WORD-T07-R07":"FIN-16","WORD-T07-R08":"FIN-17","WORD-T07-R09":"FIN-18","WORD-T07-R14":"FIN-19","WORD-T07-R20":"FIN-20","WORD-T07-R22":"FIN-21","WORD-T01-R15":"HR-01","WORD-T01-R17":"HR-02","WORD-T01-R16":"HR-03"};
   let data = loadLocal(KEY, {reports:[]});
   if (!data || !Array.isArray(data.reports)) data={reports:[]};
   data.schemaOverrides ||= {};
   data.schemaHistory ||= {};
+  data.taskBindings ||= {}; // Explicit overrides by schoolYear::taskId; blank means pending.
   let current='',stage=0,initialTask='',filterStatus='',filterDept='',filterFrom='',filterTo='',filterText='',reviewDraft='';
   let designId='',designDraft=null,designOpenTable=-1;
   let arcDept='',arcTemplate='',arcYear='',arcFrom='',arcTo='',arcStatus='',arcText='',arcTask='';
   let snapshotIndex=-1,returnToReportView='reportInbox';
+  let archiveReadOnly=false,archiveReturnReportId='';
   const clone=x=>JSON.parse(JSON.stringify(x));
   // التقارير القديمة تبقى بنسخة تصميمها الأصلية مهما تغيّر النموذج لاحقاً.
   let migrated=false;
@@ -5485,7 +5559,7 @@ const reportPortal = (() => {
   function reportTitle(r){return reportTemplate(r)?.title||r.templateId;}
   function reportRow(r){return `<article class="rp-report-row">
     <div class="rp-report-main"><span class="rp-code">${e(r.templateId)}</span><div><strong>${e(reportTitle(r))}</strong><small>${e(r.department)} · ${e(r.author||'اسم غير محدد')} · ${e(r.schoolYear)} · ${e(r.period||'دون فترة')}</small><small>${r.taskId?'مرتبط بعمل: '+e(r.taskTitle||r.taskId)+' · ':''} آخر تحديث: ${e(fmt(r.updatedAt))}</small></div></div>
-    <div class="rp-report-actions">${status(r)}<button class="row-action" data-rp-open="${e(r.id)}">${isManager()?'فتح للمراجعة':'فتح التقرير'}</button></div></article>`;}
+    <div class="rp-report-actions">${status(r)}<button class="row-action" data-rp-open="${e(r.id)}">${isManager()?'فتح للمراجعة':'فتح التقرير'}</button>${isManager()?`<button type="button" class="row-action ai-analysis-btn" data-ai-report="${e(r.id)}">✦ تحليل بالذكاء الاصطناعي</button>`:''}</div></article>`;}
   function homeNav(title,detail){return `<section class="hero"><h2>${title}</h2><p>${detail}</p></section>${guide()}${metrics()}`;}
   /* التقارير داخل جدول القسم، بما فيها التقارير المتكررة ذات التاريخ المختلف */
   function deptTemplates(dept){
@@ -5497,20 +5571,56 @@ const reportPortal = (() => {
   }
   function archiveDate(r){return r.date || String(r.submittedAt||r.updatedAt||'').slice(0,10);}
   function dateText(s){return s?String(s):'تاريخ غير محدد';}
+  function bindingKey(id,year){return `${year}::${id}`;}
+  function linkedTemplateId(id,dept,year){
+    const key=bindingKey(id,year);
+    const own=Object.prototype.hasOwnProperty.call(data.taskBindings,key);
+    let templateId=own?data.taskBindings[key]:(DEFAULT_TASK_LINKS[id]||'');
+    if(!templateId && !own){
+      const associated=data.reports.find(r=>r.taskId===id && r.schoolYear===year && r.department===dept);
+      if(associated)templateId=associated.templateId;
+    }
+    const t=template(templateId);
+    if(!t || DEPTS[t.department]!==dept)return '';
+    return templateId;
+  }
+  function isEnabled(id,dept,year){return !!linkedTemplateId(id,dept,year);}
+  function reportBelongsToTask(r,id,year){
+    if(r.schoolYear!==year)return false;
+    if(r.taskId===id)return true;
+    // Earlier test reports may not have a taskId. Attach only on canonical Word match.
+    return !r.taskId && DEFAULT_TASK_LINKS[id]===r.templateId;
+  }
   function taskRecords(id,year){
-    return data.reports.filter(r=>r.taskId===id && r.schoolYear===year && r.status!=='draft')
-      .sort((a,b)=>String(b.submittedAt||b.updatedAt).localeCompare(String(a.submittedAt||a.updatedAt)));
+    return data.reports.filter(r=>reportBelongsToTask(r,id,year) && r.status!=='draft')
+      .sort((a,b)=>String(b.submittedAt||b.updatedAt||'').localeCompare(String(a.submittedAt||a.updatedAt||'')));
   }
   function hasLinked(id,year){return taskRecords(id,year).length>0;}
   function taskCell(id,dept,year){
-    const list=taskRecords(id,year),latest=list[0],supported=deptTemplates(dept).length>0;
-    if(!latest){return supported && !isManager() && workspaceDepartment===dept
-      ? `<div class="rp-task-electronic"><button class="rp-link" data-rp-task-create="${e(id)}">+ تعبئة تقرير إلكتروني</button></div>`:'';}
-    return `<div class="rp-task-electronic">
-      ${status(latest)} <span class="receipt">${e(dateText(archiveDate(latest)))}</span>
-      <button type="button" class="rp-link" data-rp-open="${e(latest.id)}">فتح التقرير الإلكتروني</button>
-      <button type="button" class="rp-link rp-link-alt" data-rp-archive-task="${e(id)}" data-rp-dept-value="${e(dept)}">أرشيف النسخ (${list.length})</button>
-    </div>`;
+    const templateId=linkedTemplateId(id,dept,year),active=Boolean(templateId);
+    const list=taskRecords(id,year),latest=list[0];
+    const options=deptTemplates(dept);
+    const managerControl=isManager() && options.length
+      ? `<details class="rp-bind-details"><summary>${active?'تغيير / إلغاء ربط النموذج':'ربط نموذج إلكتروني'}</summary>
+          <select data-rp-bind-task="${e(id)}" data-rp-bind-dept="${e(dept)}" aria-label="تحديد النموذج الإلكتروني للعمل">
+            <option value="" ${!active?'selected':''}>بانتظار التفعيل (دون نموذج)</option>
+            ${options.map(t=>`<option value="${e(t.id)}" ${t.id===templateId?'selected':''}>${e(t.title)}</option>`).join('')}
+          </select>
+        </details>` : '';
+    const label=active
+      ? '<span class="rp-inline-state is-active">✓ مفعّل إلكترونياً</span>'
+      : '<span class="rp-inline-state is-pending">◷ بانتظار التفعيل</span>';
+    const statusInfo=latest?`${status(latest)}<span class="rp-inline-row-count">${e(dateText(archiveDate(latest)))}</span>`:'';
+    const latestLink=latest?`<button type="button" class="rp-link" data-rp-open="${e(latest.id)}">فتح آخر تقرير</button>`:'';
+    const archiveLink=active||list.length?`<button type="button" class="rp-link rp-link-alt" data-rp-archive-task="${e(id)}" data-rp-dept-value="${e(dept)}">أرشيف التواريخ (${list.length})</button>`:'';
+    const draft=data.reports.filter(r=>r.status==='draft' && r.templateId===templateId && reportBelongsToTask(r,id,year))
+      .sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')))[0];
+    const createLink=active && !isManager() && workspaceDepartment===dept
+      ? `${draft?`<button type="button" class="rp-link" data-rp-open="${e(draft.id)}">متابعة المسودة</button>`:''}
+         <button type="button" class="rp-link" data-rp-task-start="${e(id)}" data-rp-template="${e(templateId)}">${latest||draft?'تعبئة نسخة جديدة':'تعبئة التقرير'}</button>`:'';
+    const designLink=active && isManager() && !latest
+      ? `<button type="button" class="rp-link" data-rp-design="${e(templateId)}">عرض / تعديل النموذج</button>`:'';
+    return `<div class="rp-task-electronic">${label}${statusInfo}${latestLink}${archiveLink}${createLink}${designLink}${managerControl}</div>`;
   }
   function departmentPanel(dept){
     const specs=deptTemplates(dept);
@@ -5545,7 +5655,7 @@ const reportPortal = (() => {
     const spec=deptTemplates(arcDept),items=submittedRecords(arcDept).filter(r=>
       (!arcYear||r.schoolYear===arcYear) &&
       (!arcTemplate||r.templateId===arcTemplate) &&
-      (!arcTask||r.taskId===arcTask) &&
+      (!arcTask||reportBelongsToTask(r,arcTask,r.schoolYear)) &&
       (!arcStatus||r.status===arcStatus) &&
       (!arcFrom||archiveDate(r)>=arcFrom) &&
       (!arcTo||archiveDate(r)<=arcTo) &&
@@ -5750,12 +5860,30 @@ const reportPortal = (() => {
   function audit(r){const items=[...(r.history||[]).map(h=>({at:h.at,kind:h.type==='resubmitted'?'إعادة تسليم التقرير':'إرسال التقرير',details:'نسخة '+h.number})),...(r.reviews||[]).map(h=>({at:h.at,kind:h.action==='return'?'طلب تعديل':h.action==='approve'?'اعتماد المدير (تجريبي)':'تعليق المدير',details:h.comment||''}))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
     return `<section class="rp-form-section"><h3>سجل المراسلات والنسخ</h3>${items.length?items.map(h=>`<div class="rp-audit"><strong>${e(h.kind)}</strong><time>${e(fmt(h.at))}</time><p>${e(h.details)}</p></div>`).join(''):'<p class="muted">لم يُرسل هذا التقرير بعد.</p>'}</section>`;
   }
+  // عرض جميع تواريخ التقرير نفسه داخل صفحة التقرير، وليس آخر تقرير فقط.
+  function thisReportArchivePanel(r){
+    const list=data.reports.filter(x=>x.department===r.department && x.templateId===r.templateId && x.status!=='draft' && validUser(x))
+      .sort((a,b)=>String(archiveDate(b)).localeCompare(String(archiveDate(a))) || String(b.submittedAt||b.updatedAt||'').localeCompare(String(a.submittedAt||a.updatedAt||'')));
+    const rows=list.slice(0,8).map(x=>`<div class="rp-report-date-row ${x.id===r.id?'is-current':''}">
+        <div class="rp-report-date-main"><strong>${e(dateText(archiveDate(x)))}</strong> <small>${e(x.period||'دون فترة')} · ${e(x.schoolYear)}</small><span>${status(x)}</span></div>
+        <button type="button" class="outline" data-rp-open-archived="${e(x.id)}">${x.id===r.id?'قراءة هذه النسخة':'فتح تقرير هذا التاريخ'}</button>
+      </div>`).join('');
+    const emptyText='<p class="muted">لا توجد نسخ مرسلة بعد. تظهر هنا التقارير السابقة عندما يتم تسليمها.</p>';
+    return `<section class="panel rp-report-date-archive"><div class="rp-section-title"><div><h2>📚 أرشيف هذا التقرير حسب التاريخ</h2><p class="muted">${list.length} تقرير محفوظ لنفس النموذج في جميع السنوات الدراسية. لكل تاريخ تقرير مستقل وجداول وملاحظات مديره.</p></div>
+       <button type="button" class="outline" data-rp-archive-report="${e(r.templateId)}" data-rp-dept-value="${e(r.department)}">عرض كامل الأرشيف وفلاتر التواريخ</button></div>
+       <div class="rp-report-date-items">${rows||emptyText}</div>
+       ${list.length>8?'<p class="muted">يظهر أحدث 8 تقارير هنا؛ اضغط «عرض كامل الأرشيف» لاستعراض البقية.</p>':''}
+       <p class="rp-hint">كل تاريخ مختلف هو تقرير مستقل. أما نسخ إعادة إرسال التقرير نفسه فتجدها تحت «نسخ التسليم بتاريخها».</p>
+       </section>`;
+  }
   function detail(){const original=record(current);if(!original)return empty('التقرير غير موجود','ارجع إلى صفحة النماذج.');if(!validUser(original))return empty('لا توجد صلاحية معاينة','انتقل إلى القسم الملائم في وضع الموظف.');
     const historyItem=snapshotIndex>=0?(original.history||[])[snapshotIndex]:null;
-    const r=historyItem?{...original,...clone(historyItem.snapshot),status:'historic',updatedAt:historyItem.at,history:(original.history||[]).filter(h=>h.at<=historyItem.at),reviews:(original.reviews||[]).filter(h=>h.at<=historyItem.at)}:original;
+    const r=historyItem?{...original,...clone(historyItem.snapshot),status:'historic',updatedAt:historyItem.at,history:(original.history||[]).filter(h=>h.at<=historyItem.at),reviews:(original.reviews||[]).filter(h=>h.at<=historyItem.at)}:(archiveReadOnly?{...original,status:'historic'}:original);
     const t=reportTemplate(original),edit=canEdit(r),review=canReview(r);
     if(!t)return empty('النموذج غير موجود','');
-    return `<div class="rp-back-row"><button class="outline" data-view="${e(returnToReportView)}">العودة إلى ${returnToReportView==='reportDepartmentArchive'?'أرشيف تواريخ القسم':returnToReportView==='department'?'جدول القسم':'التقارير'}</button>${isManager()?`<button class="outline" data-rp-design="${e(r.templateId)}">✎ تعديل تصميم التقارير الجديدة</button>`:''}<span>${status(r)}</span></div><section class="hero"><h2>${e(t.title)}</h2><p>${e(r.department)} · ${e(r.schoolYear)} · ${e(r.id)} · إصدار النموذج ${e(r.schemaRevision||1)}</p></section>${guide()}
+    return `<div class="rp-back-row"><button class="outline" data-view="${e(returnToReportView)}">العودة إلى ${returnToReportView==='reportDepartmentArchive'?'أرشيف تواريخ القسم':returnToReportView==='department'?'جدول القسم':'التقارير'}</button>${isManager()?`<button class="outline" data-rp-design="${e(r.templateId)}">✎ تعديل تصميم التقارير الجديدة</button>`:''}${isManager()?`<button type="button" class="row-action ai-analysis-btn" data-ai-report="${e(original.id)}">✦ تحليل هذا التقرير</button>`:''}<span>${status(r)}</span></div><section class="hero"><h2>${e(t.title)}</h2><p>${e(r.department)} · ${e(r.schoolYear)} · ${e(r.id)} · إصدار النموذج ${e(r.schemaRevision||1)}</p></section>${guide()}
+      ${thisReportArchivePanel(original)}
+      ${archiveReadOnly?'<div class="rp-history-view">أنت تستعرض تقريراً مؤرشفاً للقراءة فقط. افتح التقرير الحالي من جدول القسم إذا أردت تحرير بياناته.</div>':''}
       ${(original.history||[]).length?`<div class="rp-history-picker"><strong>📅 نسخ التسليم بتاريخها:</strong>
        <button type="button" data-rp-snapshot="-1" class="${snapshotIndex===-1?'active':''}">آخر نسخة حالية</button>
        ${(original.history||[]).map((h,i)=>`<button type="button" data-rp-snapshot="${i}" class="${snapshotIndex===i?'active':''}">تسليم ${h.number} — ${e(fmt(h.at))}</button>`).join('')}</div>`:''}
@@ -5775,9 +5903,10 @@ const reportPortal = (() => {
   function blobDownload(name,text,mime='application/json'){const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
   function clearFilters(){filterText='';filterDept='';filterStatus='';filterFrom='';filterTo='';render();}
   function jumpTask(id){initialTask=id;view='reportCatalog';render();}
-  function open(id,showHistory=false){
+  function open(id,showHistory=false,fromArchive=false){
     const r=record(id);if(!r)return;
-    returnToReportView=['department','reportDepartmentArchive','reportInbox','reportMine'].includes(view)?view:(isManager()?'reportInbox':'reportMine');
+    archiveReadOnly=fromArchive || view==='reportDepartmentArchive';
+    if(view!=='reportDetail')returnToReportView=['department','reportDepartmentArchive','reportInbox','reportMine'].includes(view)?view:(isManager()?'reportInbox':'reportMine');
     current=id;stage=0;reviewDraft='';snapshotIndex=showHistory && (r.history||[]).length?0:-1;
     view='reportDetail';render();
   }
@@ -5788,10 +5917,29 @@ const reportPortal = (() => {
     if(!Object.keys(button.dataset).some(k=>k.startsWith('rp')))return;
     event.stopPropagation();
     if(button.dataset.rpDept){openArchive(button.dataset.rpDept);return;}
-    if(button.dataset.rpArchiveTemplate){openArchive(button.dataset.rpDeptValue,button.dataset.rpArchiveTemplate);return;}
+    if(button.dataset.rpArchiveTemplate){archiveReturnReportId='';openArchive(button.dataset.rpDeptValue,button.dataset.rpArchiveTemplate);return;}
+    if(button.dataset.rpArchiveReport){
+      archiveReturnReportId=current;
+      openArchive(button.dataset.rpDeptValue,button.dataset.rpArchiveReport);
+      arcYear='';render();return;
+    }
+    if(button.dataset.rpOpenArchived){open(button.dataset.rpOpenArchived,false,true);return;}
     if(button.dataset.rpArchiveTask){openArchive(button.dataset.rpDeptValue,'',button.dataset.rpArchiveTask);return;}
     if(button.dataset.rpTaskCreate){jumpTask(button.dataset.rpTaskCreate);return;}
-    if(button.dataset.rpArchiveBack){department=arcDept;view='department';render();return;}
+    if(button.dataset.rpTaskStart){
+      const id=button.dataset.rpTaskStart;
+      const work=tasks.find(t=>t.id===id);
+      const actual=work && linkedTemplateId(id,task(work).department,selectedYear);
+      if(actual!==button.dataset.rpTemplate){notify('رابط النموذج تغيّر؛ حدّث صفحة القسم.',true);return;}
+      initialTask=id;create(actual);return;
+    }
+    if(button.dataset.rpArchiveBack){
+      if(archiveReturnReportId && record(archiveReturnReportId)){
+        current=archiveReturnReportId;archiveReturnReportId='';archiveReadOnly=false;
+        snapshotIndex=-1;view='reportDetail';render();return;
+      }
+      department=arcDept;view='department';render();return;
+    }
     if(button.dataset.rpArchiveClear){arcYear='';arcFrom='';arcTo='';arcStatus='';arcText='';arcTemplate='';arcTask='';render();return;}
     if(button.dataset.rpSnapshot!==undefined){snapshotIndex=Number(button.dataset.rpSnapshot);render();return;}
     if(button.dataset.rpOpenSnapshot){open(button.dataset.rpOpenSnapshot,true);return;}
@@ -5844,6 +5992,18 @@ const reportPortal = (() => {
   });
   $('content').addEventListener('change',event=>{
     const x=event.target;
+    if(x.hasAttribute('data-rp-bind-task')){
+      if(!isManager()){notify('تعديل الربط متاح فقط في وضع المدير',true);return;}
+      const id=x.dataset.rpBindTask,dept=x.dataset.rpBindDept,tid=x.value;
+      if(tid && !deptTemplates(dept).some(t=>t.id===tid)){notify('النموذج غير تابع لهذا القسم',true);return;}
+      const key=bindingKey(id,selectedYear),old=linkedTemplateId(id,dept,selectedYear);
+      if(old===tid)return;
+      const promptText=tid?'ربط هذا العمل بالنموذج المختار وتفعيله إلكترونياً؟':'إلغاء التفعيل الإلكتروني لهذا العمل؟ التقارير السابقة ستبقى في الأرشيف.';
+      if(!confirm(promptText)){x.value=old;return;}
+      data.taskBindings[key]=tid;
+      if(save()){notify(tid?'تم تفعيل نموذج التقرير داخل صف العمل.':'أصبح العمل بانتظار التفعيل؛ أرشيفه محفوظ.');render();}
+      return;
+    }
     if(view==='reportDepartmentArchive'){
       const keys={rpArchiveYear:'arcYear',rpArchiveTemplate:'arcTemplate',rpArchiveFrom:'arcFrom',rpArchiveTo:'arcTo',rpArchiveStatus:'arcStatus',rpArchiveText:'arcText'};
       if(keys[x.id]){const key=keys[x.id];if(key==='arcYear')arcYear=x.value;
@@ -5868,7 +6028,215 @@ const reportPortal = (() => {
     else return;
     renderListOnly();
   });
-  return {page,open,jumpTask,departmentPanel,taskCell,hasLinked,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
+  return {page,open,jumpTask,departmentPanel,taskCell,hasLinked,isEnabled,count:()=>incoming().filter(r=>['submitted','resubmitted'].includes(r.status)).length,saveExport:()=>clone(data),restoreExport:snapshot=>{if(snapshot&&Array.isArray(snapshot.reports)){data=clone(snapshot);data.schemaOverrides ||= {};data.schemaHistory ||= {};data.taskBindings ||= {};for(const r of data.reports)if(!r.templateSnapshot){const base=originalTemplate(r.templateId);if(base)r.templateSnapshot=clone(base);}save();}},taskLink:taskId=>allYear().filter(r=>r.taskId===taskId)};
+})();
+
+
+/* =========================================================
+ JINAN AI ANALYST v12 — optional Firebase-secured backend.
+ NEVER place an OpenAI API secret in this public HTML file.
+ ========================================================= */
+const jinanAi = (() => {
+  const CFG_KEY='jinan-ai-public-firebase-config-v1';
+  const cfgDefault={apiKey:'',authDomain:'',projectId:'',appId:'',region:'us-central1'};
+  let cfg={...cfgDefault,...loadLocal(CFG_KEY,{})};
+  let sdk=null,app=null,auth=null,fn=null;
+  let signedEmail='',connected=false,busy=false,used=null,analysisText='',lastContext=null;
+  let chosenDept='',period='month',from='',to='',focusReport='',question='',mode='performance';
+  let sources={reports:true,tasks:true,notes:false,personnel:true};
+  const kinds={performance:'تحليل أداء الأقسام',problems:'استخراج أبرز المشكلات المتكررة',meeting:'إعداد تقرير للاجتماع الإداري',plan:'اقتراح خطة تطويرية',custom:'طلب تحليل مخصص'};
+  const escape=e;
+  const reportDB=()=>reportPortal.saveExport();
+  const two=n=>String(n).padStart(2,'0');
+  function localDate(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Beirut',year:'numeric',month:'2-digit',day:'2-digit'}).format(d);}
+  const todayStr=()=>localDate(new Date());
+  function range(){
+    if(period==='custom')return [from||'1900-01-01',to||'2999-12-31'];
+    const now=new Date(),p=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Beirut',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now);
+    const obj=Object.fromEntries(p.filter(x=>x.type!=='literal').map(x=>[x.type,Number(x.value)]));
+    const y=obj.year,m=obj.month;
+    if(period==='month')return [`${y}-${two(m)}-01`,`${y}-${two(m)}-31`];
+    if(period==='prev'){
+      const d=new Date(Date.UTC(y,m-2,1));
+      const yy=d.getUTCFullYear(),mm=d.getUTCMonth()+1;
+      return [`${yy}-${two(mm)}-01`,`${yy}-${two(mm)}-31`];
+    }
+    if(period==='term'){
+      const start=m>=9?`${y}-09-01`:`${y-1}-09-01`;
+      const end=m>=9?`${y}-12-31`:`${y}-06-30`;
+      return [start,end];
+    }
+    return [`${selectedYear.slice(0,4)}-07-01`,`${selectedYear.slice(5)}-06-30`];
+  }
+  const option=(value,label,selected)=>`<option value="${escape(value)}" ${value===selected?'selected':''}>${escape(label)}</option>`;
+  function ui(){
+    if(workspaceMode!=='manager')return '<section class="panel">هذه الصفحة مخصصة للمدير العام. وضع المدير الحالي واجهة عرض فقط، أما التحليل الفعلي فيتطلب حساب Firebase بصفة director.</section>';
+    const opts=[['performance','تحليل أداء الأقسام'],['problems','استخراج أبرز المشكلات المتكررة'],['meeting','إعداد تقرير للاجتماع الإداري'],['plan','اقتراح خطة تطويرية']];
+    const scoped=focusReport?reportDB().reports.find(x=>x.id===focusReport):null;
+    return `<section class="hero ai-hero"><h2>✦ المحلل الذكي للإدارة العامة</h2><p>Jinan AI Management Analyst — تحليل مدعوم بالمصادر المحلية، مع مراجعة المدير قبل اعتماد أي توصية.</p></section>
+      <div class="ai-headline"><div><small>الاستهلاك الشهري (حدّ مشترك، يُحتسب على الخادم)</small><strong id="aiUsed">${used===null?'—':used} / 500</strong><div class="ai-meter"><i style="width:${used===null?0:Math.min(100,used/5)}%"></i></div></div><div class="ai-head-status">${connected?`<span class="ai-connected">متصل: ${escape(signedEmail)}</span>`:'غير متصل بقاعدة Firebase — لا يوجد تحليل فعلي حتى الربط'}</div></div>
+      <div class="ai-layout"><section class="panel ai-control-panel"><h2>إعداد التحليل</h2>
+        ${scoped?`<div class="ai-focused"><b>التقرير المحدّد:</b> ${escape(scoped.templateSnapshot?.title||scoped.templateId)} <small> ${escape(scoped.schoolYear)} · ${escape(scoped.date||'')}</small><button type="button" class="outline" data-ai-action="clear-focus">إلغاء التحديد</button></div>`:''}
+        <div class="ai-settings-grid">
+          <label>القسم المطلوب تحليله<select id="aiDepartment">${option('','جميع الأقسام',chosenDept)}${departments.map(d=>option(d,d,chosenDept)).join('')}</select></label>
+          <label>الفترة الزمنية<select id="aiPeriod">${[['month','هذا الشهر'],['prev','الشهر الماضي'],['term','الفصل الحالي'],['year','السنة الدراسية المختارة'],['custom','تاريخ مخصص']].map(x=>option(x[0],x[1],period)).join('')}</select></label>
+          ${period==='custom'?`<label>من تاريخ<input type="date" id="aiFrom" value="${escape(from)}"></label><label>إلى تاريخ<input type="date" id="aiTo" value="${escape(to)}"></label>`:''}
+        </div>
+        <h3>مصادر البيانات</h3><div class="ai-sources">
+          ${[['reports','التقارير الإلكترونية'],['tasks','المهام ونسب الإنجاز'],['notes','ملاحظات المدير (قد تحتوي بيانات شخصية)'],['personnel','إحصاءات إجراءات الموظفين دون الأسماء']].map(([k,title])=>`<label><input type="checkbox" data-ai-source="${k}" ${sources[k]?'checked':''}> ${title}</label>`).join('')}
+        </div><p class="field-hint">لا تُرسل ملفات Drive أو أسماء الموظفين من سجلات الإجراءات. قد تتضمن النصوص الحرة أسماء؛ راجع البيانات قبل السماح بالتحليل الحقيقي.</p>
+        <h3>طلبات التحليل السريع</h3><div class="ai-prompts">${opts.map(([k,title])=>`<button type="button" data-ai-mode="${k}" class="${mode===k?'selected':''}">${escape(title)}</button>`).join('')}</div>
+        <label class="ai-question-label">توجيه إضافي (اختياري)<textarea id="aiQuestion" rows="3" placeholder="مثلاً: حدّد أسباب تأخر التقارير واقترح متابعة أسبوعية">${escape(question)}</textarea></label>
+        <div class="ai-buttons"><button type="button" class="primary" id="aiRun" data-ai-action="run" ${busy?'disabled':''}>${busy?'جارٍ التحليل…':'✦ تحليل بالذكاء الاصطناعي'}</button><button type="button" class="outline" data-ai-action="preview">معاينة البيانات قبل إرسالها</button></div>
+      </section>
+      <section class="panel ai-result-panel"><h2>نتيجة التحليل</h2><p class="muted">سيظهر التحليل هنا مع أرقام الأعمال والتقارير المستخدمة كمراجع.</p><div id="aiResults" class="ai-results">${analysisText?escape(analysisText):'<div class="ai-empty">لم يتم تحليل أي بيانات بعد. يمكنك معاينة البيانات حتى قبل تفعيل Firebase.</div>'}</div><div class="ai-result-actions"><button type="button" class="outline" data-ai-action="copy" ${!analysisText?'disabled':''}>نسخ النتيجة</button><button type="button" class="outline" data-ai-action="download" ${!analysisText?'disabled':''}>حفظ التقرير TXT</button></div></section></div>
+      <details class="panel ai-connect"><summary><b>إعداد الاتصال الآمن مع Firebase وOpenAI</b> — إعداد لمرة واحدة</summary><p class="note">مفتاح OpenAI السري يوضع في Firebase Secret Manager فقط، ولا يوضع في أي حقل داخل الموقع. هذه الحقول تخص إعدادات Firebase العامة غير السرية.</p>
+        <div class="ai-settings-grid"><label>Firebase Web API Key<input id="aiCfgKey" value="${escape(cfg.apiKey)}" autocomplete="off"></label><label>Auth Domain<input id="aiCfgAuth" value="${escape(cfg.authDomain)}"></label><label>Project ID<input id="aiCfgProject" value="${escape(cfg.projectId)}"></label><label>App ID<input id="aiCfgApp" value="${escape(cfg.appId)}"></label><label>Cloud Functions Region<input id="aiCfgRegion" value="${escape(cfg.region)}"></label></div>
+        <button type="button" class="outline" data-ai-action="save-config">حفظ إعدادات Firebase العامة</button>
+        <div class="ai-login"><label>بريد حساب المدير على Firebase<input id="aiEmail" type="email" placeholder="director@school.edu"></label><label>كلمة مرور حساب Firebase<input id="aiPassword" type="password" autocomplete="current-password" placeholder="كلمة المرور"></label><button type="button" class="primary" data-ai-action="login">تسجيل دخول المدير</button><button type="button" class="outline" data-ai-action="logout">تسجيل خروج</button><button type="button" class="outline" data-ai-action="usage">تحديث العداد</button></div>
+        <p class="field-hint">تسجيل الدخول ينجح فقط بعد إنشاء حسابك ومنحه صفة director في Firestore من لوحة الإدارة الموثوقة. لا تكفي قائمة «وضع العمل» الحالية لتفعيل الذكاء الاصطناعي.</p>
+      </details>`;
+  }
+  function paint(){if(view==='aiAnalyst'){$('content').innerHTML=ui();$('pageTitle').textContent='المحلل الذكي للإدارة العامة';}}
+  function textTrim(v,n=200){return String(v??'').replace(/[\r\n\t]+/g,' ').trim().slice(0,n);}
+  function noEmailPhone(v){return textTrim(v,550).replace(/[\w.+-]+@[\w.-]+\.[a-z]{2,}/gi,'[بريد مخفي]').replace(/(?:\+?\d[\d -]{7,}\d)/g,'[رقم محجوب]');}
+  const privateCol=s=>/اسم|الرقم|هوية|رقم الموظف|هاتف|تواصل|email|name|employee|طالب|personnel/i.test(s);
+  function reportExtract(r){
+    const t=r.templateSnapshot||window.JINAN_REPORT_TEMPLATES?.find(x=>x.id===r.templateId)||{};
+    const tables=(r.tables||[]).slice(0,9).map((rows,ix)=>{
+      const headers=t.tables?.[ix]?.headers||[];
+      const allowed=headers.map((h,i)=>!privateCol(h)?i:-1).filter(i=>i>=0).slice(0,9);
+      return {section:textTrim(t.tables?.[ix]?.caption||`جدول ${ix+1}`),columns:allowed.map(i=>textTrim(headers[i]||`عمود ${i+1}`,50)),rows:(rows||[]).slice(0,35).map(row=>allowed.map(i=>noEmailPhone(row?.values?.[i]||'')).filter(Boolean)).filter(a=>a.length)};
+    });
+    const selected={id:r.id,reportId:r.templateId,title:t.title||r.templateId,department:r.department,schoolYear:r.schoolYear,date:r.date||r.submittedAt,period:noEmailPhone(r.period||''),status:r.status,tables};
+    if(sources.notes){selected.comments=(r.reviews||[]).slice(-6).map(c=>({date:c.at,decision:c.action,comment:noEmailPhone(c.comment)}));selected.analysisNotes=Object.fromEntries(Object.entries(r.narrative||{}).slice(0,9).map(([k,v])=>[textTrim(k,60),noEmailPhone(v)]));}
+    return selected;
+  }
+  function gather(){
+    const [start,end]=range();
+    const db=reportDB();
+    const allReports=db.reports||[];
+    const focused=focusReport?allReports.find(r=>r.id===focusReport):null;
+    const scopeDate=r=>r.date||String(r.submittedAt||r.updatedAt||'').slice(0,10);
+    let records=[];
+    if(sources.reports){records=allReports.filter(r=>r.status!=='draft' && (!chosenDept||r.department===chosenDept) && (focused ? r.id===focusReport : r.schoolYear===selectedYear && scopeDate(r)>=start && scopeDate(r)<=end)).slice(-18).map(reportExtract);}
+    let scoped=[],departmentPerformance=[];
+    if(sources.tasks){
+      const full=yearCandidates(selectedYear).filter(raw=>!chosenDept||raw.department===chosenDept).map(raw=>task(raw)).filter(t=>!t.deleted);
+      const aggregate=new Map();
+      for(const t of full){
+        const d=t.department||'غير محدد';
+        if(!aggregate.has(d))aggregate.set(d,{department:d,total:0,completed:0,delayed:0,undated:0,statusBreakdown:{}});
+        const a=aggregate.get(d),status=t.status||'لم يُستلم';
+        a.total++;
+        a.statusBreakdown[status]=(a.statusBreakdown[status]||0)+1;
+        if(status==='مُقفل')a.completed++;
+        if(!t.date)a.undated++;
+        else if(t.date<todayStr() && status!=='مُقفل')a.delayed++;
+      }
+      departmentPerformance=[...aggregate.values()].map(a=>({...a,completionRate:a.total?Math.round(100*a.completed/a.total):0,rateBasedOn:'عدد الأعمال المُقفلة / العدد الكلي (وليس تقييماً لجودة العمل)'}));
+      const relevant=full.filter(t=>t.status!=='مُقفل').sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
+      scoped=relevant.slice(0,100).map(t=>({id:t.id,department:t.department,title:textTrim(t.title,140),status:t.status||'لم يُستلم',due:t.date||'',updatedAt:t.updatedAt||'',...(sources.notes?{managerNote:noEmailPhone(t.decision||t.notes||'')}: {})}));
+    }
+    let personnel={};
+    if(sources.personnel && (!chosenDept||chosenDept==='إدارة الموارد البشرية')){
+      const arr=Object.values(personnelActions||{}).filter(v=>v && !v.deleted && (v.schoolYear||selectedYear)===selectedYear && (!v.actionDate||v.actionDate>=start && v.actionDate<=end));
+      personnel={total:arr.length,incentives:0,disciplinary:0,byType:{}};
+      const map={notice:'تنبيه',remark:'لفت نظر',warning:'إنذار'};
+      for(const item of arr){
+        if(item.type==='incentive')personnel.incentives++;
+        else if(item.type==='disciplinary'){
+          personnel.disciplinary++;
+          const label=map[item.disciplinaryLevel]||'نوع غير محدد';
+          personnel.byType[label]=(personnel.byType[label]||0)+1;
+        }
+      }
+    }
+    const obj={schoolYear:selectedYear,period:{start,end},department:chosenDept||'جميع الأقسام',requestType:kinds[mode]||kinds.performance,request:question.trim().slice(0,800),focusedReportId:focusReport||'',reports:records,tasks:scoped,departmentPerformance,personnelStatistics:personnel,sourceInfo:{reports:records.length,tasks:scoped.length,personnel:personnel.total||0,notes:sources.notes}};
+    if(JSON.stringify(obj).length>41000){obj.tasks=obj.tasks.slice(0,38);obj.reports=obj.reports.slice(0,4);obj.truncated=true;}
+    return obj;
+  }
+  function preview(){lastContext=gather();const d=lastContext;analysisText=`معاينة البيانات قبل التحليل (ليست نتيجة ذكاء اصطناعي)\n\nالقسم: ${d.department}\nالفترة: ${d.period.start} إلى ${d.period.end}\nنوع الطلب: ${d.requestType}\nالتقارير: ${d.sourceInfo.reports}\nالأعمال: ${d.sourceInfo.tasks}\nإجراءات الموظفين (إحصاءات فقط): ${d.sourceInfo.personnel}\nملاحظات المدير: ${d.sourceInfo.notes?'مفعلة':'غير مفعلة'}\n${d.truncated?'تم تقليص حجم بعض السجلات لتناسب الطلب.':''}\n\nهذه معاينة محلية. لن يتم الاتصال بواجهة OpenAI إلا عند تفعيل Firebase Authentication والخدمة الخلفية.`;paint();}
+  async function loadSdk(){
+    if(sdk)return sdk;
+    const v='13.4.0',base=`https://www.gstatic.com/firebasejs/${v}`;
+    const [a,b,c]=await Promise.all([import(`${base}/firebase-app.js`),import(`${base}/firebase-auth.js`),import(`${base}/firebase-functions.js`)]);
+    sdk={a,b,c};return sdk;
+  }
+  async function connect(){
+    if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)throw Error('أدخل إعدادات مشروع Firebase العامة أولاً.');
+    const m=await loadSdk();
+    if(!app){app=m.a.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,appId:cfg.appId},'JinanAIAnalyst');auth=m.b.getAuth(app);fn=m.c.getFunctions(app,cfg.region||'us-central1');await auth.authStateReady();}
+    return m;
+  }
+  async function call(action,payload={}){
+    const m=await connect();
+    if(!auth.currentUser)throw Error('سجّل الدخول بحساب المدير المصرّح له على Firebase أولاً.');
+    const result=await m.c.httpsCallable(fn,'jinanAiAnalyst')({action,...payload});
+    connected=true;signedEmail=auth.currentUser.email||'';
+    return result.data;
+  }
+  async function usage(){try{const x=await call('usage');used=x.used;paint();notify('تم تحديث الاستهلاك الشهري من الخادم.');}catch(err){notify('تعذّر قراءة الاستهلاك: '+err.message,true);}}
+  async function run(){
+    if(busy)return;
+    const context=gather();
+    const hasData=context.reports.length||context.tasks.length||context.personnelStatistics.total;
+    if(!hasData){notify('لا توجد بيانات ضمن الفترة والمصادر المختارة. غيّر التصفية أو عاين البيانات أولاً.',true);return;}
+    if(!connected){notify('يجب أولاً إعداد Firebase وتسجيل دخول المدير. لا يمكن استخدام مفتاح OpenAI داخل GitHub.',true);return;}
+    busy=true;paint();
+    try{
+      const result=await call('analyze',{context});
+      analysisText=result.analysis||'لم يرجع الخادم نتيجة نصية.';
+      used=result.used;lastContext=context;
+      notify('اكتمل التحليل. راجع المصادر والاقتراحات قبل اعتماد القرار.');
+    }catch(err){notify('لم يكتمل التحليل: '+err.message,true);}finally{busy=false;paint();}
+  }
+  function download(){if(!analysisText)return;const url=URL.createObjectURL(new Blob([analysisText],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='jinan-ai-management-analysis.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function focus(id){if(workspaceMode!=='manager'){notify('تحليل التقارير متاح للمدير فقط بعد تسجيل دخول Firebase.',true);return;}focusReport=id;sources.reports=true;chosenDept='';period='year';analysisText='';mode='performance';view='aiAnalyst';render();}
+  function clear(){focusReport='';analysisText='';paint();}
+  document.addEventListener('click',async ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.aiReport){ev.preventDefault();ev.stopPropagation();focus(b.dataset.aiReport);return;}
+    if(!b.dataset.aiAction&&!b.dataset.aiMode)return;
+    ev.preventDefault();ev.stopPropagation();
+    if(b.dataset.aiMode){mode=b.dataset.aiMode;paint();return;}
+    const action=b.dataset.aiAction;
+    try{
+      if(action==='preview')preview();
+      if(action==='clear-focus')clear();
+      if(action==='run')await run();
+      if(action==='copy'&&analysisText){await navigator.clipboard.writeText(analysisText);notify('نُسخت النتيجة');}
+      if(action==='download')download();
+      if(action==='save-config'){
+        cfg={apiKey:$('aiCfgKey').value.trim(),authDomain:$('aiCfgAuth').value.trim(),projectId:$('aiCfgProject').value.trim(),appId:$('aiCfgApp').value.trim(),region:$('aiCfgRegion').value.trim()||'us-central1'};
+        if(!saveLocal(CFG_KEY,cfg))throw Error('تعذّر حفظ الإعدادات');
+        app=null;auth=null;fn=null;connected=false;used=null;notify('حُفظت إعدادات Firebase العامة (وليست مفتاح OpenAI).');paint();
+      }
+      if(action==='login'){
+        const email=$('aiEmail')?.value.trim(),password=$('aiPassword')?.value;
+        if(!email||!password)throw Error('أدخل بريد الحساب وكلمة مرور Firebase.');
+        const m=await connect();await m.b.signInWithEmailAndPassword(auth,email,password);
+        signedEmail=auth.currentUser?.email||email;
+        const r=await call('usage');connected=true;used=r.used;
+        notify('تم تسجيل دخول المدير المصرّح له.');paint();
+      }
+      if(action==='logout'){
+        if(auth&&sdk)await sdk.b.signOut(auth);
+        connected=false;signedEmail='';used=null;paint();notify('تم تسجيل الخروج');
+      }
+      if(action==='usage')await usage();
+    }catch(error){notify(error.message,true);}
+  },true);
+  document.addEventListener('change',ev=>{
+    if(view!=='aiAnalyst')return;
+    if(ev.target.id==='aiDepartment'){chosenDept=ev.target.value;focusReport='';paint();}
+    if(ev.target.id==='aiPeriod'){period=ev.target.value;paint();}
+    if(ev.target.id==='aiFrom')from=ev.target.value;
+    if(ev.target.id==='aiTo')to=ev.target.value;
+    if(ev.target.dataset.aiSource)sources[ev.target.dataset.aiSource]=ev.target.checked;
+  },true);
+  document.addEventListener('input',ev=>{if(view==='aiAnalyst'&&ev.target.id==='aiQuestion')question=ev.target.value;},true);
+  return {ui,focus,paint};
 })();
 
 
