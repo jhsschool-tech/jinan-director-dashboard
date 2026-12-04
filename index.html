@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102b43">
-  <meta name="jinan-build" content="13.0-firebase-auth-firestore">
+  <meta name="jinan-build" content="13.1-cloudflare-ai-worker">
   <title>منظومة أعمال المدير العام | ثانوية الجنان</title>
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
@@ -6088,6 +6088,7 @@ const jinanAi = (() => {
   const CFG_KEY='jinan-ai-public-firebase-config-v1';
   const cfgDefault={apiKey:'',authDomain:'',projectId:'',appId:'',region:'us-central1'};
   let cfg={...cfgDefault,...loadLocal(CFG_KEY,{})};
+  const AI_WORKER_URL="https://jinan-ai-management.s-hallak-school.workers.dev/";
   let sdk=null,app=null,auth=null,fn=null;
   let signedEmail='',connected=false,busy=false,used=null,analysisText='',lastContext=null;
   let chosenDept='',period='month',from='',to='',focusReport='',question='',mode='performance';
@@ -6122,7 +6123,7 @@ const jinanAi = (() => {
     const opts=[['performance','تحليل أداء الأقسام'],['problems','استخراج أبرز المشكلات المتكررة'],['meeting','إعداد تقرير للاجتماع الإداري'],['plan','اقتراح خطة تطويرية']];
     const scoped=focusReport?reportDB().reports.find(x=>x.id===focusReport):null;
     return `<section class="hero ai-hero"><h2>✦ المحلل الذكي للإدارة العامة</h2><p>Jinan AI Management Analyst — تحليل بيانات المدرسة المحددة، مع مراجعة المدير قبل اعتماد أي توصية.</p></section>
-      <div class="ai-headline"><div><small>الاستهلاك الشهري (حدّ مشترك، يُحتسب على الخادم)</small><strong id="aiUsed">${used===null?'—':used} / 500</strong><div class="ai-meter"><i style="width:${used===null?0:Math.min(100,used/5)}%"></i></div></div><div class="ai-head-status">${(connected||window.JinanCloud?.ready)?`<span class="ai-connected">متصل: ${escape(window.JinanCloud?.auth?.currentUser?.email||signedEmail)}</span>`:'غير متصل بقاعدة Firebase — لا يوجد تحليل فعلي حتى الربط'}</div></div>
+      <div class="ai-headline"><div><small>الاستهلاك الشهري (حدّ مشترك، يُحتسب على الخادم)</small><strong id="aiUsed">${used===null?'—':used} / 500</strong><div class="ai-meter"><i style="width:${used===null?0:Math.min(100,used/5)}%"></i></div></div><div class="ai-head-status">${(connected||window.JinanCloud?.ready)?`<span class="ai-connected">متصل: ${escape(window.JinanCloud?.auth?.currentUser?.email||signedEmail)}</span>`:'غير متصل بخادم التحليل — سجّل الدخول بحساب المدير'}</div></div>
       <div class="ai-layout"><section class="panel ai-control-panel"><h2>إعداد التحليل</h2>
         ${scoped?`<div class="ai-focused"><b>التقرير المحدّد:</b> ${escape(scoped.templateSnapshot?.title||scoped.templateId)} <small> ${escape(scoped.schoolYear)} · ${escape(scoped.date||'')}</small><button type="button" class="outline" data-ai-action="clear-focus">إلغاء التحديد</button></div>`:''}
         <div class="ai-settings-grid">
@@ -6207,30 +6208,61 @@ const jinanAi = (() => {
     if(JSON.stringify(obj).length>41000){obj.tasks=obj.tasks.slice(0,38);obj.reports=obj.reports.slice(0,4);obj.truncated=true;}
     return obj;
   }
-  function preview(){lastContext=gather();const d=lastContext;analysisText=`معاينة البيانات قبل التحليل (ليست نتيجة ذكاء اصطناعي)\n\nالقسم: ${d.department}\nالفترة: ${d.period.start} إلى ${d.period.end}\nنوع الطلب: ${d.requestType}\nالتقارير: ${d.sourceInfo.reports}\nالأعمال: ${d.sourceInfo.tasks}\nإجراءات الموظفين (إحصاءات فقط): ${d.sourceInfo.personnel}\nملاحظات المدير: ${d.sourceInfo.notes?'مفعلة':'غير مفعلة'}\n${d.truncated?'تم تقليص حجم بعض السجلات لتناسب الطلب.':''}\n\nهذه معاينة للبيانات دون إرسالها إلى OpenAI. يتطلب التحليل الحقيقي نشر وظيفة Cloud Functions مع المفتاح السري.`;paint();}
+  function preview(){lastContext=gather();const d=lastContext;analysisText=`معاينة البيانات قبل التحليل (ليست نتيجة ذكاء اصطناعي)\n\nالقسم: ${d.department}\nالفترة: ${d.period.start} إلى ${d.period.end}\nنوع الطلب: ${d.requestType}\nالتقارير: ${d.sourceInfo.reports}\nالأعمال: ${d.sourceInfo.tasks}\nإجراءات الموظفين (إحصاءات فقط): ${d.sourceInfo.personnel}\nملاحظات المدير: ${d.sourceInfo.notes?'مفعلة':'غير مفعلة'}\n${d.truncated?'تم تقليص حجم بعض السجلات لتناسب الطلب.':''}\n\nهذه معاينة للبيانات دون إرسالها إلى OpenAI. يتطلب التحليل الحقيقي اتصالاً آمناً بـ Cloudflare Worker.`;paint();}
   async function loadSdk(){
     if(sdk)return sdk;
     const v='13.4.0',base=`https://www.gstatic.com/firebasejs/${v}`;
-    const [a,b,c]=await Promise.all([import(`${base}/firebase-app.js`),import(`${base}/firebase-auth.js`),import(`${base}/firebase-functions.js`)]);
-    sdk={a,b,c};return sdk;
+    const [a,b]=await Promise.all([import(`${base}/firebase-app.js`),import(`${base}/firebase-auth.js`)]);
+    sdk={a,b};return sdk;
   }
   async function connect(){
-    if(window.JinanCloud?.ready&&window.JinanCloud.profile?.role==='director'){
-      const m=await loadSdk();
-      app=window.JinanCloud.app;auth=window.JinanCloud.auth;fn=m.c.getFunctions(app,window.JINAN_FIREBASE_CONFIG?.region||'us-central1');
-      connected=true;signedEmail=auth.currentUser?.email||'';return m;
-    }
-    if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)throw Error('أدخل إعدادات مشروع Firebase العامة أولاً.');
     const m=await loadSdk();
-    if(!app){app=m.a.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,appId:cfg.appId},'JinanAIAnalyst');auth=m.b.getAuth(app);fn=m.c.getFunctions(app,cfg.region||'us-central1');await auth.authStateReady();}
+    if(window.JinanCloud?.ready && window.JinanCloud?.auth?.currentUser){
+      if(window.JinanCloud.profile?.role!=='director')throw Error('التحليل متاح لحساب المدير العام فقط.');
+      app=window.JinanCloud.app;
+      auth=window.JinanCloud.auth;
+    }else{
+      if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId)
+        throw Error('سجّل الدخول أولاً من بوابة المدرسة أو أدخل إعدادات Firebase العامة.');
+      if(!app){
+        app=m.a.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,appId:cfg.appId},'JinanAIAnalyst');
+        auth=m.b.getAuth(app);
+        await auth.authStateReady();
+      }
+    }
+    if(!auth?.currentUser)throw Error('سجّل الدخول بحساب المدير في Firebase أولاً.');
+    connected=true;
+    signedEmail=auth.currentUser.email||'';
     return m;
   }
   async function call(action,payload={}){
-    const m=await connect();
-    if(!auth.currentUser)throw Error('سجّل الدخول بحساب المدير المصرّح له على Firebase أولاً.');
-    const result=await m.c.httpsCallable(fn,'jinanAiAnalyst')({action,...payload});
-    connected=true;signedEmail=auth.currentUser.email||'';
-    return result.data;
+    await connect();
+    // Firebase ID token is obtained from the signed-in director; OpenAI key stays on Cloudflare.
+    const token=await auth.currentUser.getIdToken();
+    let response;
+    try{
+      response=await fetch(AI_WORKER_URL,{
+        method:'POST',
+        mode:'cors',
+        cache:'no-store',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${token}`},
+        body:JSON.stringify({action,...payload})
+      });
+    }catch(error){
+      throw Error('تعذّر الاتصال بخادم Cloudflare. تحقق من إعدادات CORS ووجود Worker: '+error.message);
+    }
+    const raw=await response.text();
+    let result;
+    try{result=raw?JSON.parse(raw):{};}
+    catch{throw Error(`استجابة غير صالحة من Cloudflare (HTTP ${response.status}).`);}
+    if(!response.ok){
+      const reason=result.error||result.message||`HTTP ${response.status}`;
+      throw Error(typeof reason==='string'?reason:JSON.stringify(reason));
+    }
+    if(result.error)throw Error(typeof result.error==='string'?result.error:JSON.stringify(result.error));
+    connected=true;
+    signedEmail=auth.currentUser.email||'';
+    return result.data && typeof result.data==='object' ? result.data : result;
   }
   async function usage(){try{const x=await call('usage');used=x.used;paint();notify('تم تحديث الاستهلاك الشهري من الخادم.');}catch(err){notify('تعذّر قراءة الاستهلاك: '+err.message,true);}}
   async function run(){
@@ -6238,7 +6270,7 @@ const jinanAi = (() => {
     const context=gather();
     const hasData=context.reports.length||context.tasks.length||context.personnelStatistics.total;
     if(!hasData){notify('لا توجد بيانات ضمن الفترة والمصادر المختارة. غيّر التصفية أو عاين البيانات أولاً.',true);return;}
-    if(!connected){try{await connect();}catch(err){notify('فعّل اتصال Firebase أولاً: '+err.message,true);return;}}
+    if(!connected){try{await connect();}catch(err){notify('تعذّر التحقق من حساب المدير: '+err.message,true);return;}}
     busy=true;paint();
     try{
       const result=await call('analyze',{context});
@@ -6274,7 +6306,7 @@ const jinanAi = (() => {
       if(action==='save-config'){
         cfg={apiKey:$('aiCfgKey').value.trim(),authDomain:$('aiCfgAuth').value.trim(),projectId:$('aiCfgProject').value.trim(),appId:$('aiCfgApp').value.trim(),region:$('aiCfgRegion').value.trim()||'us-central1'};
         if(!saveLocal(CFG_KEY,cfg))throw Error('تعذّر حفظ الإعدادات');
-        app=null;auth=null;fn=null;connected=false;used=null;notify('حُفظت إعدادات Firebase العامة (وليست مفتاح OpenAI).');paint();
+        app=null;auth=null;fn=null;connected=false;used=null;notify('حُفظت إعدادات تسجيل الدخول العامة؛ التحليل يعمل عبر Cloudflare Worker.');paint();
       }
       if(action==='login'){
         const email=$('aiEmail')?.value.trim(),password=$('aiPassword')?.value;
