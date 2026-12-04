@@ -6088,7 +6088,7 @@ const jinanAi = (() => {
   const CFG_KEY='jinan-ai-public-firebase-config-v1';
   const cfgDefault={apiKey:'',authDomain:'',projectId:'',appId:'',region:'us-central1'};
   let cfg={...cfgDefault,...loadLocal(CFG_KEY,{})};
-  const AI_WORKER_URL="https://jinan-ai-management.s-hallak-school.workers.dev/";
+  const AI_WORKER_URL="https://jinan-ai-management.s-hallak-school.workers.dev/ai";
   let sdk=null,app=null,auth=null,fn=null;
   let signedEmail='',connected=false,busy=false,used=null,analysisText='',lastContext=null;
   let chosenDept='',period='month',from='',to='',focusReport='',question='',mode='performance';
@@ -6147,7 +6147,7 @@ const jinanAi = (() => {
         <div class="ai-buttons"><button type="button" class="primary" id="aiRun" data-ai-action="run" ${busy?'disabled':''}>${busy?'جارٍ التحليل…':'✦ تنفيذ التحليل المحدّد'}</button><button type="button" class="outline" data-ai-action="preview">معاينة البيانات قبل إرسالها</button></div>
       </section>
       <section class="panel ai-result-panel"><h2>نتيجة التحليل</h2><p class="muted">سيظهر التحليل هنا مع أرقام الأعمال والتقارير المستخدمة كمراجع.</p><div id="aiResults" class="ai-results">${analysisText?escape(analysisText):'<div class="ai-empty">لم يتم تحليل أي بيانات بعد. يمكنك معاينة البيانات حتى قبل تفعيل Firebase.</div>'}</div><div class="ai-result-actions"><button type="button" class="outline" data-ai-action="copy" ${!analysisText?'disabled':''}>نسخ النتيجة</button><button type="button" class="outline" data-ai-action="download" ${!analysisText?'disabled':''}>حفظ التقرير TXT</button></div></section></div>
-      <section class="panel ai-connect"><h3>🔒 اتصال OpenAI الآمن</h3><p>يُستخدم حساب Firebase الذي دخلت به إلى المنظومة تلقائياً. لتفعيل نتائج التحليل الحقيقية، انشر وظيفة <code>jinanAiAnalyst</code> من الحزمة الخلفية، وضع المفتاح السري في Secret Manager فقط. لا تضع مفتاح OpenAI هنا.</p></section>`;
+      <section class="panel ai-connect"><h3>🔒 اتصال OpenAI الآمن</h3><p>يُستخدم حساب Firebase الذي دخلت به إلى المنظومة تلقائياً. لتفعيل نتائج التحليل الحقيقية، استخدم خدمة Cloudflare Worker المتصلة بقاعدة D1، واحفظ مفتاح OpenAI ضمن Secrets في Cloudflare فقط. لا تضع مفتاح OpenAI هنا.</p></section>`;
   }
   function paint(){if(view==='aiAnalyst'){$('content').innerHTML=ui();$('pageTitle').textContent='المحلل الذكي للإدارة العامة';}}
   function textTrim(v,n=200){return String(v??'').replace(/[\r\n\t]+/g,' ').trim().slice(0,n);}
