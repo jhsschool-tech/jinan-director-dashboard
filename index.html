@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#102b43">
-  <meta name="jinan-build" content="13.2-ai-chat-interface">
+  <meta name="jinan-build" content="13.3-pedagogical-reports">
   <title>منظومة أعمال المدير العام | ثانوية الجنان</title>
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap');
@@ -421,6 +421,8 @@ button:disabled {cursor:not-allowed;opacity:.5}
 .rp-template-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
 .rp-template-card{display:flex;flex-direction:column;gap:10px;background:#fff;border:1px solid #dde7ed;border-top:4px solid #16929c;border-radius:14px;padding:19px;min-height:210px;box-shadow:0 4px 16px #102b430a}
 .rp-template-card[data-category="hr"]{border-top-color:#9763c8}
+.rp-template-card[data-category="pedagogical"]{border-top-color:#32a46d}
+.rp-dept-module[data-dept="pedagogical"]{border-right-color:#32a46d}
 .rp-template-card h3{margin:0;font-size:14px;color:#173e54}.rp-template-card p{margin:0;color:#587083;flex:1;font-size:12px;line-height:1.9}
 .rp-template-top,.rp-template-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .rp-template-top{color:#708a9c;font-size:11px}.rp-template-foot{border-top:1px solid #eaf0f3;padding-top:12px}.rp-template-foot small{max-width:220px;color:#80909d}
@@ -834,6 +836,447 @@ html.cloud-locked .layout{filter:blur(6px);pointer-events:none;user-select:none}
 <script>
 // النماذج المالية والموارد البشرية من الملفات الأصلية.
 window.JINAN_REPORT_TEMPLATES = [
+{
+  "id": "PED-01",
+  "title": "تقرير إنجاز المناهج والخطط الدراسية",
+  "purpose": "متابعة نسبة التأخر في تنفيذ المناهج والخطط الدراسية والإجراءات المتخذة.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "المادة",
+        "نسبة التأخر",
+        "سبب التأخر",
+        "الإجراء"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [],
+  "extraFields": [
+    [
+      "اسم المسؤول",
+      "text"
+    ]
+  ],
+  "selectFields": [],
+  "managerFields": [],
+  "sourceOrder": 1
+},
+{
+  "id": "PED-02",
+  "title": "تقرير الزيارات الصفية ومتابعة أداء المعلمين",
+  "purpose": "متابعة الزيارات الصفية وتقييم الالتزام بالحضور الصفي من 1 إلى 5.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "المشرف",
+        "تقييم الحضور الصفي (1–5)",
+        "ملاحظات"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [
+    "ملاحظات متابعة أداء المعلمين"
+  ],
+  "extraFields": [],
+  "selectFields": [],
+  "managerFields": [],
+  "sourceOrder": 2
+},
+{
+  "id": "PED-03",
+  "title": "تقرير التحصيل الأكاديمي للمتعلمين",
+  "purpose": "تقييم التحصيل الأكاديمي وتحديد الحاجة إلى تدخل تربوي.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "المادة / الصف",
+        "التحصيل (مرتفع / متوسط / منخفض)",
+        "الإجراء"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [],
+  "extraFields": [],
+  "selectFields": [
+    {
+      "key": "نوع التدخل التربوي",
+      "label": "نوع التدخل التربوي",
+      "options": [
+        "دعم علاجي",
+        "إثراء",
+        "لا حاجة لتدخل"
+      ]
+    }
+  ],
+  "managerFields": [],
+  "sourceOrder": 3
+},
+{
+  "id": "PED-04",
+  "title": "تقرير المتعلمين المتعثرين والمتفوقين وخطط الدعم التربوي",
+  "purpose": "تسجيل أعداد المتعثرين والمتفوقين وإجراءات الدعم والإثراء.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "الصف / المادة",
+        "عدد المقصرين",
+        "الإجراء للمتعثرين",
+        "عدد المتفوقين",
+        "الإجراء للمتفوقين"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [],
+  "extraFields": [],
+  "selectFields": [],
+  "managerFields": [],
+  "sourceOrder": 4
+},
+{
+  "id": "PED-05",
+  "title": "تقرير اجتماعات التنسيق التربوي والقرارات الصادرة عنها",
+  "purpose": "توثيق تنفيذ اجتماعات التنسيق التربوي وأسباب عدم إجرائها.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "التاريخ",
+        "المنسق",
+        "تم التنسيق أم لم يتم",
+        "سبب عدم القيام بالتنسيق"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [
+    "القرارات الصادرة عن اجتماعات التنسيق"
+  ],
+  "extraFields": [],
+  "selectFields": [],
+  "managerFields": [],
+  "sourceOrder": 5
+},
+{
+  "id": "PED-06",
+  "title": "تقرير جاهزية الاختبارات وجودتها وتحليل نتائجها",
+  "purpose": "متابعة تحليل النتائج وتقييم مستوى الاختبارات.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "المادة / الصف",
+        "تحليل النتائج (تم / لا)",
+        "مستوى الاختبار (عال / متوسط / ضعيف)"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [],
+  "extraFields": [],
+  "selectFields": [],
+  "managerFields": [],
+  "sourceOrder": 6
+},
+{
+  "id": "PED-07",
+  "title": "تقرير تطوير أداء المعلمين وأثر التدريب التربوي",
+  "purpose": "متابعة التدريب التربوي وأثره على أداء المعلمين.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "",
+      "headers": [
+        "المعلم / الفريق",
+        "التدريب",
+        "الأثر"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [],
+  "extraFields": [],
+  "selectFields": [],
+  "managerFields": [],
+  "sourceOrder": 7
+},
+{
+  "id": "PED-08",
+  "title": "تقرير الحالات التربوية الخاصة التي تستوجب قراراً إدارياً",
+  "purpose": "توثيق حالة تربوية خاصة وإجراءاتها السابقة ورفع طلب قرار إلى المدير العام.",
+  "file": "نماذج للتقارير الدورية.docx",
+  "fileGroup": 7,
+  "department": "pedagogical",
+  "tables": [
+    {
+      "caption": "الإجراءات السابقة ونتائجها",
+      "headers": [
+        "الإجراء المتخذ",
+        "الجهة / الشخص المسؤول",
+        "الفترة / التاريخ",
+        "النتيجة ومدى الفاعلية"
+      ],
+      "rows": [
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          ""
+        ]
+      ],
+      "allowAdd": true
+    }
+  ],
+  "fields": [
+    "وصف موضوعي للحالة والصعوبات التعلمية التي تواجهها",
+    "التواصل مع ولي الأمر ورأيه / الاستجابة",
+    "رأي قسم الدعم التربوي أو الاختصاصيين والتوصيات",
+    "القرار أو التدخل المطلوب وأسبابه ومبرراته"
+  ],
+  "extraFields": [
+    [
+      "اسم المتعلم",
+      "text"
+    ],
+    [
+      "المرحلة / الصف والشعبة",
+      "text"
+    ],
+    [
+      "تاريخ إعداد التقرير",
+      "date"
+    ],
+    [
+      "الجهة المحيلة",
+      "text"
+    ],
+    [
+      "اسم ولي الأمر / وسيلة التواصل",
+      "text"
+    ]
+  ],
+  "selectFields": [
+    {
+      "key": "درجة الاستعجال",
+      "label": "درجة الاستعجال",
+      "options": [
+        "عادية",
+        "متوسطة",
+        "عاجلة"
+      ]
+    }
+  ],
+  "managerFields": [
+    "قرار الإدارة (مقبول أو مرفوض)",
+    "الموعد المقترح للبت",
+    "تاريخ القرار"
+  ],
+  "sourceOrder": 8
+},
+
   {
     "id": "FIN-01",
     "title": "تقرير الوضع المالي الحالي للمدرسة",
@@ -4968,7 +5411,7 @@ function render(){
     const central=tasks.filter(t=>t.kind==='calendar').slice(0,15);
     $('content').innerHTML=`<section class="hero"><h2>لوحة متابعة المدير العام</h2><p>الأعمال الأصلية من Word، مع روابط التقارير ووقت التسليم وملاحظات المدير وتذكيرات Google.</p></section>
       <div class="legend">بمجرد حفظ رابط التقرير داخل العمل يُسجّل وقت وصوله على الجهاز. لن يظهر لمستخدم آخر إلا بعد مزامنة البيانات باستخدام Google Sheets أو مشاركة النسخة الاحتياطية.</div>
-      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary" data-view="aiAnalyst">✦ المحلل الذكي</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير مالية وموارد بشرية عبر نماذج إلكترونية محفوظة في Firebase.</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ، وتظهر للمدير من أجهزة أخرى بعد تحديث Firebase.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
+      ${yearIntro()}${!activatedYears[selectedYear]?yearBlank():''}${workspaceMode==='manager'?`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>التقارير الإلكترونية الواردة <span class="rp-count">${reportPortal.count()} بانتظار المراجعة</span></h2><div class="quick-actions"><button class="primary" data-view="reportInbox">فتح الوارد</button><button class="primary" data-view="aiAnalyst">✦ المحلل الذكي</button><button class="primary designer-shortcut" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button></div></div><p class="muted">تقارير تربوية ومالية وموارد بشرية عبر نماذج إلكترونية محفوظة في Firebase.</p></div>`:`<div class="rp-demo-dashboard"><div class="rp-section-title"><h2>تعبئة تقارير القسم إلكترونياً</h2><button class="primary" data-view="reportCatalog">عرض النماذج</button></div><p class="muted">جداول قابلة للتعبئة والحفظ، وتظهر للمدير من أجهزة أخرى بعد تحديث Firebase.</p></div>`}${kpis(filteredByWorkspace(tasks))}<div class="button-row"><h2>الأقسام الإدارية</h2><button class="primary" data-action="newTask">+ عمل جديد</button></div>${cards()}
       <div class="section-title"><h2>عينة من الروزنامة المركزية</h2></div><div class="panel">${table(central)}</div>`;
   } else if(view==='organization') $('content').innerHTML=organization();
   else if(view==='building') $('content').innerHTML=buildingMap();
@@ -5566,8 +6009,8 @@ const reportPortal = (() => {
   const T = window.JINAN_REPORT_TEMPLATES || [];
   const KEY = 'jinan-director-integrated-electronic-reports-v1';
   const STATUS = {historic:'نسخة تسليم سابقة',draft:'مسودة',submitted:'بانتظار المراجعة',returned:'طلب تعديل',resubmitted:'أُعيد إرساله',approved:'معتمد'};
-  const HR = 'إدارة الموارد البشرية', FIN = 'الشؤون المالية والمحاسبة';
-  const DEPTS = {hr:HR,finance:FIN};
+  const HR = 'إدارة الموارد البشرية', FIN = 'الشؤون المالية والمحاسبة', PED = 'الإشراف التربوي';
+  const DEPTS = {hr:HR,finance:FIN,pedagogical:PED};
   // Matches verified against the 2026-2027 Word task list; no generic department activation.
   const DEFAULT_TASK_LINKS = {"WORD-T07-R01":"FIN-01","WORD-T07-R02":"FIN-02","WORD-T07-R03":"FIN-03","WORD-T07-R04":"FIN-04","WORD-T08-R02":"FIN-05","WORD-T08-R03":"FIN-06","WORD-T08-R04":"FIN-07","WORD-T08-R05":"FIN-08","WORD-T08-R06":"FIN-09","WORD-T08-R07":"FIN-10","WORD-T08-R08":"FIN-11","WORD-T08-R09":"FIN-12","WORD-T08-R10":"FIN-13","WORD-T07-R05":"FIN-14","WORD-T07-R06":"FIN-15","WORD-T07-R07":"FIN-16","WORD-T07-R08":"FIN-17","WORD-T07-R09":"FIN-18","WORD-T07-R14":"FIN-19","WORD-T07-R20":"FIN-20","WORD-T07-R22":"FIN-21","WORD-T01-R15":"HR-01","WORD-T01-R17":"HR-02","WORD-T01-R16":"HR-03"};
   let data = loadLocal(KEY, {reports:[]});
@@ -5593,7 +6036,7 @@ const reportPortal = (() => {
   const reportTemplate=r=>r?.templateSnapshot || originalTemplate(r?.templateId);
   const record=id=>data.reports.find(r=>r.id===id);
   const isManager=()=>workspaceMode==='manager';
-  const category=()=>workspaceDepartment===HR?'hr':workspaceDepartment===FIN?'finance':'';
+  const category=()=>workspaceDepartment===HR?'hr':workspaceDepartment===FIN?'finance':workspaceDepartment===PED?'pedagogical':'';
   const validUser=r=>isManager() || r.department===workspaceDepartment;
   const visibleTemplates=()=>T.map(t=>template(t.id)).filter(t=>isManager() || t.department===category());
   const canEdit=r=>!isManager() && validUser(r) && r.schoolYear===selectedYear && ['draft','returned'].includes(r.status);
@@ -5604,7 +6047,7 @@ const reportPortal = (() => {
   const incoming=()=>allYear().filter(r=>r.status!=='draft');
   const save=()=>{if(!saveLocal(KEY,data)){notify('تعذّر بدء الحفظ في Firebase؛ تحقّق من تسجيل الدخول.',true);return false;}return true;};
   const status=r=>`<span class="rp-badge rp-${e(r.status)}">${e(STATUS[r.status]||'—')}</span>`;
-  const departmentLabel=t=>t.department==='hr'?'الموارد البشرية':'المالية / المحاسبة';
+  const departmentLabel=t=>t.department==='hr'?'الموارد البشرية':t.department==='pedagogical'?'الإشراف التربوي':'المالية / المحاسبة';
   const safeList=(items)=>items.filter(r=>{
     if(filterStatus && r.status!==filterStatus)return false;
     if(filterDept && r.department!==filterDept)return false;
@@ -5616,7 +6059,7 @@ const reportPortal = (() => {
   function empty(title,text){return `<div class="rp-empty"><div class="rp-empty-icon">▤</div><strong>${e(title)}</strong><p>${e(text)}</p></div>`;}
   function guide(){return `<div class="rp-demo-warning"><strong>قاعدة بيانات مشتركة:</strong> الإرسال والاعتماد يُحفظان في Firebase بعد تسجيل الدخول؛ الصلاحيات تُطبّق عبر قواعد قاعدة البيانات، ويُفضّل اختبار الحسابات قبل الاستخدام الفعلي.</div>`;}
   function metrics(){const rr=isManager()?allYear():own();const list=[['النماذج',visibleTemplates().length],['قيد المراجعة',rr.filter(x=>['submitted','resubmitted'].includes(x.status)).length],['مطلوب تعديل',rr.filter(x=>x.status==='returned').length],['معتمد',rr.filter(x=>x.status==='approved').length]];return `<div class="rp-metrics">${list.map(([name,n])=>`<div class="rp-metric"><span>${name}</span><strong>${n}</strong></div>`).join('')}</div>`;}
-  function sourceNote(){return `<p class="rp-source">تم إعداد الحقول من نماذج التقارير الستة التي زوّدتنا بها؛ بعض النماذج تتطلب ملحقاً تفصيلياً خارج المستند، ويمكن إضافة رابطه عند التعبئة.</p>`;}
+  function sourceNote(){return `<p class="rp-source">أُعدّت الحقول من النماذج الأصلية للأقسام، بما فيها نماذج الإشراف التربوي الثمانية. يمكن إضافة رابط ملحق عند الحاجة. لا تُدخل بيانات حساسة للمتعلمين قبل التأكد من قواعد الوصول في Firebase.</p>`;}
   function taskOptions(dep,chosen=''){
     const list=yearCandidates(selectedYear).map(raw=>({...raw,...(changes[scopedKey(raw.id,selectedYear)]||{})})).filter(t=>!t.deleted&&t.department===dep);
     return `<option value="">غير مربوط بعمل محدد (يمكن ربطه لاحقاً)</option>${list.map(t=>`<option value="${e(t.id)}" ${chosen===t.id?'selected':''}>${e(t.title.slice(0,145))}</option>`).join('')}`;
@@ -5628,7 +6071,7 @@ const reportPortal = (() => {
   function homeNav(title,detail){return `<section class="hero"><h2>${title}</h2><p>${detail}</p></section>${guide()}${metrics()}`;}
   /* التقارير داخل جدول القسم، بما فيها التقارير المتكررة ذات التاريخ المختلف */
   function deptTemplates(dept){
-    const key=dept===HR?'hr':dept===FIN?'finance':'';
+    const key=dept===HR?'hr':dept===FIN?'finance':dept===PED?'pedagogical':'';
     return key?T.filter(t=>t.department===key).map(t=>template(t.id)):[];
   }
   function submittedRecords(dept){
@@ -5746,7 +6189,7 @@ const reportPortal = (() => {
        </div></article>`).join(''):empty('لا توجد تقارير بالتواريخ المختارة','غيّر السنة أو التاريخ أو امسح الفلاتر لعرض جميع النسخ.')}</div>`;
   }
   function catalog(){
-    if(!isManager()&&!category())return homeNav('نماذج التقارير','نماذج قسم المالية والموارد البشرية جاهزة للتعبئة.')+empty('القسم المحدد غير مدعوم حالياً','اختر الموارد البشرية أو الشؤون المالية والمحاسبة من أعلى الصفحة.');
+    if(!isManager()&&!category())return homeNav('نماذج التقارير','نماذج الإشراف التربوي والمالية والموارد البشرية جاهزة للتعبئة.')+empty('القسم المحدد غير مدعوم حالياً','اختر الإشراف التربوي أو الموارد البشرية أو الشؤون المالية والمحاسبة من أعلى الصفحة.');
     return homeNav('نماذج التقارير الإلكترونية',`${visibleTemplates().length} نموذجاً في ${selectedYear}. افتح نموذجاً لتعبئته داخل المنظومة.`)+`
       <div class="rp-section-title"><h2>النماذج المتاحة</h2><div class="rp-actions">${isManager()?'<button class="primary" data-view="reportTemplates">🛠️ إدارة تصميم النماذج</button>':''}<button class="outline" data-view="reportMine">تقاريري</button>${isManager()?'<button class="outline" data-view="reportInbox">التقارير الواردة</button>':''}</div></div>
       ${sourceNote()}<div class="rp-template-grid">${visibleTemplates().map(t=>`<article class="rp-template-card" data-category="${t.department}"><div class="rp-template-top"><span class="rp-code">${e(t.id)}</span><span>${departmentLabel(t)}</span></div><h3>${e(t.title)}</h3><p>${e(t.purpose||'النموذج المعتمد وفق المستند الأصلي.')}</p><div class="rp-template-foot"><small>${e(t.file||'')}</small>${isManager()?`<button class="primary" data-rp-design="${e(t.id)}">✎ تعديل تصميم النموذج</button>`:`<button class="primary" data-rp-new="${e(t.id)}">تعبئة التقرير</button>`}</div></article>`).join('')}</div>`;
@@ -5953,7 +6396,7 @@ const reportPortal = (() => {
        <button type="button" data-rp-snapshot="-1" class="${snapshotIndex===-1?'active':''}">آخر نسخة حالية</button>
        ${(original.history||[]).map((h,i)=>`<button type="button" data-rp-snapshot="${i}" class="${snapshotIndex===i?'active':''}">تسليم ${h.number} — ${e(fmt(h.at))}</button>`).join('')}</div>`:''}
       ${historyItem?`<div class="rp-history-view">تستعرض الآن نسخة التسليم رقم ${historyItem.number} بتاريخ ${e(fmt(historyItem.at))}. هذه نسخة مؤرشفة للقراءة فقط؛ أي تغييرات لاحقة لا تؤثر عليها.</div>`:''}
-      <div class="rp-layout"><div class="rp-form-main"><section class="panel rp-entry-head"><h2>بيانات التقرير</h2><p class="muted">${e(t.purpose||'')}</p><div class="rp-field-grid"><label class="rp-label">اسم معدّ التقرير<input data-rp-meta="author" value="${e(r.author)}" ${edit?'':'readonly'} placeholder="الاسم الكامل"></label><label class="rp-label">الفترة التي يغطيها التقرير<input data-rp-meta="period" value="${e(r.period)}" ${edit?'':'readonly'} placeholder="الشهر أو الفترة"></label><label class="rp-label">تاريخ إعداد التقرير<input data-rp-meta="date" type="date" value="${e(r.date)}" ${edit?'':'readonly'}></label><label class="rp-label">العمل المرتبط بالتقرير<select data-rp-task="1" ${edit?'':'disabled'}>${taskOptions(r.department,r.taskId)}</select></label></div>${t.subheading?`<label class="rp-label">${e(t.subheading)}<input data-rp-meta="activity" value="${e(r.activity)}" ${edit?'':'readonly'}></label>`:''}${t.intro?`<div class="rp-hint">${e(t.intro)}</div>`:''}${t.sourceMethodology?`<div class="rp-hint">${e(t.sourceMethodology)}</div>`:''}</section>
+      <div class="rp-layout"><div class="rp-form-main"><section class="panel rp-entry-head"><h2>بيانات التقرير</h2><p class="muted">${e(t.purpose||'')}</p><div class="rp-field-grid"><label class="rp-label">اسم معدّ التقرير<input data-rp-meta="author" value="${e(r.author)}" ${edit?'':'readonly'} placeholder="الاسم الكامل"></label><label class="rp-label">الفترة التي يغطيها التقرير<input data-rp-meta="period" value="${e(r.period)}" ${edit?'':'readonly'} placeholder="الشهر أو الفترة"></label><label class="rp-label">تاريخ إعداد التقرير<input data-rp-meta="date" type="date" value="${e(r.date)}" ${edit?'':'readonly'}></label><label class="rp-label">العمل المرتبط بالتقرير<select data-rp-task="1" ${edit?'':'disabled'}>${taskOptions(r.department,r.taskId)}</select></label></div>${t.subheading?`<label class="rp-label">${e(t.subheading)}<input data-rp-meta="activity" value="${e(r.activity)}" ${edit?'':'readonly'}></label>`:''}${t.id==='PED-08'?'<div class="rp-demo-warning"><strong>سرية بيانات المتعلمين:</strong> تأكد من ضبط قواعد Firebase بحيث لا يطلع على هذا التقرير إلا المعنيون المخوّلون قبل إدخال بيانات حقيقية.</div>':''}${t.intro?`<div class="rp-hint">${e(t.intro)}</div>`:''}${t.sourceMethodology?`<div class="rp-hint">${e(t.sourceMethodology)}</div>`:''}</section>
       <section class="panel rp-form-panel">${extraFields(t,r)}${t.tables?.length?tables(t,r):'<p class="rp-hint">هذا النموذج يعتمد على مستند أو ملحق تفصيلي.</p>'}${t.attachmentHint?`<div class="rp-hint">${e(t.attachmentHint)}</div>`:''}<label class="rp-label">رابط الملحق التفصيلي أو ملف داعم (اختياري)<input data-rp-meta="attachmentUrl" type="url" value="${e(r.attachmentUrl||'')}" ${edit?'':'readonly'} placeholder="https://drive.google.com/..."></label>${narrative(t,r)}</section>
       ${isManager()?`<section class="panel rp-manager-review"><h2>مراجعة المدير العام</h2>${review?`<label class="rp-label">تعليق المدير وملاحظات التصحيح<textarea id="rpReviewText" rows="4" placeholder="اكتب ملاحظة للموظف أو سبب طلب التعديل...">${e(reviewDraft)}</textarea></label><div class="rp-actions"><button class="outline" data-rp-review="comment">حفظ تعليق</button><button class="outline" data-rp-review="return">طلب تعديل</button><button class="primary" data-rp-review="approve">اعتماد التقرير</button></div>`:'<p class="muted">لا توجد مراجعة نشطة؛ التقرير مسودة أو عاد للموظف أو تم اعتماده.</p>'}</section>`:''}${audit(r)}</div>
       <aside class="rp-side"><div class="panel"><h3>إجراءات التقرير</h3><div class="rp-side-actions">${edit?`<button class="primary" data-rp-send="${e(r.id)}">${r.status==='returned'?'إعادة الإرسال بعد التعديل':'إرسال إلى المدير'}</button><button class="outline" data-rp-save="1">حفظ المسودة</button>`:''}<button class="outline" data-rp-print="1">طباعة / حفظ PDF</button><button class="outline" data-rp-export="1">تصدير التقرير JSON</button></div><dl class="rp-meta"><dt>الحالة</dt><dd>${e(STATUS[r.status])}</dd><dt>أول إنشاء</dt><dd>${e(fmt(r.createdAt))}</dd><dt>آخر تحديث</dt><dd>${e(fmt(r.updatedAt))}</dd><dt>مرات التسليم</dt><dd>${(r.history||[]).length}</dd></dl><p class="rp-hint">عند الاتصال، تُحفظ البيانات في Firebase وتظهر على الأجهزة المصرح لها بعد التحديث. راجع حالة المزامنة في أعلى الشاشة.</p></div></aside></div>`;
