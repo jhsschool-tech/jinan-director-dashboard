@@ -678,7 +678,7 @@ html.cloud-locked .layout{filter:blur(6px);pointer-events:none;user-select:none}
   <div class="workspace">
     <header class="topbar">
       <div><small>ثانوية الجنان / الإدارة العامة</small><h1 id="pageTitle">لوحة القيادة</h1></div>
-      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v13.0</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="صلاحيات الدخول تضبط تلقائياً من حساب Firebase">
+      <div class="top-actions"><button type="button" class="primary reports-quick" id="reportsQuickAccess" data-view="reportCatalog">📝 نماذج التقارير الإلكترونية</button><button type="button" class="primary designer-shortcut" id="designerQuickAccess" data-view="reportTemplates" title="تحرير خانات التقارير وجداولها">🛠️ تصميم النماذج</button><span class="build-version" title="رقم إصدار الواجهة الحالية">v13.4</span><label class="year-global" for="schoolYearSelect">السنة الدراسية <select id="schoolYearSelect" aria-label="اختيار السنة الدراسية"></select></label><div class="role-selector" title="حساب Super Admin يستطيع معاينة واجهة المدير أو أي قسم">
           <label for="workspaceMode">وضع العمل</label>
           <select id="workspaceMode"><option value="manager">المدير</option><option value="employee">مسؤول القسم</option></select>
           <select id="workspaceDepartment" aria-label="القسم الذي تتابعه" hidden></select>
@@ -4933,14 +4933,14 @@ function mainList(){
 function filteredByWorkspace(items){return workspaceMode==='employee'&&workspaceDepartment?items.filter(t=>t.department===workspaceDepartment):items;}
 function setWorkspaceDisplay(){
   $('schoolYearSelect').innerHTML=SCHOOL_YEARS.map(y=>`<option value="${y}" ${selectedYear===y?'selected':''}>${y}</option>`).join('');
-  if(window.JINAN_DB_ENABLED&&window.JinanCloud?.profile){workspaceMode=window.JinanCloud.profile.role==='director'?'manager':'employee';workspaceDepartment=window.JinanCloud.profile.department||'';}
+  if(window.JINAN_DB_ENABLED&&window.JinanCloud?.profile){const p=window.JinanCloud.profile;if(p.role!=='super_admin'){workspaceMode=p.role==='director'?'manager':'employee';workspaceDepartment=p.department||'';}}
   $('workspaceMode').value=workspaceMode;
-  $('workspaceMode').disabled=!!window.JINAN_DB_ENABLED;
+  $('workspaceMode').disabled=!!window.JINAN_DB_ENABLED&&window.JinanCloud?.profile?.role!=='super_admin';
   $('workspaceDepartment').innerHTML=departments.map(d=>`<option value="${e(d)}">${e(d)}</option>`).join('');
   if(!departments.includes(workspaceDepartment))workspaceDepartment=workspaceMode==='employee'?(departments[0]||''):'';
   $('workspaceDepartment').value=workspaceDepartment;
   $('workspaceDepartment').hidden=workspaceMode!=='employee';
-  $('workspaceDepartment').disabled=!!window.JINAN_DB_ENABLED;
+  $('workspaceDepartment').disabled=!!window.JINAN_DB_ENABLED&&window.JinanCloud?.profile?.role!=='super_admin';
   $('refreshCloud').textContent=window.JINAN_DB_ENABLED?'تحديث من Firebase':'تحديث تقارير الأقسام من Google';
   $('personnelNav').hidden = workspaceMode !== 'manager';
   $('reportInboxNav').hidden=workspaceMode!=='manager';
@@ -5634,7 +5634,7 @@ function download(name,text,mime){const a=document.createElement('a'),url=URL.cr
 function backup(){download('jinan-director-backup-v5.json',JSON.stringify({changes,customTasks,jobs,pending,config,selectedYear,activatedYears,reportArchive,personnelActions,electronicReports:reportPortal.saveExport(),exportedAt:stamp()},null,2),'application/json');}
 async function restore(file){
   if(!file)return;
-  if(window.JINAN_DB_ENABLED&&window.JinanCloud?.profile?.role!=='director'){notify('استيراد النسخة الاحتياطية للمدير فقط',true);return;}
+  if(window.JINAN_DB_ENABLED&&!['director','super_admin'].includes(window.JinanCloud?.profile?.role)){notify('استيراد النسخة الاحتياطية للمدير فقط',true);return;}
   try{
     const data=JSON.parse(await file.text());
     if(!data.changes||typeof data.changes!=='object')throw Error('نسخة احتياطية غير صحيحة');
@@ -5959,7 +5959,7 @@ document.addEventListener('change',ev=>{
     else if(key==='archiveTo')archiveTo=ev.target.value;
     render();return;
   }
-  if(window.JINAN_DB_ENABLED && ['workspaceMode','workspaceDepartment'].includes(ev.target.id)){notify('يحدد حساب Firebase صلاحيات المستخدم وقسمه؛ لا يمكن تبديلها من الواجهة.',true);return;}
+  if(window.JINAN_DB_ENABLED && ['workspaceMode','workspaceDepartment'].includes(ev.target.id) && window.JinanCloud?.profile?.role!=='super_admin'){notify('يحدد حساب Firebase صلاحيات المستخدم وقسمه؛ لا يمكن تبديلها من الواجهة.',true);return;}
   if(ev.target.id==='workspaceMode'){
     workspaceMode=ev.target.value==='employee'?'employee':'manager';
     if(workspaceMode==='employee'&&view==='personnel')view='dashboard';
@@ -6687,7 +6687,7 @@ const jinanAi = (() => {
   async function connect(){
     const m=await loadSdk();
     if(window.JinanCloud?.ready && window.JinanCloud?.auth?.currentUser){
-      if(window.JinanCloud.profile?.role!=='director')throw Error('التحليل متاح لحساب المدير العام فقط.');
+      if(!['director','super_admin'].includes(window.JinanCloud.profile?.role))throw Error('التحليل متاح لحساب المدير العام فقط.');
       app=window.JinanCloud.app;
       auth=window.JinanCloud.auth;
     }else{
@@ -6831,19 +6831,19 @@ window.jinanGetDepartment=function(id){
   return baseTasks.find(x=>x.id===id)?.department || customTasks[id]?.department || window.jinanImportDepartments?.[id] || tasks.find(x=>x.id===id)?.department || '';
 };
 window.jinanApplyCloudState=function(payload,profile){
-  if(!profile||!['director','employee'].includes(profile.role))throw Error('حساب غير مصرح به');
+  if(!profile||!['director','employee','super_admin'].includes(profile.role))throw Error('حساب غير مصرح به');
   changes=payload.changes||{};
   customTasks=payload.customTasks||{};
   jobs=payload.jobs||{};
   reportArchive=payload.reportArchive||{};
-  personnelActions=profile.role==='director'?(payload.personnelActions||{}):{};
+  personnelActions=['director','super_admin'].includes(profile.role)?(payload.personnelActions||{}):{};
   activatedYears={...{[BASE_YEAR]:true},...(payload.activatedYears||{})};
-  workspaceMode=profile.role==='director'?'manager':'employee';
+  workspaceMode=profile.role==='employee'?'employee':'manager';
   workspaceDepartment=profile.department||'';
   reportPortal.loadCloud(payload.electronicReports||{reports:[],schemaOverrides:{},schemaHistory:{},taskBindings:{}});
   buildTasks();
   render();
-  indicator('متصل بـ Firebase · '+(profile.role==='director'?'المدير العام':profile.department),'ok');
+  indicator('متصل بـ Firebase · '+(profile.role==='super_admin'?'Super Admin':profile.role==='director'?'المدير العام':profile.department),'ok');
 };
 
 let jinanAppInitResolve;

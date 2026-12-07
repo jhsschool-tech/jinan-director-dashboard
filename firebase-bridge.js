@@ -73,7 +73,7 @@ async function loadAll(){
   const p=fireState.profile;
   const [changes,extras,jobs,archives,personnel,reports,templates,bindings,years]=await Promise.all([
     readCollection('task_changes',p),readCollection('custom_tasks',p),readCollection('job_descriptions',p),
-    readCollection('task_archives',p),p.role==='director'?readCollection('personnel_actions',p,false):Promise.resolve([]),
+    readCollection('task_archives',p),['director','super_admin'].includes(p.role)?readCollection('personnel_actions',p,false):Promise.resolve([]),
     readCollection('electronic_reports',p),readCollection('report_templates',p,false),readCollection('report_bindings',p,false),
     getDoc(doc(fireState.db,'settings','academic_years'))
   ]);
@@ -177,7 +177,7 @@ async function diffObjects(collectionName,key,oldValue,newValue){
   }
   for(const id of Object.keys(previous)){
     if(Object.prototype.hasOwnProperty.call(current,id))continue;
-    if(fireState.profile.role!=='director')throw Error('الحذف من قاعدة البيانات متاح للمدير فقط.');
+    if(!['director','super_admin'].includes(fireState.profile.role))throw Error('الحذف من قاعدة البيانات متاح للمدير فقط.');
     await deleteDoc(doc(fireState.db,collectionName,encode(id)));
   }
 }
@@ -233,7 +233,7 @@ function legacyAvailable(){
 }
 async function importLegacy(){
   requireUser();
-  if(fireState.profile.role!=='director')throw Error('استيراد بيانات المدرسة محصور بحساب المدير.');
+  if(!['director','super_admin'].includes(fireState.profile.role))throw Error('استيراد بيانات المدرسة محصور بحساب المدير.');
   await flushAll();
   const existing=[KEYS.changes,KEYS.customTasks,KEYS.jobs,KEYS.archive,KEYS.personnel,KEYS.reports].reduce((n,k)=>{
     const val=baseline.get(k);return n+(k===KEYS.reports?(val?.reports?.length||0):Object.keys(val||{}).length);
@@ -272,14 +272,14 @@ async function start(){
   fireState.app=app;fireState.auth=getAuth(app);fireState.db=getFirestore(app);
   onAuthStateChanged(fireState.auth,async signed=>{
     showGate();fireState.ready=false;fireState.profile=null;user=signed;
-    if(!signed){progress('أدخل حساب المدير أو مسؤول القسم الذي أنشأته في Firebase Authentication.');loginBtn.disabled=false;return;}
+    if(!signed){progress('أدخل حساب المدير أو Super Admin أو مسؤول القسم في Firebase Authentication.');loginBtn.disabled=false;return;}
     loginBtn.disabled=true;
     progress('جارٍ التحقق من الصلاحية وجلب السجلات...');
     try {
       const userSnapshot=await getDoc(doc(fireState.db,'users',signed.uid));
       if(!userSnapshot.exists())throw Error('حسابك موجود في Firebase Authentication، لكن لم تُضبط صلاحياته في users/UID.');
       const profile=userSnapshot.data();
-      if(profile.active!==true||!['director','employee'].includes(profile.role))throw Error('هذا الحساب غير مفعل أو لا يملك دوراً صحيحاً.');
+      if(profile.active!==true||!['director','employee','super_admin'].includes(profile.role))throw Error('هذا الحساب غير مفعل أو لا يملك دوراً صحيحاً.');
       if(profile.role==='employee'&&!profile.department)throw Error('يجب تحديد قسم مسؤول القسم داخل users/UID.');
       if(profile.role==='employee' && !(window.jinanKnownDepartment?.(profile.department)))throw Error('اسم القسم المحدد لحسابك غير مطابق لأسماء الأقسام في منظومة المدرسة.');
       fireState.profile={role:profile.role,department:profile.department||'',uid:signed.uid};
@@ -290,7 +290,7 @@ async function start(){
       if(typeof window.jinanApplyCloudState!=='function')throw Error('نسخة index.html لا تحتوي على مستقبِل بيانات Firebase.');
       window.jinanApplyCloudState(data,fireState.profile);
       showApp();
-      indicator('متصل بقاعدة Firebase · '+(profile.role==='director'?'المدير':profile.department),'ok');
+      indicator('متصل بقاعدة Firebase · '+(profile.role==='super_admin'?'Super Admin':profile.role==='director'?'المدير':profile.department),'ok');
     }catch(err){fireState.ready=false;showError(err);loginBtn.disabled=false;}
   },showError);
 }
