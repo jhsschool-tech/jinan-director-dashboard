@@ -1,140 +1,258 @@
 (() => {
 'use strict';
-const $=id=>document.getElementById(id),text=(el,v)=>{el.textContent=v==null||v===''?'—':String(v);return el;};
+// Jinan teacher evaluations: safe administrative archive view.
+const API='https://jinan-teacher-evaluations.s-hallak-school.workers.dev/api/teacher/admin/';
+const $=id=>document.getElementById(id);
 const STAGES=['الروضات','الحلقة الأولى - إنكليزي','الحلقة الأولى - فرنسي','الحلقة الثانية','الحلقة الثالثة','المرحلة الثانوية'];
 const SUPERVISORS=['أ. ماجدة حداد','أ. زينة ولي الدين','أ. محمد صهيوني','أ. ضحى المصري','أ. بشرى زيلع'];
 const CRITERIA_C=['الالتزام بالتخطيط والتحضير التربوي','الالتزام بالخطة التعليمية وتوزيع المنهج','جودة أساليب التعليم والاستراتيجيات المعتمدة','جودة إعداد أدوات التقييم والاختبارات','متابعة نتائج المتعلمين ومعالجة نقاط الضعف','التعاون مع المنسق وتنفيذ التوجيهات التربوية'];
 const CRITERIA_S=['الالتزام بالدوام والمواعيد والتعليمات','إدارة الصف وضبط المتعلمين','التعامل التربوي مع المتعلمين','المشاركة في الأنشطة والمهام المدرسية','التعاون مع الإدارة والزملاء','الالتزام بالسلوك المهني والمسؤوليات'];
-let allRows=[],filtered=[],session=null;
-function status(message,kind=''){const s=$('status');s.hidden=false;text(s,message);s.className='banner '+kind;}
-async function authToken(){
-  // Rendered as a same-origin iframe inside the already authenticated platform.
+let allRows=[],filtered=[],detailRequest=0;
+const clean=v=>v==null||String(v).trim()===''?'—':String(v).trim();
+const isArchive=r=>r?.step==='legacy_archive';
+const flags=r=>Array.isArray(r?.reviewFlags)?r.reviewFlags:[];
+function node(tag,parent,content,cls){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined&&content!==null)el.textContent=String(content);if(parent)parent.appendChild(el);return el;}
+function setBanner(message,type='info'){const el=$('status');el.hidden=false;el.className='banner '+type;el.textContent=message;}
+async function getAuthToken(){
   let cloud;try{cloud=window.parent.JinanCloud;}catch{}
-  if(!cloud?.ready||!['director','super_admin'].includes(cloud.profile?.role)||!cloud.auth?.currentUser)throw Error('افتح صفحة التقييم من داخل منظومة الجنان بحساب المدير العام.');
+  if(!cloud?.ready||!['director','super_admin'].includes(cloud.profile?.role)||!cloud.auth?.currentUser)throw Error('افتح لوحة التقييم من حساب المدير داخل منظومة الجنان.');
   return cloud.auth.currentUser.getIdToken();
 }
 async function api(path,options={}){
-  const token=await authToken();
-  const r=await fetch('https://jinan-teacher-evaluations.s-hallak-school.workers.dev/api/teacher/admin/'+path,{cache:'no-store',...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}});
-  let result;try{result=await r.json();}catch{throw Error('تعذّر قراءة استجابة الخادم');}
-  if(!r.ok)throw Error(result.error||'تعذّر الاتصال');return result;
+  const token=await getAuthToken();
+  const response=await fetch(API+path,{cache:'no-store',...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}});
+  let result;try{result=await response.json();}catch{throw Error('تعذّر قراءة استجابة الخادم');}
+  if(!response.ok)throw Error(result.error||'تعذّر تنفيذ الطلب');
+  return result;
 }
-function newEl(tag,parent,content,cls){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)text(el,content);parent.append(el);return el;}
-function optionList(id,values){const select=$(id),old=select.value;select.replaceChildren();select.add(new Option('الجميع',''));values.forEach(v=>select.add(new Option(v,v)));if(values.includes(old))select.value=old;}
-const SORTABLE=['subject','stage','month','coordinator','supervisor','statusFilter','classification','followUp','year'];
-const FIELDS={subject:'subject',stage:'stage',month:'month',coordinator:'coordinatorName',supervisor:'stageSupervisorName',statusFilter:'status',classification:'classification',followUp:'needsFollowUp',year:'academicYear'};
-function buildFilters(){for(const id of SORTABLE){const vals=[...new Set(allRows.map(r=>r[FIELDS[id]]).filter(Boolean))].sort((a,b)=>String(a).localeCompare(String(b),'ar'));optionList(id,vals);}}
-function ratio(p){return p==null?-1:Number(p);}
-function performance(p){return p==null?'':p>=85?'good':p>=70?'medium':'low';}
+// A filename-based name is only an *unverified hint*; never save it implicitly.
+function nameFromFilename(file){
+  return String(file||'').replace(/\.(pdf|docx)$/i,'').replace(/^نسخ\s+/,'')
+    .replace(/^تقييم\s+شهري\s*[-–—]?\s*/,'').replace(/-?\s*1$/,'').trim();
+}
+function displayName(r){
+  return r?.teacherName||((isArchive(r)&&r.sourceType==='pdf')?nameFromFilename(r.sourceFile):'')||'اسم غير محدد';
+}
+function isInvalidPdfField(r,key){
+  if(!isArchive(r)||r.sourceType!=='pdf'||r.metadataReviewedAt)return false;
+  const v=String(r[key]||'');
+  return (key==='subject'&&/المعلم\s+اسم/.test(v)) ||
+    (key==='stage'&&/المرحلة\s+مشرف|المنسق/.test(v)) ||
+    (key==='coordinatorName'&&/المنسق\s+تقييم/.test(v));
+}
+function field(r,key){return isInvalidPdfField(r,key)?'':r[key];}
+function reviewNeeded(r){return isArchive(r)&&flags(r).length>0;}
+function valueOrDash(v){return v===null||v===undefined||v===''?'—':String(v);}
+function numText(v){return typeof v==='number'&&Number.isFinite(v)?String(v):valueOrDash(v);}
+const filterFields={year:'academicYear',month:'month',subject:'subject',stage:'stage',coordinator:'coordinatorName',supervisor:'stageSupervisorName'};
+function filterValue(r,id){return field(r,filterFields[id])||'';}
+function setOptions(id,values){
+  const select=$(id),old=select.value;select.replaceChildren();select.add(new Option('الجميع',''));
+  [...new Set(values.filter(v=>v!=null&&String(v).trim()))].sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
+  if([...select.options].some(o=>o.value===old))select.value=old;
+}
+function buildFilters(){for(const id of Object.keys(filterFields))setOptions(id,allRows.map(r=>filterValue(r,id)));}
+function sortRatio(r){const v=isArchive(r)?r.calculatedPercentage:r.percentage;const n=Number(v);return v==null||v===''||!Number.isFinite(n)?null:n;}
 function apply(){
-  const search=$('search').value.trim().toLowerCase();filtered=allRows.filter(r=>{
-    if(!String(r.teacherName).toLowerCase().includes(search))return false;
-    return SORTABLE.every(id=>!$(id).value||String(r[FIELDS[id]]||'')===$(id==='year'?$('year').value:$(id).value));
+  const query=$('search').value.trim().toLocaleLowerCase();const type=$('recordType').value,review=$('reviewState').value;
+  filtered=allRows.filter(r=>{
+    if(query&&![displayName(r),r.teacherName,r.sourceFile,field(r,'subject')].join(' ').toLocaleLowerCase().includes(query))return false;
+    if(type==='archive'&&!isArchive(r)||type==='electronic'&&isArchive(r))return false;
+    if(review==='needs'&&!reviewNeeded(r)||review==='clean'&&reviewNeeded(r))return false;
+    return Object.keys(filterFields).every(id=>!$(id).value||String(filterValue(r,id))===$(id).value);
   });
   const order=$('sort').value;
-  if(order==='teacher')filtered.sort((a,b)=>a.teacherName.localeCompare(b.teacherName,'ar'));
-  else if(order==='highest'||order==='lowest')filtered.sort((a,b)=>{const x=ratio(a.percentage),y=ratio(b.percentage);if(x<0)return 1;if(y<0)return -1;return order==='highest'?y-x:x-y;});
-  else filtered.sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt)));
-  $('statTotal').textContent=filtered.length;
-  $('statEarly').textContent=filtered.filter(r=>['coordinator','stageSupervisor'].includes(r.step)).length;
-  $('statEducational').textContent=filtered.filter(r=>r.step==='educationalSupervisor').length;
-  $('statHR').textContent=filtered.filter(r=>r.step==='hr').length;
-  $('statComplete').textContent=filtered.filter(r=>r.step==='completed').length;
-  $('resultCount').textContent=`${filtered.length} من أصل ${allRows.length} تقييم`;
-  const body=$('rows');body.replaceChildren();
-  if(!filtered.length){const tr=newEl('tr',body),td=newEl('td',tr,'لا توجد تقييمات مطابقة للفلاتر');td.colSpan=13;td.style.textAlign='center';return;}
-  filtered.forEach(r=>{
-    const tr=newEl('tr',body);
-    ['teacherName','subject','stage','month','coordinatorName','stageSupervisorName','coordinatorTotal','stageTotal','grandTotal','percentage','classification','status'].forEach(k=>{
-      const cell=newEl('td',tr,k==='percentage'&&r[k]!=null?r[k]+'%':r[k]);if(k==='percentage'||k==='classification')cell.className=performance(r.percentage);
-    });
-    const cell=newEl('td',tr);cell.className='no-print';
-    const detail=newEl('button',cell,'عرض');detail.onclick=()=>showDetails(r.id);
-    if(r.step!=='completed'&&r.step!=='legacy_archive'){
-      const send=newEl('button',cell,'إعادة إرسال','outline');send.onclick=()=>resend(r.id);
-      const copy=newEl('button',cell,'نسخ الرابط','outline');copy.onclick=()=>copyLink(r.id);
-    }
+  if(order==='teacher')filtered.sort((a,b)=>displayName(a).localeCompare(displayName(b),'ar'));
+  else if(order==='highest'||order==='lowest')filtered.sort((a,b)=>{
+    const x=sortRatio(a),y=sortRatio(b);if(x==null)return y==null?0:1;if(y==null)return -1;
+    return order==='highest'?y-x:x-y;
   });
+  else filtered.sort((a,b)=>String(b.createdAt||b.importedAt||b.month).localeCompare(String(a.createdAt||a.importedAt||a.month))||displayName(a).localeCompare(displayName(b),'ar'));
+  $('statTotal').textContent=filtered.length;
+  $('statLegacy').textContent=filtered.filter(isArchive).length;
+  $('statReview').textContent=filtered.filter(reviewNeeded).length;
+  $('statElectronic').textContent=filtered.filter(r=>!isArchive(r)).length;
+  $('resultCount').textContent=filtered.length+' من أصل '+allRows.length+' سجل';
+  const tbody=$('rows');tbody.replaceChildren();
+  if(!filtered.length){const tr=node('tr',tbody),td=node('td',tr,'لا توجد سجلات مطابقة للبحث.');td.colSpan=7;td.style.textAlign='center';return;}
+  for(const r of filtered){
+    const tr=node('tr',tbody);const nameCell=node('td',tr,undefined,'col-teacher');
+    node('span',nameCell,displayName(r));
+    if(!r.teacherName){node('small',nameCell,'اسم مقترح من الملف — غير مدقّق');}
+    if(r.sourceType==='pdf')node('span',nameCell,'PDF · المصدر محفوظ','cell-sub');
+    node('td',tr,valueOrDash(field(r,'subject')));
+    node('td',tr,valueOrDash(field(r,'stage')));
+    node('td',tr,valueOrDash(r.month));
+    const type=node('td',tr);node('span',type,isArchive(r)?'أرشيف ورقي':'تقييم إلكتروني','chip '+(isArchive(r)?'legacy':'ok'));
+    const result=node('td',tr);
+    if(reviewNeeded(r))node('span',result,'يحتاج تدقيق','chip warn');
+    else if(isArchive(r))node('span',result,'محفوظ','chip legacy');
+    else node('span',result,'قيد المتابعة','chip ok');
+    const ratio=sortRatio(r);if(ratio!==null)node('small',result,ratio+'%'+(isArchive(r)?' · محسوبة للمراجعة':''),'cell-sub');
+    const action=node('td',tr,undefined,'table-actions no-print');const btn=node('button',action,'عرض التقييم','small');btn.onclick=()=>showDetails(r.id);
+  }
 }
 async function refresh(){
-  $('refresh').disabled=true;status('جارٍ قراءة تقييمات المعلمين من Firebase...');
-  try{const result=await api('list');allRows=result.rows||[];buildFilters();apply();$('app').hidden=false;status('تم تحديث البيانات: '+new Date().toLocaleString('ar-LB',{timeZone:'Asia/Beirut'}),'success');}
-  catch(e){status(e.message,'error');}finally{$('refresh').disabled=false;}
+  $('refresh').disabled=true;setBanner('جارٍ قراءة التقييمات من Firebase...');
+  try{const result=await api('list');allRows=Array.isArray(result.rows)?result.rows:[];buildFilters();apply();$('app').hidden=false;setBanner('تم تحميل '+allRows.length+' تقييماً. اختر «عرض التقييم» لمشاهدة التفاصيل أو إضافة التوصيات.','success');}
+  catch(e){setBanner(e.message,'error');}finally{$('refresh').disabled=false;}
 }
-function fillFields(parent,heading,fields){newEl('h3',parent,heading,'detail-sub');const grid=newEl('div',parent,'','details');fields.forEach(([key,value])=>{const box=newEl('div',grid);newEl('b',box,key);newEl('span',box,value);});}
+function section(root,title){const el=node('section',root,undefined,'detail-section');node('h3',el,title);return el;}
+function kv(container,items){const grid=node('div',container,undefined,'kv-grid');for(const [key,v] of items){const box=node('div',grid,undefined,'kv');node('strong',box,key);node('span',box,valueOrDash(v));}return grid;}
+function paragraph(container,label,value){if(value===null||value===undefined||!String(value).trim())return;const box=node('div',container,undefined,'notes');node('strong',box,label);node('div',box,String(value));}
+function warning(container,message){node('div',container,message,'alert');}
+function criteriaTable(container,criteria,scoreArray){
+  const rows=Array.isArray(criteria)?criteria:[];
+  if(!rows.length){node('p',container,'معايير هذا الجزء غير مستخرجة؛ يمكن الرجوع إلى النص الأصلي أسفل الصفحة.','muted');return;}
+  const wrap=node('div',container,undefined,'table-wrap');
+  const table=node('table',wrap,undefined,'criteria-table');const head=node('thead',table),header=node('tr',head);
+  node('th',header,'المعيار كما ورد في المستند');node('th',header,'العلامة');const body=node('tbody',table);
+  rows.forEach((item,i)=>{const tr=node('tr',body);node('td',tr,item.criterion||'البند '+(i+1));const n=item.score??scoreArray?.[i];node('td',tr,n==null||n===''?'—':n);});
+}
+function legacyTotal(d,kind){const orig=d[kind+'TotalOriginal'],calc=d[kind+'TotalCalculated'];return {orig,calc};}
+function scoreCards(root,d){
+  const legacy=isArchive(d),wrap=node('div',root,undefined,'score-grid');
+  const cards=legacy?[
+    ['علامة المنسق المكتوبة',d.coordinatorTotalOriginal],['علامة مشرف المرحلة المكتوبة',d.stageTotalOriginal],['المجموع المحسوب',d.calculatedTotal]
+  ]:[['علامة المنسق',d.coordinatorTotal],['علامة مشرف المرحلة',d.stageTotal],['المجموع / 24',d.grandTotal]];
+  for(const [label,value] of cards){const card=node('div',wrap,undefined,'score-card');node('small',card,label);node('strong',card,numText(value));}
+  if(legacy)node('p',root,'المجموع المحسوب معروض للمراجعة فقط؛ إذا اختلف عن المستند الأصلي فلا يُعتبر نتيجة نهائية معتمدة.','hint');
+  else if(d.percentage!=null)paragraph(root,'النسبة والتصنيف',d.percentage+'% · '+(d.classification||''));
+}
+function proposePdf(d){
+  if(d.sourceType!=='pdf'||!Array.isArray(d.source?.pageText))return {};
+  const lines=String(d.source.pageText[0]||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const vals={teacherName:nameFromFilename(d.sourceFile)};
+  function splitRow(pattern){const line=lines.find(s=>pattern.test(s));return line?line.split(/\s{3,}/).map(x=>x.trim()).filter(Boolean):[];}
+  function reverseArabic(s){return /[\u0600-\u06ff]/.test(s)&&!/[a-zA-Z]/.test(s)?s.split(/\s+/).reverse().join(' '):s;}
+  const basics=splitRow(/المادة.+المعلم\s+اسم/);
+  const i=basics.findIndex(s=>s==='المادة');
+  if(i>0&&i+1<basics.length)vals.subject=reverseArabic(basics[i-1]);
+  const phase=splitRow(/الشهر.+المرحلة/),j=phase.findIndex(s=>s==='الشهر');
+  if(j>=0&&j+1<phase.length)vals.stage=phase[j+1];
+  const people=splitRow(/المرحلة\s+مشرف.+المنسق/),k=people.findIndex(s=>s==='المرحلة مشرف');
+  if(k>0)vals.stageSupervisorName=reverseArabic(people[k-1]);
+  if(k>=0&&k+1<people.length)vals.coordinatorName=reverseArabic(people[k+1]);
+  return vals;
+}
+function dataSection(root,d){
+  const sec=section(root,'البيانات الأساسية');
+  const pdf=proposePdf(d);
+  kv(sec,[['اسم المعلم',d.teacherName||pdf.teacherName],['المادة',field(d,'subject')||pdf.subject],['المرحلة',field(d,'stage')||pdf.stage],['الشهر',d.month],['السنة الدراسية',d.academicYear],['المنسق',field(d,'coordinatorName')||pdf.coordinatorName],['مشرف المرحلة',d.stageSupervisorName||pdf.stageSupervisorName]]);
+  if(isArchive(d)&&d.sourceType==='pdf'&&!d.metadataReviewedAt)warning(sec,'تنبيه: بعض حقول PDF لم تُقرأ بالترتيب الصحيح. المعروض في الخانات الفارغة اقتراح مستخرج من نص المستند أو اسمه، وليس تصحيحاً محفوظاً. راجع الأصل قبل الحفظ.');
+  if(d.metadataReviewedAt)node('p',sec,'تمت مراجعة البيانات الأساسية في '+d.metadataReviewedAt,'hint');
+  if(isArchive(d)){const details=node('details',sec,undefined,'source-detail');node('summary',details,'مراجعة / تصحيح البيانات الأساسية');
+    const frm=node('form',details);const fields=['teacherName','subject','stage','coordinatorName','stageSupervisorName'];const labels=['اسم المعلم','المادة','المرحلة','المنسق','مشرف المرحلة'];const grid=node('div',frm,undefined,'meta-edit');
+    fields.forEach((key,i)=>{const label=node('label',grid);node('span',label,labels[i]);const input=node('input',label);input.name=key;input.maxLength=200;input.value=(!field(d,key)?pdf[key]:field(d,key))||'';});
+    node('p',frm,'راجع المستند الأصلي قبل تعديل هذه الحقول. لن يتغير نص المصدر أو العلامات أو ملاحظات الموارد البشرية.','hint');
+    const actions=node('div',frm,undefined,'form-actions'),btn=node('button',actions,'حفظ التصحيح في Firebase');btn.type='submit';
+    frm.onsubmit=async ev=>{ev.preventDefault();if(!confirm('هل راجعت البيانات الجديدة مع المستند الأصلي وتريد حفظها؟'))return;btn.disabled=true;
+      try{const data={id:d.id,...Object.fromEntries(new FormData(frm))};await api('archive-metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});setBanner('تم حفظ البيانات الأساسية بعد التدقيق','success');$('detailsDialog').close();await refresh();}catch(e){alert(e.message)}finally{btn.disabled=false;}
+    };
+  }
+}
+function archiveSection(root,d,kind){
+  const coordinator=kind==='coordinator',title=coordinator?'تقييم المنسق وفق النموذج الورقي':'تقييم مشرف المرحلة وفق النموذج الورقي';const sec=section(root,title),key=coordinator?'coordinator':'stage',tot=legacyTotal(d,key);
+  kv(sec,[[coordinator?'المنسق':'مشرف المرحلة',coordinator?d.coordinatorName:d.stageSupervisorName],['المجموع المكتوب / 12',tot.orig],['المجموع المحسوب للمراجعة / 12',tot.calc]]);
+  criteriaTable(sec,d[key+'Criteria']);
+  paragraph(sec,coordinator?'ملاحظات المنسق':'ملاحظات مشرف المرحلة',coordinator?d.coordinatorNotes:d.stageNotes);
+}
+function electronicSection(root,d,kind){
+  const c=kind==='coordinator',sec=section(root,c?'تقييم المنسق':'تقييم مشرف المرحلة');
+  kv(sec,[[c?'المنسق':'مشرف المرحلة',c?d.coordinatorName:d.stageSupervisorName],['العلامة / 12',c?d.coordinatorTotal:d.stageTotal]]);
+  criteriaTable(sec,(c?CRITERIA_C:CRITERIA_S).map((criterion,i)=>({criterion,score:(c?d.coordinatorScores:d.stageScores)?.[i]})));
+  paragraph(sec,'الملاحظات',c?d.coordinatorNotes:d.stageSupervisorNotes);
+}
+function pedagogicalSection(root,d){
+  const sec=section(root,'تحليل المشرف التربوي');
+  if(Array.isArray(d.pedagogicalAnalysis)){
+    const rows=d.pedagogicalAnalysis.map(row=>Array.isArray(row)?row.map(x=>String(x||'').trim()).filter(Boolean):[]).filter(row=>row.length>1);
+    const contents=rows.filter(row=>!/^(ثامن|البند)/.test(row[0]||''));
+    if(contents.length)for(const row of contents)paragraph(sec,row[0],row.slice(1).join(' · '));
+  }else if(d.pedagogicalAnalysis)paragraph(sec,'التحليل كما في الملف',d.pedagogicalAnalysis);
+  paragraph(sec,'ملاحظات المشرف التربوي',d.pedagogicalNotes||d.educationalSupervisorNotes);
+  if(!isArchive(d))kv(sec,[['نقاط التحسين',d.improvementPoints],['يحتاج متابعة',d.needsFollowUp],['الإجراء التالي',d.nextAction]]);
+}
+function recommendationsSection(root,d){
+  const sec=section(root,'ملاحظات وتوصيات الموارد البشرية والمدير العام');
+  const form=node('form',sec);const grid=node('div',form,undefined,'form-grid');
+  const items=[['hrRecommendations','ملاحظات وتوصيات الموارد البشرية'],['directorRecommendations','ملاحظات وتوصيات المدير العام']];
+  for(const [key,label] of items){const holder=node('label',grid);node('span',holder,label);const textarea=node('textarea',holder);textarea.name=key;textarea.maxLength=4000;textarea.value=d[key]||'';textarea.placeholder='اكتب الملاحظات والتوصيات هنا...';}
+  const actions=node('div',form,undefined,'form-actions'),save=node('button',actions,'حفظ التوصيات في Firebase');save.type='submit';
+  form.onsubmit=async event=>{event.preventDefault();save.disabled=true;
+    try{await api('archive-notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id,...Object.fromEntries(new FormData(form))})});setBanner('حُفظت التوصيات في Firebase بنجاح','success');$('detailsDialog').close();}
+    catch(e){alert(e.message);}finally{save.disabled=false;}
+  };
+}
+function rawSourceSection(root,d){
+  const src=d.source||{};
+  const details=node('details',root,undefined,'source-detail');node('summary',details,'عرض النص والجداول الأصلية المستخرجة (للتدقيق)');
+  node('p',details,'النص أدناه من المستند المصدر كما استخرجه البرنامج، وقد تختلف فيه اتجاهات الكلمات والجداول عن شكل الملف الأصلي.','hint');
+  let mounted=false;details.ontoggle=()=>{if(!details.open||mounted)return;mounted=true;
+    let content='';if(Array.isArray(src.paragraphs))content+='الفقرات:\n'+src.paragraphs.join('\n')+'\n\n';
+    if(Array.isArray(src.tables))content+='الجداول:\n'+src.tables.map((t,i)=>'جدول '+(i+1)+'\n'+t.map(row=>row.join('  |  ')).join('\n')).join('\n\n')+'\n';
+    if(Array.isArray(src.pageText))content+='نص PDF:\n'+src.pageText.map((v,i)=>'صفحة '+(i+1)+'\n'+v).join('\n\n');
+    node('pre',details,content||'لا يوجد نص مستخرج متاح.');
+  };
+}
 async function showDetails(id){
-  const dlg=$('detailsDialog'),root=$('detailContent');root.replaceChildren();newEl('p',root,'جارٍ قراءة تفاصيل التقييم...');dlg.showModal();
+  const dialog=$('detailsDialog'),root=$('detailContent'),request=++detailRequest;
+  root.replaceChildren();node('p',root,'جارٍ تحميل سجل التقييم...');$('detailsTitle').textContent='تفاصيل تقييم المعلم';$('detailsSubtitle').textContent='';
+  if(!dialog.open)dialog.showModal();
   try{
-    const d=(await api('detail?'+new URLSearchParams({id}))).evaluation;root.replaceChildren();
-    fillFields(root,'البيانات الأساسية',[['المعلم',d.teacherName],['المادة',d.subject],['المرحلة',d.stage],['شهر التقييم',d.month],['السنة الدراسية',d.academicYear],['الحالة',d.status],['تاريخ الإنشاء',d.createdAt]]);
-    fillFields(root,'تقييم المنسق',[['المنسق',d.coordinatorName],...CRITERIA_C.map((c,i)=>[c,d.coordinatorScores?.[i]]),['العلامة / 12',d.coordinatorTotal],['الملاحظات',d.coordinatorNotes],['التاريخ',d.coordinatorDate]]);
-    fillFields(root,'تقييم مشرف المرحلة',[['المشرف',d.stageSupervisorName],...CRITERIA_S.map((c,i)=>[c,d.stageScores?.[i]]),['العلامة / 12',d.stageTotal],['الملاحظات',d.stageSupervisorNotes],['التاريخ',d.stageSupervisorDate]]);
-    fillFields(root,'النتيجة',[['المجموع / 24',d.grandTotal],['النسبة',d.percentage==null?null:d.percentage+'%'],['التصنيف',d.classification]]);
-    fillFields(root,'المشرف التربوي',[['نقاط التحسين',d.improvementPoints],['يحتاج متابعة',d.needsFollowUp],['الإجراء التالي',d.nextAction],['الملاحظات',d.educationalSupervisorNotes],['التاريخ',d.educationalSupervisorDate]]);
-    fillFields(root,'الموارد البشرية',[['الملاحظات',d.hrNotes],['التاريخ',d.hrDate]]);
-    if(d.step==='legacy_archive'){
-      fillFields(root,'أرشيف التقييم الأصلي',[['اسم الملف',d.sourceFile],['نوع المستند',d.sourceType],['ملاحظات تحتاج مراجعة',(d.reviewFlags||[]).join('؛ ')],['مجموع المنسق المكتوب',d.coordinatorTotalOriginal],['مجموع مشرف المرحلة المكتوب',d.stageTotalOriginal],['مجموع المنسق المحسوب (للمراجعة فقط)',d.coordinatorTotalCalculated],['مجموع مشرف المرحلة المحسوب (للمراجعة فقط)',d.stageTotalCalculated]]);
-      for(const [name,criteria] of [['بنود المنسق في الملف',d.coordinatorCriteria],['بنود مشرف المرحلة في الملف',d.stageCriteria]])if(Array.isArray(criteria)&&criteria.length)fillFields(root,name,criteria.map(x=>[x.criterion,x.score]));
-      const src=d.source||{};
-      if(src.tables)src.tables.forEach((rows,i)=>fillFields(root,'الجدول الأصلي '+(i+1),rows.map((r,j)=>['السطر '+(j+1),r.join(' | ')])));
-      if(src.paragraphs)fillFields(root,'الفقرات الأصلية',src.paragraphs.map((t,i)=>['الفقرة '+(i+1),t]));
-      if(src.pageText)fillFields(root,'نص صفحات PDF',src.pageText.map((t,i)=>['الصفحة '+(i+1),t]));
-      const wrapper=newEl('section',root);newEl('h3',wrapper,'ملاحظات وتوصيات إضافية','detail-sub');
-      const grid=newEl('div',wrapper,'','details');
-      const fields=[['hrRecommendations','ملاحظات وتوصيات الموارد البشرية'],['directorRecommendations','ملاحظات وتوصيات المدير العام']];
-      for(const [key,label] of fields){const box=newEl('label',grid);newEl('b',box,label);const field=newEl('textarea',box);field.dataset.key=key;field.value=d[key]||'';field.style.cssText='width:100%;min-height:110px;padding:9px;border:1px solid #cadbe5;border-radius:8px';}
-      const save=newEl('button',wrapper,'حفظ الملاحظات والتوصيات في Firebase');save.onclick=async()=>{save.disabled=true;try{const data={id:d.id};for(const key of ['hrRecommendations','directorRecommendations'])data[key]=wrapper.querySelector('[data-key="'+key+'"]').value;await api('archive-notes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});status('حُفظت التوصيات في Firestore بنجاح','success');dlg.close();}catch(e){alert(e.message);}finally{save.disabled=false;}};
+    const d=(await api('detail?'+new URLSearchParams({id}))).evaluation;if(request!==detailRequest||!dialog.open)return;
+    root.replaceChildren();$('detailsTitle').textContent=displayName(d);$('detailsSubtitle').textContent=(isArchive(d)?'أرشيف تشرين الثاني 2026 · ':'تقييم إلكتروني · ')+(d.sourceFile||d.month||'');
+    if(isArchive(d)&&flags(d).length)warning(root,'بنود تحتاج تدقيقاً:\n• '+flags(d).join('\n• '));
+    dataSection(root,d);
+    const scoreSec=section(root,'العلامات والنتائج');scoreCards(scoreSec,d);
+    if(isArchive(d)){
+      archiveSection(root,d,'coordinator');archiveSection(root,d,'stage');pedagogicalSection(root,d);
+      if(d.hrNotes)paragraph(section(root,'ملاحظات الموارد البشرية في المستند'),'ملاحظات واردة في الأصل',d.hrNotes);
+      recommendationsSection(root,d);rawSourceSection(root,d);
+    }else{
+      electronicSection(root,d,'coordinator');electronicSection(root,d,'stage');pedagogicalSection(root,d);
+      paragraph(section(root,'ملاحظات الموارد البشرية'),'الملاحظات',d.hrNotes);
     }
-  }catch(e){root.replaceChildren();newEl('p',root,e.message,'error');}
+  }catch(e){if(request!==detailRequest)return;root.replaceChildren();node('div',root,e.message,'banner error');}
 }
-async function copyLink(id){
-  try{const {url}=await api('link?'+new URLSearchParams({id}));await navigator.clipboard.writeText(url);status('تم نسخ رابط الاستكمال الخاص. لا تشاركه إلا مع الشخص المسؤول.','success');}
-  catch(e){status('تعذر نسخ الرابط: '+e.message,'error');}
-}
-async function resend(id){if(!confirm('إعادة إرسال رابط المرحلة الحالية إلى البريد المسجل؟'))return;
-  try{const r=await api('resend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});status(r.emailSent?'تم إعادة إرسال رابط الاستكمال.':'حُفظ التقييم، لكن تعذّر إرسال البريد. يمكنك نسخ الرابط وتسليمه للمسؤول. ',r.emailSent?'success':'error');}
-  catch(e){status(e.message,'error');}
-}
-$('inviteForm').addEventListener('submit',async event=>{
-  event.preventDefault();const btn=$('inviteSubmit');btn.disabled=true;
-  const data=Object.fromEntries(new FormData(event.currentTarget));
-  try{
-    const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-    $('inviteDialog').close();event.currentTarget.reset();
-    await refresh();status(result.emailSent?'تم إنشاء التقييم وإرسال رابط المنسق بنجاح.':'تم إنشاء التقييم في Firebase، لكن تعذر إرسال البريد. اضغط «نسخ الرابط» من سجل التقييمات.',result.emailSent?'success':'error');
-  }catch(e){status(e.message,'error');$('inviteDialog').close();}
-  finally{btn.disabled=false;}
-});
+$('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;};
+$('detailsDialog').addEventListener('close',()=>{detailRequest++;});
+$('refresh').onclick=refresh;
+$('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='newest';apply();};
+$('search').oninput=apply;$('sort').onchange=apply;$('recordType').onchange=apply;$('reviewState').onchange=apply;
+for(const id of Object.keys(filterFields))$(id).onchange=apply;
 $('importNovember').onclick=()=>$('novemberFile').click();
 $('novemberFile').onchange=async event=>{
   const file=event.target.files?.[0];if(!file)return;
-  let payload;try{payload=JSON.parse(await file.text());}catch{status('ملف JSON غير صالح','error');return;}
-  if(payload.month!=='2026-11'||!Array.isArray(payload.records)||!payload.records.length||payload.records.some(r=>!/^NOV26-[a-f0-9]{20}$/.test(r.id))){status('ملف الأرشيف غير مطابق للنموذج','error');return;}
-  if(!confirm('سيتم استيراد '+payload.records.length+' مستنداً إلى Firestore. ستُحفظ سجلات الأرشيف الورقي منفصلة عن التقييمات الإلكترونية. هل تريد المتابعة؟'))return;
+  let payload;try{payload=JSON.parse(await file.text());}catch{setBanner('ملف JSON غير صالح','error');event.target.value='';return;}
+  if(payload.month!=='2026-11'||!Array.isArray(payload.records)||!payload.records.length||payload.records.some(r=>!/^NOV26-[a-f0-9]{20}$/.test(r.id))){setBanner('ملف الأرشيف غير مطابق للنموذج','error');event.target.value='';return;}
+  if(!confirm('استيراد '+payload.records.length+' مستنداً؟ السجلات الموجودة لن تُستبدل، ولن تتأثر التوصيات المحفوظة.')){event.target.value='';return;}
   const button=$('importNovember'),progress=$('archiveImportProgress');button.disabled=true;progress.hidden=false;
-  let ok=0,failed=[];
+  let created=0,exists=0,failed=[];
   for(let i=0;i<payload.records.length;i++){
-    const r=payload.records[i];progress.textContent='استيراد أرشيف شهر 11: '+(i+1)+' / '+payload.records.length+' | المكتمل: '+ok;
-    try{await api('import-november',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:r})});ok++;}catch(e){failed.push(r.sourceFile+': '+e.message);}
+    const rec=payload.records[i];progress.textContent='أرشيف شهر 11: '+(i+1)+' / '+payload.records.length;
+    try{const result=await api('import-november',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:rec})});if(result.alreadyExists)exists++;else created++;}
+    catch(e){failed.push((rec.sourceFile||rec.id)+': '+e.message);}
   }
-  progress.textContent='تم استيراد '+ok+' من '+payload.records.length+' مستنداً. '+(failed.length?'تعذر استيراد '+failed.length+' ملفات:\n'+failed.join('\n'):'اكتمل الاستيراد.');
+  progress.textContent='استوردنا '+created+' جديداً، ووجدنا '+exists+' محفوظاً مسبقاً. '+(failed.length?'تعذّر '+failed.length+' سجل:\n'+failed.join('\n'):'');
   button.disabled=false;event.target.value='';await refresh();
 };
-$('refresh').onclick=refresh;
-$('showInvite').onclick=()=>{$('inviteDialog').showModal();};
-$('closeInvite').onclick=()=>$('inviteDialog').close();$('closeDetails').onclick=()=>$('detailsDialog').close();
+$('showInvite').onclick=()=>$('inviteDialog').showModal();$('closeInvite').onclick=()=>$('inviteDialog').close();
+$('inviteForm').onsubmit=async event=>{
+  event.preventDefault();const button=$('inviteSubmit');button.disabled=true;
+  try{const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))});$('inviteDialog').close();event.currentTarget.reset();await refresh();setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ خدمة البريد غير جاهزة. احفظ الرابط من المنظومة بعد إعداد البريد.',result.emailSent?'success':'info');}
+  catch(e){alert(e.message);}finally{button.disabled=false;}
+};
 $('print').onclick=()=>window.print();
-$('reset').onclick=()=>{$('search').value='';SORTABLE.forEach(id=>$(id).value='');$('sort').value='newest';apply();};
-$('search').oninput=apply;$('sort').onchange=apply;SORTABLE.forEach(id=>$(id).onchange=apply);
 function csvCell(value){let s=String(value??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 $('export').onclick=()=>{
-  const columns=[['اسم المعلم','teacherName'],['المادة','subject'],['المرحلة','stage'],['الشهر','month'],['السنة الدراسية','academicYear'],['المنسق','coordinatorName'],['مشرف المرحلة','stageSupervisorName'],['علامة المنسق','coordinatorTotal'],['علامة المشرف','stageTotal'],['المجموع','grandTotal'],['النسبة المئوية','percentage'],['التصنيف','classification'],['الحالة','status'],['يحتاج متابعة','needsFollowUp'],['الإجراء التالي','nextAction']];
-  const text='\uFEFF'+[columns.map(x=>csvCell(x[0])).join(','),...filtered.map(r=>columns.map(([,k])=>csvCell(r[k])).join(','))].join('\r\n');
-  const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='jinan-teacher-evaluations.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const cols=[['المعلم','teacherName'],['اسم الملف الأصلي','sourceFile'],['المادة','subject'],['المرحلة','stage'],['المنسق','coordinatorName'],['مشرف المرحلة','stageSupervisorName'],['الشهر','month'],['السنة الدراسية','academicYear'],['الحالة','status'],['العلامة المحسوبة للمراجعة','calculatedTotal'],['المراجعة','reviewFlags']];
+  const data='\uFEFF'+[cols.map(c=>csvCell(c[0])).join(','),...filtered.map(r=>cols.map(([,key])=>csvCell(key==='reviewFlags'?flags(r).join('؛ '):(key==='teacherName'?displayName(r):field(r,key)))).join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='jinan-teacher-evaluations-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
 for(const stage of STAGES)$('inviteStage').add(new Option(stage,stage));
 for(const name of SUPERVISORS)$('inviteSupervisor').add(new Option(name,name));
-const dateParts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Beirut'}).formatToParts(new Date());
-$('inviteMonth').value=dateParts.find(p=>p.type==='year').value+'-'+dateParts.find(p=>p.type==='month').value;
+const parts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Beirut'}).formatToParts(new Date());
+$('inviteMonth').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
 refresh();
 })();

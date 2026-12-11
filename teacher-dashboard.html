@@ -1,25 +1,85 @@
-<!doctype html><html lang="ar" dir="rtl"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>تقييم المعلمين | ثانوية الجنان</title>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>التقييم الشهري للمعلمين | ثانوية الجنان</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7fa;color:#233b50;font:13px/1.8 Tahoma,Arial,sans-serif}main{padding:18px;max-width:1500px;margin:auto}
-.header{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}.header h1{font-size:20px;color:#173b50;margin:0}.header p{color:#647d8e;margin:0}.actions{display:flex;gap:7px;flex-wrap:wrap}
-button{cursor:pointer;border:0;border-radius:8px;padding:10px 13px;font:inherit;font-weight:bold;background:#145660;color:white}button:disabled{opacity:.5;cursor:wait}.outline{border:1px solid #cadbe5;background:white;color:#145660}.danger{background:#b64853}
-.panel,.stat{background:white;border:1px solid #e0e8ed;border-radius:13px;box-shadow:0 4px 14px #17364b09}.panel{padding:19px;margin-bottom:17px}.panel h2{font-size:17px;color:#164b61;margin:0 0 12px}
-.stats{display:grid;grid-template-columns:repeat(5,minmax(135px,1fr));gap:12px;margin-bottom:18px}.stat{padding:16px;border-top:4px solid #158f96}.stat strong{display:block;font-size:28px;color:#164b61}.stat small{color:#607a8c}.stat:nth-child(2){border-top-color:#d29b35}.stat:nth-child(3){border-top-color:#377bc0}.stat:nth-child(4){border-top-color:#8868b0}.stat:nth-child(5){border-top-color:#329b68}
-.filters,.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}.form-grid{margin-bottom:10px}label{display:block;font-weight:bold;color:#385467}input,select{font:inherit;width:100%;padding:10px;margin-top:5px;background:white;border:1px solid #cbdce5;border-radius:8px;color:#233b50}.hint{font-size:12px;color:#668094}
-.table-wrap{overflow:auto}table{width:100%;min-width:1150px;border-collapse:collapse;font-size:12px}th{background:#174b5b;color:white;padding:11px 7px;text-align:right;white-space:nowrap}td{padding:10px 7px;border-bottom:1px solid #e8edf1;white-space:normal}tr:nth-child(even){background:#f7fafb}td button{margin:2px;padding:6px 9px;font-size:11px}.status{background:#eaf3f5;padding:5px 8px;border-radius:7px;white-space:nowrap}.good{color:#24834d}.medium{color:#a77a20}.low{color:#b94444}.banner{padding:14px;border-radius:10px;background:#eaf3f5;margin-bottom:17px;white-space:pre-wrap}.error{background:#fbe5e5;color:#a42c34}.success{background:#dff4e7;color:#216c42}
-.details{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.details div{background:#f5f8fa;border-radius:8px;padding:10px;overflow-wrap:anywhere}.details b{display:block;color:#164b61}.detail-sub{font-size:15px;color:#145660;margin:15px 0 5px}
-dialog{border:0;border-radius:15px;padding:22px;width:min(850px,95vw);max-height:90vh;box-shadow:0 20px 60px #0003}dialog::backdrop{background:#17364baa}.dialog-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-[hidden]{display:none!important}@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:12px}}@media print{button,.no-print,dialog{display:none!important}main{padding:0}.panel{box-shadow:none}table{min-width:0;font-size:9px}td,th{padding:4px}}
-</style></head><body><main>
-<div class="header"><div><h1>التقييم الشهري للمعلمين</h1><p>ثانوية الجنان | التقييم والمتابعة والأرشفة في Firebase</p></div><div class="actions no-print"><button id="refresh">تحديث البيانات</button><button id="importNovember" class="outline">استيراد أرشيف تشرين الثاني 2026 (JSON)</button><input id="novemberFile" type="file" accept=".json,application/json" hidden><button id="showInvite">+ إرسال تقييم جديد</button><button id="export" class="outline">تصدير CSV</button><button id="print" class="outline">طباعة</button></div></div>
-<div id="archiveImportProgress" class="banner" hidden></div>
-<div id="status" class="banner">جارٍ التحقق من صلاحيات المدير...</div>
+:root{--ink:#173c4d;--teal:#145660;--teal-light:#e7f2f1;--muted:#637985;--line:#e1e9ed;--surface:#fff;--bg:#f4f7f9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:14px/1.75 Tahoma,Arial,sans-serif;color:var(--ink)}
+main{max-width:1540px;margin:auto;padding:clamp(12px,2.2vw,28px)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:10px 15px;background:var(--teal);color:white;font-weight:700;transition:filter .15s}
+button:hover{filter:brightness(.95)}button:disabled{opacity:.5;cursor:wait}
+button.outline{background:white;border:1px solid #c7d9dc;color:var(--teal)}
+button.small{padding:7px 11px;font-size:12px}button.ghost{background:transparent;color:var(--teal);border:1px solid #cbdde1}
+input,select,textarea{width:100%;margin-top:5px;padding:10px 12px;border:1px solid #cad8e1;border-radius:9px;background:white;color:#203c4a;outline-color:#298a87}
+textarea{resize:vertical;min-height:115px}
+label{display:block;font-weight:700;color:#3d5b67}
+.hint,.muted{color:var(--muted);font-size:12px}
+.top{display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:23px;margin:0;color:var(--ink)}.top p{margin:3px 0;color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:21px;margin-bottom:17px;box-shadow:0 4px 16px #143e5409}
+.panel h2{margin:0;font-size:17px;color:var(--ink)}
+.banner{border:1px solid #c6e4db;background:#ecf8f3;color:#1a5e4e;border-radius:11px;padding:11px 15px;margin-bottom:15px;white-space:pre-wrap}
+.banner.error{border-color:#f0c8c8;color:#9c333d;background:#fdecec}.banner.info{border-color:#d5e0e6;background:#eaf2f5;color:#27566a}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0 20px}
+.stat{background:white;border:1px solid var(--line);border-radius:13px;padding:16px 18px;min-height:107px;border-top:4px solid #188d91}
+.stat:nth-child(2){border-top-color:#8192c0}.stat:nth-child(3){border-top-color:#c6a24a}.stat:nth-child(4){border-top-color:#7eae86}
+.stat .num{display:block;font-size:27px;font-weight:800;margin-top:5px;line-height:1.2;font-variant-numeric:tabular-nums}.stat small{font-size:12px;color:var(--muted)}
+.filter-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:13px;margin-top:15px}
+.filters-foot{margin-top:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.table-top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:11px}
+table{border-collapse:collapse;width:100%;min-width:780px}th{background:#194f5b;color:white;text-align:right;padding:12px 13px;font-size:12px;font-weight:700;white-space:nowrap}
+td{border-bottom:1px solid #edf0f2;padding:13px;vertical-align:middle}tbody tr:last-child td{border-bottom:0}tbody tr:nth-child(even){background:#f9fbfc}tbody tr:hover{background:#f0f7f7}
+.col-teacher{min-width:155px;font-weight:700;color:#18465a}.col-teacher small{display:block;font-weight:400;color:#b07321;margin-top:2px}
+.cell-sub{display:block;color:var(--muted);font-size:11px;margin-top:2px;font-weight:400;overflow-wrap:anywhere}
+.cell-muted{color:#9aa5ac}.chip{display:inline-flex;align-items:center;padding:4px 9px;border-radius:20px;font-size:11px;line-height:1.5;font-weight:700;background:#e9f3f4;color:#285b65}
+.chip.warn{background:#fff1d5;color:#8b6617}.chip.ok{background:#e1f2e8;color:#23693e}.chip.legacy{background:#edf0f9;color:#53648f}
+.table-actions{min-width:100px}.table-actions button{white-space:nowrap}
+[hidden]{display:none!important}
+dialog{border:0;width:min(1050px,96vw);max-width:96vw;max-height:92vh;padding:0;background:white;border-radius:17px;box-shadow:0 23px 80px #0e2d3c40;color:var(--ink)}
+dialog::backdrop{background:#102d3ca6}
+.dialog-head{position:sticky;top:0;background:white;z-index:5;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px}
+.dialog-head h2{font-size:19px;margin:0}.dialog-head small{display:block;color:var(--muted);font-weight:normal;font-size:12px;margin-top:3px}
+.dialog-body{padding:18px 22px 26px;overflow:auto;max-height:calc(92vh - 82px)}
+.detail-section{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:13px;background:#fff}
+.detail-section h3{margin:0 0 12px;font-size:16px;color:#195361}
+.kv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:9px}
+.kv{padding:11px;background:#f3f7f8;border-radius:9px;min-height:68px;overflow-wrap:anywhere}
+.kv strong{display:block;color:#39707a;font-size:12px;margin-bottom:5px}.kv span{white-space:pre-line;font-size:13px}
+.notes{background:#f7fafb;border-right:4px solid #70a9a7;padding:12px 14px;border-radius:8px;margin:9px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.notes strong{display:block;color:#23596a;margin-bottom:5px}
+.criteria-table{min-width:0;table-layout:fixed}.criteria-table th:nth-child(2),.criteria-table td:nth-child(2){width:90px;text-align:center}.criteria-table td{padding:9px 12px;overflow-wrap:anywhere}
+.score-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.score-card{padding:14px;background:#eff6f7;border-radius:11px;text-align:center}
+.score-card small{display:block;color:#4a727c}.score-card strong{display:block;font-size:24px;color:#145660;margin-top:5px}
+.alert{background:#fff7e6;border:1px solid #f0dda8;border-radius:10px;padding:12px 15px;margin:10px 0;color:#795a18;white-space:pre-wrap}
+.meta-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta-edit label{font-size:12px}
+.form-actions{display:flex;align-items:center;gap:10px;justify-content:flex-start;margin-top:13px;flex-wrap:wrap}
+.source-detail{margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:12px}
+.source-detail summary{cursor:pointer;font-weight:700;color:var(--teal)}
+.source-detail pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.7 Tahoma,Arial,sans-serif;background:#f3f6f9;padding:12px;border-radius:9px;max-height:380px;overflow:auto;direction:auto}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+footer{color:var(--muted);text-align:center;padding:10px;font-size:11px}
+@media(max-width:850px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.score-grid{grid-template-columns:1fr 1fr 1fr}.top h1{font-size:20px}}
+@media(max-width:560px){main{padding:10px}.panel{padding:14px}.stats{gap:7px}.stat{padding:12px}.stat .num{font-size:23px}.dialog-head{padding:12px}.dialog-body{padding:12px}.kv-grid,.meta-edit,.form-grid{grid-template-columns:1fr}.score-grid{grid-template-columns:1fr}.top .actions{width:100%}.top .actions button{flex:1}}
+@media print{button,.no-print,dialog{display:none!important}body{background:white}.panel,.stat{box-shadow:none}table{font-size:10px;min-width:0}th,td{padding:5px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div><h1>التقييم الشهري للمعلمين</h1><p>ثانوية الجنان · أرشفة التقييمات ومتابعة التوصيات</p></div><div class="actions no-print"><button id="refresh">تحديث البيانات</button><button id="importNovember" class="outline">استيراد شهر 11 (JSON)</button><input id="novemberFile" type="file" accept=".json,application/json" hidden><button id="showInvite" class="outline">إرسال تقييم جديد</button><button id="export" class="outline">تصدير CSV</button><button id="print" class="outline">طباعة</button></div></div>
+<div id="archiveImportProgress" class="banner info" hidden></div>
+<div id="status" class="banner info">جارٍ الاتصال بقاعدة Firebase...</div>
 <div id="app" hidden>
-<section class="stats"><div class="stat"><small>إجمالي التقييمات</small><strong id="statTotal">0</strong></div><div class="stat"><small>بانتظار المنسق / مشرف المرحلة</small><strong id="statEarly">0</strong></div><div class="stat"><small>بانتظار المشرف التربوي</small><strong id="statEducational">0</strong></div><div class="stat"><small>بانتظار الموارد البشرية</small><strong id="statHR">0</strong></div><div class="stat"><small>مكتملة ومؤرشفة</small><strong id="statComplete">0</strong></div></section>
-<section class="panel no-print"><h2>البحث وفلترة التقييمات</h2><div class="filters"><label>اسم المعلم<input id="search" placeholder="ابحث عن معلم..."></label><label>السنة الدراسية<select id="year"></select></label><label>المادة<select id="subject"></select></label><label>المرحلة التعليمية<select id="stage"></select></label><label>الشهر<select id="month"></select></label><label>اسم المنسق<select id="coordinator"></select></label><label>مشرف المرحلة<select id="supervisor"></select></label><label>الحالة<select id="statusFilter"></select></label><label>تصنيف الأداء<select id="classification"></select></label><label>الحاجة إلى المتابعة<select id="followUp"></select></label><label>الترتيب<select id="sort"><option value="newest">الأحدث</option><option value="teacher">اسم المعلم</option><option value="highest">النسبة الأعلى</option><option value="lowest">النسبة الأدنى</option></select></label></div><p><button class="outline" id="reset">إعادة ضبط الفلاتر</button></p></section>
-<section class="panel"><div class="header"><h2>سجل التقييمات</h2><strong id="resultCount"></strong></div><div class="table-wrap"><table><thead><tr><th>المعلم</th><th>المادة</th><th>المرحلة</th><th>الشهر</th><th>المنسق</th><th>مشرف المرحلة</th><th>علامة المنسق</th><th>علامة المشرف</th><th>المجموع / 24</th><th>النسبة</th><th>التصنيف</th><th>الحالة</th><th class="no-print">إجراءات</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="stats"><div class="stat"><small>إجمالي السجلات المعروضة</small><span id="statTotal" class="num">0</span></div><div class="stat"><small>تقييمات ورقية مؤرشفة</small><span id="statLegacy" class="num">0</span></div><div class="stat"><small>تحتاج إلى مراجعة</small><span id="statReview" class="num">0</span></div><div class="stat"><small>تقييمات إلكترونية</small><span id="statElectronic" class="num">0</span></div></section>
+<section class="panel no-print"><h2>البحث وتصفية الأرشيف</h2><div class="filter-grid"><label>بحث باسم المعلم أو اسم الملف<input id="search" placeholder="اكتب اسم المعلم..."></label><label>السنة الدراسية<select id="year"></select></label><label>شهر التقييم<select id="month"></select></label><label>المادة<select id="subject"></select></label><label>المرحلة<select id="stage"></select></label><label>المنسق<select id="coordinator"></select></label><label>مشرف المرحلة<select id="supervisor"></select></label><label>نوع السجل<select id="recordType"><option value="">الكل</option><option value="archive">أرشيف ورقي</option><option value="electronic">تقييم إلكتروني</option></select></label><label>حالة المراجعة<select id="reviewState"><option value="">الكل</option><option value="needs">يحتاج إلى مراجعة</option><option value="clean">دون ملاحظات استخراج</option></select></label><label>الترتيب<select id="sort"><option value="newest">الأحدث</option><option value="teacher">اسم المعلم</option><option value="highest">العلامة الأعلى (عند توفرها)</option><option value="lowest">العلامة الأدنى (عند توفرها)</option></select></label></div><div class="filters-foot"><button id="reset" class="outline">إعادة ضبط الفلاتر</button><span class="hint">العلامات المستخرجة من الأوراق تبقى للمراجعة حتى تُدقق مقابل المستند.</span></div></section>
+<section class="panel"><div class="table-top"><h2>سجل التقييمات</h2><strong id="resultCount"></strong></div><div class="table-wrap"><table><thead><tr><th>المعلم</th><th>المادة</th><th>المرحلة</th><th>الشهر</th><th>نوع السجل</th><th>المراجعة / النتيجة</th><th class="no-print">التفاصيل</th></tr></thead><tbody id="rows"></tbody></table></div></section>
 </div></main>
-<dialog id="inviteDialog"><form id="inviteForm"><div class="dialog-top"><h2>إنشاء تقييم وإرسال رابط للمنسق</h2><button type="button" class="outline" id="closeInvite">إغلاق</button></div><p class="hint">يرسل النظام رابطاً خاصاً إلى المنسق، ثم ينتقل تلقائياً إلى المشرفين والموارد البشرية. إذا لم تُفعّل خدمة البريد، يمكن للمدير نسخ الرابط من سجل التقييمات.</p><div class="form-grid"><label>اسم المعلم *<input name="teacherName" required maxlength="200"></label><label>المادة التعليمية *<input name="subject" required maxlength="200"></label><label>المرحلة التعليمية *<select name="stage" id="inviteStage" required></select></label><label>شهر التقييم *<input name="month" type="month" id="inviteMonth" required></label><label>اسم المنسق *<input name="coordinatorName" required maxlength="200"></label><label>بريد المنسق الإلكتروني *<input name="coordinatorEmail" type="email" required maxlength="254"></label><label>مشرف المرحلة *<select name="stageSupervisorName" id="inviteSupervisor" required></select></label></div><button id="inviteSubmit" type="submit">حفظ وإرسال رابط المنسق</button></form></dialog>
-<dialog id="detailsDialog"><div class="dialog-top"><h2>تفاصيل تقييم المعلم</h2><button type="button" class="outline" id="closeDetails">إغلاق</button></div><div id="detailContent"></div></dialog>
-<script src="./teacher-dashboard.js" defer></script></body></html>
+<dialog id="inviteDialog"><div class="dialog-head"><h2>إنشاء تقييم إلكتروني جديد</h2><button type="button" class="outline" id="closeInvite">إغلاق</button></div><div class="dialog-body"><p class="hint">نظام الروابط يُستخدم فقط بعد إعداد خدمة البريد. أرشيف شهر 11 مستقل عنه.</p><form id="inviteForm"><div class="form-grid"><label>اسم المعلم *<input name="teacherName" required maxlength="200"></label><label>المادة التعليمية *<input name="subject" required maxlength="200"></label><label>المرحلة *<select name="stage" id="inviteStage" required></select></label><label>شهر التقييم *<input name="month" type="month" id="inviteMonth" required></label><label>اسم المنسق *<input name="coordinatorName" required maxlength="200"></label><label>بريد المنسق *<input name="coordinatorEmail" type="email" required maxlength="254"></label><label>مشرف المرحلة *<select name="stageSupervisorName" id="inviteSupervisor" required></select></label></div><div class="form-actions"><button id="inviteSubmit" type="submit">حفظ وإرسال رابط المنسق</button></div></form></div></dialog>
+<dialog id="detailsDialog"><div class="dialog-head"><div><h2 id="detailsTitle">تفاصيل تقييم المعلم</h2><small id="detailsSubtitle"></small></div><button type="button" class="outline" id="closeDetails">إغلاق</button></div><div id="detailContent" class="dialog-body"></div></dialog>
+<footer>ثانوية الجنان · البيانات محفوظة في Firebase ومخصصة للمخولين فقط</footer>
+<script src="./teacher-dashboard.js?v=20261211-layout2" defer></script>
+</body></html>

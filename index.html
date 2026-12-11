@@ -5415,7 +5415,7 @@ function render(){
   $('pageTitle').textContent=view==='department'?department:TITLES[view];
   document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
   if(view==='teacherEvaluations'){
-    $('content').innerHTML='<section class="panel" style="padding:0;overflow:hidden"><iframe title="لوحة تقييم المعلمين" src="./teacher-dashboard.html" style="display:block;width:100%;height:calc(100vh - 155px);min-height:780px;border:0" referrerpolicy="no-referrer"></iframe></section>';
+    $('content').innerHTML='<section class="panel" style="padding:0;overflow:hidden"><iframe title="لوحة تقييم المعلمين" src="./teacher-dashboard.html?v=20261211-layout2" style="display:block;width:100%;height:calc(100vh - 155px);min-height:780px;border:0" referrerpolicy="no-referrer"></iframe></section>';
     return;
   }
   if(view==='dashboard') {
