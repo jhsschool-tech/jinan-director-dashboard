@@ -213,29 +213,58 @@ async function showDetails(id){
       electronicSection(root,d,'coordinator');electronicSection(root,d,'stage');pedagogicalSection(root,d);
       paragraph(section(root,'ملاحظات الموارد البشرية'),'الملاحظات',d.hrNotes);
     }
+    const sections=[...root.querySelectorAll(':scope > .detail-section')];
+    if(sections.length){
+      const nav=document.createElement('nav');nav.className='detail-nav';nav.setAttribute('aria-label','أقسام التقييم');
+      const group=[['معلومات المعلم',0],['النتيجة',1],['تقييم المنسق',2],['تقييم المرحلة',3],['التحليل',4],['التوصيات',sections.findIndex(s=>s.querySelector('textarea'))]];
+      for(const [label,index] of group){if(index<0||!sections[index])continue;const b=document.createElement('button');b.type='button';b.className='nav-pill';b.textContent=label;b.onclick=()=>sections[index].scrollIntoView({behavior:'smooth',block:'start'});nav.appendChild(b);}
+      root.prepend(nav);
+    }
   }catch(e){if(request!==detailRequest)return;root.replaceChildren();node('div',root,e.message,'banner error');}
 }
+$('toggleFilters').onclick=()=>{const advanced=$('advancedFilters');advanced.hidden=!advanced.hidden;$('toggleFilters').setAttribute('aria-expanded',String(!advanced.hidden));$('toggleFilters').textContent=advanced.hidden?'إظهار فلاتر إضافية':'إخفاء الفلاتر الإضافية';};
 $('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;};
 $('detailsDialog').addEventListener('close',()=>{detailRequest++;});
 $('refresh').onclick=refresh;
 $('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='newest';apply();};
 $('search').oninput=apply;$('sort').onchange=apply;$('recordType').onchange=apply;$('reviewState').onchange=apply;
 for(const id of Object.keys(filterFields))$(id).onchange=apply;
-$('importNovember').onclick=()=>$('novemberFile').click();
-$('novemberFile').onchange=async event=>{
-  const file=event.target.files?.[0];if(!file)return;
-  let payload;try{payload=JSON.parse(await file.text());}catch{setBanner('ملف JSON غير صالح','error');event.target.value='';return;}
-  if(payload.month!=='2026-11'||!Array.isArray(payload.records)||!payload.records.length||payload.records.some(r=>!/^NOV26-[a-f0-9]{20}$/.test(r.id))){setBanner('ملف الأرشيف غير مطابق للنموذج','error');event.target.value='';return;}
-  if(!confirm('استيراد '+payload.records.length+' مستنداً؟ السجلات الموجودة لن تُستبدل، ولن تتأثر التوصيات المحفوظة.')){event.target.value='';return;}
-  const button=$('importNovember'),progress=$('archiveImportProgress');button.disabled=true;progress.hidden=false;
-  let created=0,exists=0,failed=[];
-  for(let i=0;i<payload.records.length;i++){
-    const rec=payload.records[i];progress.textContent='أرشيف شهر 11: '+(i+1)+' / '+payload.records.length;
-    try{const result=await api('import-november',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:rec})});if(result.alreadyExists)exists++;else created++;}
-    catch(e){failed.push((rec.sourceFile||rec.id)+': '+e.message);}
-  }
-  progress.textContent='استوردنا '+created+' جديداً، ووجدنا '+exists+' محفوظاً مسبقاً. '+(failed.length?'تعذّر '+failed.length+' سجل:\n'+failed.join('\n'):'');
-  button.disabled=false;event.target.value='';await refresh();
+let pendingImport=null;
+function readableSize(bytes){return bytes<1048576?(bytes/1024).toFixed(1)+' KB':(bytes/1048576).toFixed(2)+' MB';}
+$('importNovember').onclick=()=>{$('novemberFile').click();};
+$('dropZone').onclick=()=>{$('novemberFile').click();};
+$('dropZone').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('novemberFile').click();}};
+const dropZone=$('dropZone');
+dropZone.ondragover=e=>{e.preventDefault();dropZone.classList.add('dragging');};
+dropZone.ondragleave=()=>dropZone.classList.remove('dragging');
+dropZone.ondrop=e=>{e.preventDefault();dropZone.classList.remove('dragging');const f=e.dataTransfer?.files?.[0];if(f)prepareImport(f);};
+$('novemberFile').onchange=e=>{const f=e.target.files?.[0];if(f)prepareImport(f);e.target.value='';};
+async function prepareImport(file){
+  if(!file.name.toLowerCase().endsWith('.json')){setBanner('يرجى اختيار ملف JSON فقط.','error');return;}
+  let payload;try{payload=JSON.parse(await file.text());}catch{setBanner('تعذّر قراءة الملف. تأكد أنه JSON صالح.','error');return;}
+  if(payload.month!=='2026-11'||!Array.isArray(payload.records)||!payload.records.length||payload.records.some(r=>!/^NOV26-[a-f0-9]{20}$/.test(r.id))){setBanner('الملف لا يطابق أرشيف تشرين الثاني 2026. لم نغيّر أي بيانات.','error');return;}
+  const unique=new Set(payload.records.map(r=>r.id));
+  if(unique.size!==payload.records.length){setBanner('الملف يحتوي معرّفات مكرّرة؛ يرجى مراجعته قبل الاستيراد.','error');return;}
+  pendingImport=payload;
+  $('fileNamePreview').textContent=file.name;
+  $('fileSizePreview').textContent=readableSize(file.size);
+  $('fileCountPreview').textContent=payload.records.length+' سجل';
+  $('fileMonthPreview').textContent='تشرين الثاني 2026';
+  $('importReviewDialog').showModal();
+}
+$('cancelImport').onclick=()=>{$('importReviewDialog').close();pendingImport=null;};
+$('confirmImport').onclick=async()=>{
+ const payload=pendingImport;if(!payload)return;
+ $('importReviewDialog').close();pendingImport=null;
+ const button=$('importNovember'),progress=$('archiveImportProgress');button.disabled=true;progress.hidden=false;progress.className='banner info';
+ let created=0,exists=0,failed=[];
+ for(let i=0;i<payload.records.length;i++){
+   const rec=payload.records[i];progress.textContent='جارٍ استيراد السجل '+(i+1)+' من '+payload.records.length+'…';
+   try{const result=await api('import-november',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:rec})});if(result.alreadyExists)exists++;else created++;}
+   catch(e){failed.push((rec.sourceFile||rec.id)+': '+e.message);}
+ }
+ progress.textContent='اكتمل الاستيراد: '+created+' جديد، '+exists+' محفوظ مسبقاً.'+(failed.length?' تعذّر '+failed.length+' سجل.\n'+failed.join('\n'):'');
+ progress.className='banner '+(failed.length?'error':'success');button.disabled=false;await refresh();
 };
 $('showInvite').onclick=()=>$('inviteDialog').showModal();$('closeInvite').onclick=()=>$('inviteDialog').close();
 $('inviteForm').onsubmit=async event=>{
