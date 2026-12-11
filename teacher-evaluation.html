@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>التقييم الشهري للمعلمين | ثانوية الجنان</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#eff4f5;font-family:Tahoma,Arial,sans-serif;color:#173f48;line-height:1.8}
+    header{background:linear-gradient(135deg,#123f48,#23717a);color:white;text-align:center;padding:25px 14px}header h1{font-size:25px;margin:7px 0}header p{margin:0;color:#d9eded}
+    main{max-width:960px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:15px;padding:24px;margin-bottom:20px;box-shadow:0 4px 18px #173f4810}h2{margin-top:0;color:#145660}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:18px}.step{background:#e0e7e8;color:#657a7e;text-align:center;border-radius:8px;padding:12px 6px;font-size:12px}.step.active{background:#145660;color:white;font-weight:bold}.step.done{background:#dff4e7;color:#216c42}
+    .summary{background:#f2f7f7;border-radius:10px;padding:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:20px}.summary div{overflow-wrap:anywhere}.summary strong{color:#145660}
+    label{display:block;font-size:14px;font-weight:bold;margin:14px 0 4px}textarea,select{display:block;width:100%;margin-top:6px;font:inherit;padding:12px;border-radius:8px;border:1px solid #ccdadd;background:white;color:#173f48}textarea{min-height:95px;resize:vertical}
+    .criterion{background:#f5f8f9;border:1px solid #e1e8e9;border-radius:10px;padding:16px;margin:13px 0}.criterion-title{font-weight:bold;margin-bottom:12px}.options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.options label{position:relative;margin:0;text-align:center;cursor:pointer}.options input{position:absolute;opacity:0}.options span{display:block;border:1px solid #cbd9dc;border-radius:8px;background:white;padding:10px 5px;min-height:48px;font-weight:normal;font-size:12px}.options input:checked+span{background:#145660;color:white}.options input:focus-visible+span{outline:3px solid #23717a}
+    .total{background:#e4f0f0;border-radius:12px;text-align:center;padding:15px;margin:15px 0}.total b{font-size:34px;display:block;direction:ltr}.progress{height:9px;background:#cddfe0;border-radius:10px;overflow:hidden}.progress div{height:100%;background:#329b68;width:0;transition:width .2s}
+    .results{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.result{background:#edf4f4;border-radius:10px;text-align:center;padding:14px}.result b{display:block;font-size:26px}.classification{text-align:center;padding:13px;font-weight:bold;border-radius:9px;margin:13px 0}.good{background:#dff4e7;color:#216c42}.medium{background:#fff0ce;color:#8c5900}.low,.error{background:#fbe1e1;color:#9d3030}.notice{border-radius:10px;padding:14px;margin-bottom:18px;background:#eaf2f7}.success{background:#dff4e7;color:#216c42}button{font:inherit;border:0;border-radius:8px;background:#145660;color:white;padding:13px 24px;font-weight:bold;cursor:pointer}button:disabled{opacity:.55;cursor:wait}.submit{width:100%;margin-top:18px}footer{text-align:center;color:#72868a;font-size:12px;padding:18px}@media(max-width:650px){.steps{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:1fr}.options span{font-size:11px;padding:8px 2px}.results{grid-template-columns:1fr}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<header><strong>ثانوية الجنان – طرابلس</strong><h1>نظام التقييم الشهري للمعلم</h1><p>متابعة الأداء التربوي والوظيفي</p></header>
+<main>
+  <div class="steps"><div class="step" data-step="coordinator">1. المنسق</div><div class="step" data-step="stageSupervisor">2. مشرف المرحلة</div><div class="step" data-step="educationalSupervisor">3. المشرف التربوي</div><div class="step" data-step="hr">4. الموارد البشرية</div></div>
+  <div id="message" class="notice" role="status">جارٍ التحقق من رابط التقييم...</div>
+  <section class="panel" id="evaluationCard" hidden>
+    <h2 id="stageTitle"></h2>
+    <div id="basicInfo" class="summary"></div>
+    <div id="results" hidden></div>
+    <form id="stageForm">
+      <div id="criteria"></div>
+      <div class="total" id="scorePanel" hidden><span>المجموع الحالي</span><b id="total">0 / 12</b><div class="progress"><div id="progressBar"></div></div></div>
+      <div id="formFields"></div>
+      <button class="submit" id="submitBtn" type="submit">حفظ واستكمال التقييم</button>
+    </form>
+  </section>
+</main><footer>ثانوية الجنان – طرابلس | الإدارة العامة</footer>
+<script src="./teacher-evaluation.js" defer></script>
+</body></html>

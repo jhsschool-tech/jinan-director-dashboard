@@ -669,6 +669,7 @@ html.cloud-locked .layout{filter:blur(6px);pointer-events:none;user-select:none}
       <button data-view="building">خريطة المبنى والصفوف</button>
       <button data-view="departments">الأقسام الإدارية</button>
       <button data-view="personnel" id="personnelNav">إجراءات الموظفين</button>
+      <button data-view="teacherEvaluations" id="teacherEvaluationsNav" hidden>📋 التقييم الشهري للمعلمين</button>
       <button data-view="allTasks">كل الأعمال والفلاتر</button>
       <button data-view="archive">أرشيف التقارير</button>
       <button data-view="trash">الأعمال المحذوفة</button>
@@ -4732,7 +4733,7 @@ const SCOPE = {
 };
 const STATUSES = ['لم يُستلم','تم الاستلام','قيد المراجعة','مُقفل','متعثر'];
 const MONTHS = ['تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول','كانون الثاني','شباط','آذار','نيسان','أيار','حزيران'];
-const TITLES = {aiAnalyst:'المحلل الذكي للإدارة العامة',reportDepartmentArchive:'أرشيف التقارير الإلكترونية للقسم',reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
+const TITLES = {teacherEvaluations:'التقييم الشهري للمعلمين',aiAnalyst:'المحلل الذكي للإدارة العامة',reportDepartmentArchive:'أرشيف التقارير الإلكترونية للقسم',reportTemplates:'إدارة تصميم نماذج التقارير',reportBuilder:'تحرير تصميم التقرير',reportCatalog:'نماذج التقارير الإلكترونية',reportMine:'تقاريري ومسوداتي',reportInbox:'التقارير الواردة للمدير',reportDetail:'تعبئة ومراجعة التقرير',dashboard:'لوحة القيادة',organization:'الهيكلية الإدارية',building:'خريطة المبنى والصفوف',departments:'الأقسام الإدارية',personnel:'إجراءات الموظفين',department:'أعمال القسم',jobs:'الأوصاف الوظيفية',calendar:'الروزنامة السنوية',allTasks:'كل الأعمال والفلاتر',routine:'الأعمال الثابتة',government:'المعاملات الرسمية',archive:'أرشيف التقارير',trash:'الأعمال المحذوفة',settings:'الإعدادات والربط مع Google'};
 const KIND_LABEL = {plan:'عمل سنوي',routine:'تقرير ثابت',oversight:'متابعة ورقابة',calendar:'روزنامة',government:'معاملة رسمية'};
 
 function loadLocal(key, fallback) {
@@ -4948,6 +4949,7 @@ function setWorkspaceDisplay(){
   $('workspaceDepartment').disabled=!!window.JINAN_DB_ENABLED&&window.JinanCloud?.profile?.role!=='super_admin';
   $('refreshCloud').textContent=window.JINAN_DB_ENABLED?'تحديث من Firebase':'تحديث تقارير الأقسام من Google';
   $('personnelNav').hidden = workspaceMode !== 'manager';
+  $('teacherEvaluationsNav').hidden=!(workspaceMode==='manager'&&['director','super_admin'].includes(window.JinanCloud?.profile?.role));
   $('reportInboxNav').hidden=workspaceMode!=='manager';
   $('aiAnalystNav').hidden=workspaceMode!=='manager';
   $('reportTemplatesNav').hidden=workspaceMode!=='manager';
@@ -5412,6 +5414,10 @@ function render(){
   $('content').dataset.theme=view==='department'?deptTheme(department):'neutral';
   $('pageTitle').textContent=view==='department'?department:TITLES[view];
   document.querySelectorAll('#menu button').forEach(b=>b.classList.toggle('active',b.dataset.view===view));
+  if(view==='teacherEvaluations'){
+    $('content').innerHTML='<section class="panel" style="padding:0;overflow:hidden"><iframe title="لوحة تقييم المعلمين" src="./teacher-dashboard.html" style="display:block;width:100%;height:calc(100vh - 155px);min-height:780px;border:0" referrerpolicy="no-referrer"></iframe></section>';
+    return;
+  }
   if(view==='dashboard') {
     const central=tasks.filter(t=>t.kind==='calendar').slice(0,15);
     $('content').innerHTML=`<section class="hero"><h2>لوحة متابعة المدير العام</h2><p>الأعمال الأصلية من Word، مع روابط التقارير ووقت التسليم وملاحظات المدير وتذكيرات Google.</p></section>
@@ -5433,7 +5439,7 @@ function render(){
   else if(['reportCatalog','reportInbox','reportMine','reportDetail','reportTemplates','reportBuilder','reportDepartmentArchive'].includes(view))$('content').innerHTML=reportPortal.page(view);
   else if(view==='settings')renderSettings();
 }
-function navigate(target){if(window.JINAN_DB_ENABLED&&!window.JinanCloud?.ready)return;if(['reportTemplates','reportBuilder'].includes(target)&&workspaceMode!=='manager'){notify('محرر تصميم النماذج متاح في وضع المدير فقط',true);return;}if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة متاحة للمدير فقط وفق صلاحيات Firebase',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
+function navigate(target){if(window.JINAN_DB_ENABLED&&!window.JinanCloud?.ready)return;if(['reportTemplates','reportBuilder'].includes(target)&&workspaceMode!=='manager'){notify('محرر تصميم النماذج متاح في وضع المدير فقط',true);return;}if(target==='personnel'&&workspaceMode!=='manager'){notify('هذه الصفحة متاحة للمدير فقط وفق صلاحيات Firebase',true);return;}if(target==='teacherEvaluations'&&!['director','super_admin'].includes(window.JinanCloud?.profile?.role)){notify('هذه الصفحة مخصصة للمدير فقط',true);return;}view=target;search='';tab='all';statusFilter='';periodicityFilters.clear();periodFilterVisible=false;render();}
 
 function openTask(id){
   selectedTask=byId(id);if(!selectedTask)return;
