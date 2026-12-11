@@ -57,7 +57,7 @@
     }else if(data.step==='hr'){displayResults();textarea('hrNotes','ملاحظات الموارد البشرية');}
     $('submitBtn').textContent=data.step==='hr'?'حفظ الملاحظات وإغلاق التقييم':'حفظ التقييم وإرساله إلى المرحلة التالية';
   }
-  async function api(path,options){const r=await fetch('/api/teacher/'+path,{cache:'no-store',...options});let body;try{body=await r.json();}catch{throw Error('استجابة غير صالحة من الخادم');}if(!r.ok)throw Error(body.error||'فشل الاتصال بالخادم');return body;}
+  async function api(path,options){const r=await fetch('https://jinan-teacher-evaluations.s-hallak-school.workers.dev/api/teacher/'+path,{cache:'no-store',...options});let body;try{body=await r.json();}catch{throw Error('استجابة غير صالحة من الخادم');}if(!r.ok)throw Error(body.error||'فشل الاتصال بالخادم');return body;}
   async function load(){
     if(!id||!token){error('رابط التقييم غير مكتمل. افتح الرابط الذي أُرسل إلى بريدك الإلكتروني.');return;}
     try{const response=await api('public?'+new URLSearchParams({id,token}));data=response.evaluation;render();}catch(e){error(e.message);}

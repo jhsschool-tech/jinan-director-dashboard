@@ -15,7 +15,7 @@ async function authToken(){
 }
 async function api(path,options={}){
   const token=await authToken();
-  const r=await fetch('/api/teacher/admin/'+path,{cache:'no-store',...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}});
+  const r=await fetch('https://jinan-teacher-evaluations.s-hallak-school.workers.dev/api/teacher/admin/'+path,{cache:'no-store',...options,headers:{Authorization:'Bearer '+token,...(options.headers||{})}});
   let result;try{result=await r.json();}catch{throw Error('تعذّر قراءة استجابة الخادم');}
   if(!r.ok)throw Error(result.error||'تعذّر الاتصال');return result;
 }
