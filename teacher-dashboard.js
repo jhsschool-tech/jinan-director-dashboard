@@ -8,9 +8,6 @@ const SUPERVISORS=['أ. ماجدة حداد','أ. زينة ولي الدين','�
 const CRITERIA_C=['الالتزام بالتخطيط والتحضير التربوي','الالتزام بالخطة التعليمية وتوزيع المنهج','جودة أساليب التعليم والاستراتيجيات المعتمدة','جودة إعداد أدوات التقييم والاختبارات','متابعة نتائج المتعلمين ومعالجة نقاط الضعف','التعاون مع المنسق وتنفيذ التوجيهات التربوية'];
 const CRITERIA_S=['الالتزام بالدوام والمواعيد والتعليمات','إدارة الصف وضبط المتعلمين','التعامل التربوي مع المتعلمين','المشاركة في الأنشطة والمهام المدرسية','التعاون مع الإدارة والزملاء','الالتزام بالسلوك المهني والمسؤوليات'];
 let allRows=[],filtered=[],detailRequest=0;
-let staffRecords=[],staffLoaded=false,staffRequest=0;
-let currentDetailId=null;
-const initialDetailForms=new WeakMap();
 const clean=v=>v==null||String(v).trim()===''?'—':String(v).trim();
 const isArchive=r=>r?.step==='legacy_archive';
 const flags=r=>Array.isArray(r?.reviewFlags)?r.reviewFlags:[];
@@ -43,7 +40,37 @@ function isInvalidPdfField(r,key){
     (key==='stage'&&/المرحلة\s+مشرف|المنسق/.test(v)) ||
     (key==='coordinatorName'&&/المنسق\s+تقييم/.test(v));
 }
-function field(r,key){return isInvalidPdfField(r,key)?'':r[key];}
+// Canonical subject labels; preserve unknown labels and multi-subject assignments.
+const SUBJECT_GROUPS=[
+ ['اللغة العربية','عربي','عربية','لغة عربية','لغةة عربية','اللغة العربية وآدابها','Arabic','Arabe'],
+ ['اللغة الإنكليزية','انجليزي','انكليزي','إنجليزية','إنكليزية','لغة انجليزية','لغة انكليزية','اللغة الإنجليزية','English','Anglais','Eng'],
+ ['اللغة الفرنسية','فرنسي','فرنسية','لغة فرنسية','Frs','Fr','French','Français','Francais'],
+ ['الرياضيات','رياضيات','Math','Maths','Mathematics','Mathématiques','Mathematiques','math (level 1)'],
+ ['العلوم','علوم','Science','Sciences','ساينس','سيانس'],
+ ['الفيزياء','فيزياء','Physics','Physique'],['الكيمياء','كيمياء','Chemistry','Chimie'],
+ ['علم الأحياء','أحياء','علم الاحياء','Biology','Biologie','SVT'],
+ ['المعلوماتية','معلوماتية','Informatique','Computer Science','ICT','IT'],
+ ['التكنولوجيا','تكنولوجيا','Technology','Technologie'],
+ ['التاريخ','تاريخ','History','Histoire'],['الجغرافيا','جغرافيا','Geography','Géographie'],
+ ['التربية الوطنية','تربية وطنية','Civics','Education civique'],
+ ['التربية الدينية','تربية دينية','Religion','Religious Education'],
+ ['القرآن الكريم','قرآن','قرآن كريم','Quran','Coran'],['القيم','قيم','Values'],
+ ['التربية الرياضية','رياضة','تربية رياضية','Sport','Sports','PE','EPS'],
+ ['التربية الفنية','فنون','فن','تربية فنية','Art','Arts'],
+ ['الاقتصاد','اقتصاد','Economics','Economie'],['علم الاجتماع','اجتماع','Sociology','Sociologie'],
+ ['الفلسفة','فلسفة','Philosophy','Philosophie'],['جميع المواد','جميع المواد الدراسية','All subjects']
+];
+function subjectKey(v){return String(v??'').normalize('NFD').replace(/\p{M}/gu,'').replace(/ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim().replace(/\s+/g,' ');}
+const subjectAliases=new Map(SUBJECT_GROUPS.flatMap(([label,...aliases])=>[label,...aliases].map(v=>[subjectKey(v),label])));
+function subjectParts(value){
+ const raw=String(value??'').trim().replace(/[.،,;؛]+$/g,'');if(!raw)return [];
+ const whole=subjectAliases.get(subjectKey(raw));if(whole)return [whole];
+ const parts=raw.replace(/تربية دينية\s+(?:و\s*)?قرآن/g,'تربية دينية، قرآن').split(/\s*(?:[،,;؛/+&.]|\s+و\s+|\s+and\s+|\s+et\s+)\s*/i).map(v=>v.trim()).filter(Boolean);
+ return [...new Set(parts.map(v=>subjectAliases.get(subjectKey(v))||v))];
+}
+function normalizeSubject(v){return subjectParts(v).join('، ');}
+
+function field(r,key){if(isInvalidPdfField(r,key))return '';return key==='subject'?normalizeSubject(r[key]):r[key];}
 function reviewNeeded(r){return isArchive(r)&&flags(r).length>0;}
 function valueOrDash(v){return v===null||v===undefined||v===''?'—':String(v);}
 function numText(v){return typeof v==='number'&&Number.isFinite(v)?String(v):valueOrDash(v);}
@@ -54,15 +81,15 @@ function setOptions(id,values){
   [...new Set(values.filter(v=>v!=null&&String(v).trim()))].sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
   if([...select.options].some(o=>o.value===old))select.value=old;
 }
-function buildFilters(){for(const id of Object.keys(filterFields))setOptions(id,allRows.map(r=>filterValue(r,id)));}
+function buildFilters(){for(const id of Object.keys(filterFields))setOptions(id,allRows.flatMap(r=>id==='subject'?subjectParts(field(r,'subject')):[filterValue(r,id)]));}
 function sortRatio(r){const v=isArchive(r)?r.calculatedPercentage:r.percentage;const n=Number(v);return v==null||v===''||!Number.isFinite(n)?null:n;}
 function apply(){
   const query=$('search').value.trim().toLocaleLowerCase();const type=$('recordType').value,review=$('reviewState').value;
   filtered=allRows.filter(r=>{
-    if(query&&![displayName(r),r.teacherName,r.sourceFile,field(r,'subject')].join(' ').toLocaleLowerCase().includes(query))return false;
+    if(query&&![displayName(r),r.teacherName,r.sourceFile,r.subject,field(r,'subject')].join(' ').toLocaleLowerCase().includes(query))return false;
     if(type==='archive'&&!isArchive(r)||type==='electronic'&&isArchive(r))return false;
     if(review==='needs'&&!reviewNeeded(r)||review==='clean'&&reviewNeeded(r))return false;
-    return Object.keys(filterFields).every(id=>!$(id).value||String(filterValue(r,id))===$(id).value);
+    return Object.keys(filterFields).every(id=>!$(id).value||(id==='subject'?subjectParts(field(r,'subject')).includes($(id).value):String(filterValue(r,id))===$(id).value));
   });
   const order=$('sort').value;
   if(order==='teacher')filtered.sort((a,b)=>displayName(a).localeCompare(displayName(b),'ar'));
@@ -76,7 +103,6 @@ function apply(){
   $('statReview').textContent=filtered.filter(reviewNeeded).length;
   $('statElectronic').textContent=filtered.filter(r=>!isArchive(r)).length;
   $('resultCount').textContent=filtered.length+' من أصل '+allRows.length+' سجل';
-  if(staffLoaded)renderMissing();
   const tbody=$('rows');tbody.replaceChildren();
   if(!filtered.length){const tr=node('tr',tbody),td=node('td',tr,'لا توجد سجلات مطابقة للبحث.');td.colSpan=7;td.style.textAlign='center';return;}
   for(const r of filtered){
@@ -98,8 +124,7 @@ function apply(){
 }
 async function refresh(){
   $('refresh').disabled=true;setBanner('جارٍ قراءة التقييمات من Firebase...');
-  try{const result=await api('list');allRows=Array.isArray(result.rows)?result.rows:[];buildFilters();apply();$('app').hidden=false;setBanner('تم تحميل '+allRows.length+' تقييماً. اختر «عرض التقييم» لمشاهدة التفاصيل أو إضافة التوصيات.','success');
-    await loadStaff(false);}
+  try{const result=await api('list');allRows=Array.isArray(result.rows)?result.rows:[];buildFilters();apply();$('app').hidden=false;setBanner('تم تحميل '+allRows.length+' تقييماً. اختر «عرض التقييم» لمشاهدة التفاصيل أو إضافة التوصيات.','success');}
   catch(e){setBanner(e.message,'error');}finally{$('refresh').disabled=false;}
 }
 function section(root,title){const el=node('section',root,undefined,'detail-section');node('h3',el,title);return el;}
@@ -143,16 +168,16 @@ function proposePdf(d){
 function dataSection(root,d){
   const sec=section(root,'البيانات الأساسية');
   const pdf=proposePdf(d);
-  kv(sec,[['اسم المعلم',d.teacherName||pdf.teacherName],['المادة',field(d,'subject')||pdf.subject],['المرحلة',field(d,'stage')||pdf.stage],['الشهر',d.month],['السنة الدراسية',d.academicYear],['المنسق',field(d,'coordinatorName')||pdf.coordinatorName],['مشرف المرحلة',d.stageSupervisorName||pdf.stageSupervisorName]]);
+  kv(sec,[['اسم المعلم',d.teacherName||pdf.teacherName],['المادة',field(d,'subject')||normalizeSubject(pdf.subject)],['المرحلة',field(d,'stage')||pdf.stage],['الشهر',d.month],['السنة الدراسية',d.academicYear],['المنسق',field(d,'coordinatorName')||pdf.coordinatorName],['مشرف المرحلة',d.stageSupervisorName||pdf.stageSupervisorName]]);
   if(isArchive(d)&&d.sourceType==='pdf'&&!d.metadataReviewedAt)warning(sec,'تنبيه: بعض حقول PDF لم تُقرأ بالترتيب الصحيح. المعروض في الخانات الفارغة اقتراح مستخرج من نص المستند أو اسمه، وليس تصحيحاً محفوظاً. راجع الأصل قبل الحفظ.');
   if(d.metadataReviewedAt)node('p',sec,'تمت مراجعة البيانات الأساسية في '+d.metadataReviewedAt,'hint');
   if(isArchive(d)){const details=node('details',sec,undefined,'source-detail');node('summary',details,'مراجعة / تصحيح البيانات الأساسية');
     const frm=node('form',details);const fields=['teacherName','subject','stage','coordinatorName','stageSupervisorName'];const labels=['اسم المعلم','المادة','المرحلة','المنسق','مشرف المرحلة'];const grid=node('div',frm,undefined,'meta-edit');
-    fields.forEach((key,i)=>{const label=node('label',grid);node('span',label,labels[i]);const input=node('input',label);input.name=key;input.maxLength=200;input.value=(!field(d,key)?pdf[key]:field(d,key))||'';});
+    fields.forEach((key,i)=>{const label=node('label',grid);node('span',label,labels[i]);const input=node('input',label);input.name=key;input.maxLength=200;input.value=(!field(d,key)?pdf[key]:field(d,key))||'';if(key==='subject'){input.value=normalizeSubject(input.value);input.setAttribute('list','subjectChoices');}});
     node('p',frm,'راجع المستند الأصلي قبل تعديل هذه الحقول. لن يتغير نص المصدر أو العلامات أو ملاحظات الموارد البشرية.','hint');
     const actions=node('div',frm,undefined,'form-actions'),btn=node('button',actions,'حفظ التصحيح في Firebase');btn.type='submit';
     frm.onsubmit=async ev=>{ev.preventDefault();if(!confirm('هل راجعت البيانات الجديدة مع المستند الأصلي وتريد حفظها؟'))return;btn.disabled=true;
-      try{const data={id:d.id,...Object.fromEntries(new FormData(frm))};await api('archive-metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});setBanner('تم حفظ البيانات الأساسية بعد التدقيق','success');$('detailsDialog').close();await refresh();}catch(e){alert(e.message)}finally{btn.disabled=false;}
+      try{const data={id:d.id,...Object.fromEntries(new FormData(frm))};data.subject=normalizeSubject(data.subject);await api('archive-metadata',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});setBanner('تم حفظ البيانات الأساسية بعد التدقيق','success');$('detailsDialog').close();await refresh();}catch(e){alert(e.message)}finally{btn.disabled=false;}
     };
   }
 }
@@ -200,42 +225,28 @@ function rawSourceSection(root,d){
     node('pre',details,content||'لا يوجد نص مستخرج متاح.');
   };
 }
-// Navigation uses the current search/filter/sort order, not all database records.
-function updateDetailNavigation(id){
-  const index=filtered.findIndex(r=>r.id===id),count=filtered.length;
-  $('recordIndicator').textContent=index<0?'خارج نتائج البحث':'التقييم '+(index+1)+' من '+count;
-  $('detailPrev').disabled=index<=0;
-  $('detailNext').disabled=index<0||index>=count-1;
+// Expand the existing same-origin iframe without reloading it or losing Firebase auth.
+let expandedFrame=null;
+function expandReader(){
+  if(expandedFrame)return;
+  try{
+    const frame=window.frameElement;if(!frame)return;
+    const previous=frame.getAttribute('style');
+    expandedFrame={frame,previous};
+    for(const [key,value] of Object.entries({position:'fixed',inset:'0',width:'100%',height:'100%',minHeight:'0',maxHeight:'none',maxWidth:'none',margin:'0',border:'0',zIndex:'2147483000',background:'#f2f6fa'}))frame.style.setProperty(key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value,'important');
+  }catch(e){restoreReader();}
 }
-function snapshotDetailForms(){
-  for(const form of $('detailContent').querySelectorAll('form')){
-    initialDetailForms.set(form,JSON.stringify([...new FormData(form).entries()]));
-  }
+function restoreReader(){
+  if(!expandedFrame)return;
+  const {frame,previous}=expandedFrame;expandedFrame=null;
+  if(previous===null)frame.removeAttribute('style');else frame.setAttribute('style',previous);
 }
-function hasUnsavedDetailChanges(){
-  for(const form of $('detailContent').querySelectorAll('form')){
-    const original=initialDetailForms.get(form);
-    if(original!==undefined&&JSON.stringify([...new FormData(form).entries()])!==original)return true;
-  }
-  return false;
-}
-function confirmLeaveDetail(){
-  return !hasUnsavedDetailChanges()||window.confirm('يوجد تعديل لم تحفظه في هذا التقييم. هل تريد الانتقال دون حفظه؟');
-}
-function navigateDetail(offset){
-  if(!$('detailsDialog').open||!currentDetailId)return;
-  const index=filtered.findIndex(r=>r.id===currentDetailId);
-  const dest=filtered[index+offset];
-  if(index<0||!dest||!confirmLeaveDetail())return;
-  showDetails(dest.id);
-}
+window.addEventListener('pagehide',restoreReader);
 async function showDetails(id){
   const dialog=$('detailsDialog'),root=$('detailContent'),request=++detailRequest;
-  currentDetailId=id;
   root.replaceChildren();node('p',root,'جارٍ تحميل سجل التقييم...');$('detailsTitle').textContent='تفاصيل تقييم المعلم';$('detailsSubtitle').textContent='';
-  updateDetailNavigation(id);
-  $('detailPrev').disabled=true;$('detailNext').disabled=true;
-  if(!dialog.open)dialog.showModal();
+  $('detailsNav').replaceChildren();$('detailsNav').hidden=true;
+  if(!dialog.open){expandReader();try{dialog.showModal();}catch(e){restoreReader();throw e;}}
   root.scrollTop=0;
   try{
     const d=(await api('detail?'+new URLSearchParams({id}))).evaluation;if(request!==detailRequest||!dialog.open)return;
@@ -253,29 +264,17 @@ async function showDetails(id){
     }
     const sections=[...root.querySelectorAll(':scope > .detail-section')];
     if(sections.length){
-      const nav=document.createElement('nav');nav.className='detail-nav';nav.setAttribute('aria-label','أقسام التقييم');
+      const nav=$('detailsNav');nav.hidden=false;
+      sections[2]?.classList.add('side-evaluation');sections[3]?.classList.add('side-evaluation');
       const group=[['معلومات المعلم',0],['النتيجة',1],['تقييم المنسق',2],['تقييم المرحلة',3],['التحليل',4],['التوصيات',sections.findIndex(s=>s.querySelector('textarea'))]];
       for(const [label,index] of group){if(index<0||!sections[index])continue;const b=document.createElement('button');b.type='button';b.className='nav-pill';b.textContent=label;b.onclick=()=>sections[index].scrollIntoView({behavior:'smooth',block:'start'});nav.appendChild(b);}
-      root.prepend(nav);
+      root.scrollTop=0;
     }
-    snapshotDetailForms();
   }catch(e){if(request!==detailRequest)return;root.replaceChildren();node('div',root,e.message,'banner error');}
-  finally{if(request===detailRequest&&dialog.open)updateDetailNavigation(id);}
 }
 $('toggleFilters').onclick=()=>{const advanced=$('advancedFilters');advanced.hidden=!advanced.hidden;$('toggleFilters').setAttribute('aria-expanded',String(!advanced.hidden));$('toggleFilters').textContent=advanced.hidden?'إظهار فلاتر إضافية':'إخفاء الفلاتر الإضافية';};
-$('detailPrev').onclick=()=>navigateDetail(-1);
-$('detailNext').onclick=()=>navigateDetail(1);
-$('detailsDialog').addEventListener('keydown',event=>{
-  if(event.altKey||event.ctrlKey||event.metaKey||event.repeat)return;
-  const target=event.target;
-  if(target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
-  // Arabic / RTL: left arrow advances to next evaluation; right arrow goes back.
-  if(event.key==='ArrowLeft'){event.preventDefault();navigateDetail(1);}
-  else if(event.key==='ArrowRight'){event.preventDefault();navigateDetail(-1);}
-});
-$('closeDetails').onclick=()=>{if(confirmLeaveDetail())$('detailsDialog').close();};
-$('detailsDialog').addEventListener('cancel',event=>{if(!confirmLeaveDetail())event.preventDefault();});
-$('detailsDialog').addEventListener('close',()=>{detailRequest++;currentDetailId=null;});
+$('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;};
+$('detailsDialog').addEventListener('close',()=>{detailRequest++;restoreReader();});
 $('refresh').onclick=refresh;
 $('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='newest';apply();};
 $('search').oninput=apply;$('sort').onchange=apply;$('recordType').onchange=apply;$('reviewState').onchange=apply;
@@ -320,7 +319,7 @@ $('confirmImport').onclick=async()=>{
 $('showInvite').onclick=()=>$('inviteDialog').showModal();$('closeInvite').onclick=()=>$('inviteDialog').close();
 $('inviteForm').onsubmit=async event=>{
   event.preventDefault();const button=$('inviteSubmit');button.disabled=true;
-  try{const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))});$('inviteDialog').close();event.currentTarget.reset();await refresh();setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ خدمة البريد غير جاهزة. احفظ الرابط من المنظومة بعد إعداد البريد.',result.emailSent?'success':'info');}
+  try{const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(event.currentTarget)),subject:normalizeSubject(event.currentTarget.elements.subject.value)})});$('inviteDialog').close();event.currentTarget.reset();await refresh();setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ خدمة البريد غير جاهزة. احفظ الرابط من المنظومة بعد إعداد البريد.',result.emailSent?'success':'info');}
   catch(e){alert(e.message);}finally{button.disabled=false;}
 };
 $('print').onclick=()=>window.print();
@@ -330,170 +329,10 @@ $('export').onclick=()=>{
   const data='\uFEFF'+[cols.map(c=>csvCell(c[0])).join(','),...filtered.map(r=>cols.map(([,key])=>csvCell(key==='reviewFlags'?flags(r).join('؛ '):(key==='teacherName'?displayName(r):field(r,key)))).join(','))].join('\r\n');
   const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='jinan-teacher-evaluations-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
+for(const [label] of SUBJECT_GROUPS)$('subjectChoices').appendChild(new Option(label,label));
 for(const stage of STAGES)$('inviteStage').add(new Option(stage,stage));
 for(const name of SUPERVISORS)$('inviteSupervisor').add(new Option(name,name));
 const parts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Beirut'}).formatToParts(new Date());
 $('inviteMonth').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
-
-// ---------------- STAFF DIRECTORY ----------------
-// The staff list is kept in a server-side Firestore collection. Never bundle private names into GitHub files.
-function normalizedPersonName(value){
-  return String(value||'').normalize('NFKC')
-    .replace(/[\u064B-\u065F\u0670\u0640]/g,'')
-    .replace(/^(?:أ\s*\.|ا\s*\.|الأستاذة?\s+|الاستاذة?\s+|استاذة?\s+)/i,'')
-    .replace(/[إأٱآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
-    .replace(/[^\u0621-\u064a\s]/g,' ').replace(/\s+/g,' ').trim();
-}
-const staffCategoryLabels={teacher:'معلم',admin:'إداري',worker:'عامل'};
-const contractLabels={full_time:'متفرغ',contract:'متعاقد',unspecified:'غير محدد'};
-function staffAliases(person){return [person.name,...(Array.isArray(person.aliases)?person.aliases:[])].map(normalizedPersonName).filter(Boolean);}
-function matchingEvaluation(person,month){
-  const names=new Set(staffAliases(person));
-  return allRows.some(row=>row.month===month&&row.teacherName&&names.has(normalizedPersonName(row.teacherName)));
-}
-function monthsForCoverage(){
-  const el=$('missingMonth'),old=el.value||'2026-11';
-  const opts=[...new Set(['2026-11',...allRows.map(r=>r.month).filter(x=>/^20\d\d-(0[1-9]|1[0-2])$/.test(x||''))])].sort().reverse();
-  el.replaceChildren();
-  for(const m of opts)el.add(new Option(m=== '2026-11'?'تشرين الثاني 2026':m,m));
-  el.value=opts.includes(old)?old:'2026-11';
-}
-function renderMissing(){
-  const root=$('missingRows');root.replaceChildren();
-  if(!staffLoaded){$('missingNotice').textContent='قائمة الموظفين لم تُحمّل بعد. افتح سجل الموظفين لاستيراد بيانات المعلمين.';return;}
-  const month=$('missingMonth').value||'2026-11';
-  const teachers=staffRecords.filter(p=>p.category==='teacher'&&p.active!==false);
-  const missing=teachers.filter(p=>!matchingEvaluation(p,month)).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
-  $('coverageTeachers').textContent=teachers.length;
-  $('coverageMatched').textContent=teachers.length-missing.length;
-  $('coverageMissing').textContent=missing.length;
-  if(!teachers.length){$('missingNotice').textContent='لا توجد أسماء معلمين في دليل الموظفين. اختر «سجل الموظفين» ثم استورد ملف المعلمين.';return;}
-  $('missingNotice').textContent=missing.length?
-    'هذه أسماء لم يظهر لها تقييم بالاسم المطابق في الشهر المختار. إذا كان اسم التقييم مكتوباً بطريقة أخرى، أضف الاسم البديل في سجل الموظف بعد التحقق.':'كل معلمي القائمة لديهم تقييم مطابق لهذا الشهر.';
-  const nameQuery=normalizedPersonName($('missingSearch').value);
-  for(const person of missing.filter(p=>!nameQuery||normalizedPersonName(p.name).includes(nameQuery))){
-    const item=node('div',root,undefined,'missing-person');node('strong',item,person.name);
-    if(person.subject)node('small',item,person.subject);
-    const btn=node('button',item,'＋ إنشاء تقييم','small outline');btn.type='button';
-    btn.onclick=()=>{
-      const form=$('inviteForm');form.reset();form.elements.teacherName.value=person.name;
-      form.elements.subject.value=person.subject||'';$('inviteMonth').value=month;
-      $('inviteDialog').showModal();
-    };
-  }
-}
-function renderStaff(){
-  const rows=$('staffRows');rows.replaceChildren();
-  const active=staffRecords.filter(s=>s.active!==false);
-  $('staffTotal').textContent=active.length;
-  $('staffTeachers').textContent=active.filter(s=>s.category==='teacher').length;
-  $('staffOthers').textContent=active.filter(s=>s.category==='admin'||s.category==='worker').length;
-  const q=normalizedPersonName($('staffSearch').value),cat=$('staffCategory').value,act=$('staffActivity').value;
-  const found=staffRecords.filter(s=>{
-    if(q&&!normalizedPersonName(s.name+' '+(s.subject||'')+' '+(s.aliases||[]).join(' ')).includes(q))return false;
-    if(cat&&s.category!==cat)return false;
-    if(act==='active'&&s.active===false)return false;
-    if(act==='inactive'&&s.active!==false)return false;
-    return true;
-  }).sort((a,b)=>a.name.localeCompare(b.name,'ar'));
-  $('staffCount').textContent=found.length+' موظف من أصل '+staffRecords.length;
-  if(!found.length){const tr=node('tr',rows);const td=node('td',tr,'لا توجد أسماء مطابقة.');td.colSpan=6;td.className='staff-empty';return;}
-  for(const s of found){
-    const tr=node('tr',rows);const name=node('td',tr,undefined,'staff-name');node('span',name,s.name);
-    if(s.aliases?.length)node('small',name,'أسماء بديلة: '+s.aliases.join('، '));
-    node('td',tr,staffCategoryLabels[s.category]||'—');node('td',tr,s.subject||'—');
-    node('td',tr,contractLabels[s.contractType]||'غير محدد');
-    const status=node('td',tr);node('span',status,s.active!==false?'نشط':'غير نشط','chip '+(s.active!==false?'ok':'warn'));
-    const action=node('td',tr);const btn=node('button',action,'تعديل','small outline');btn.onclick=()=>openStaffDialog(s);
-  }
-}
-async function loadStaff(showError=true){
-  const request=++staffRequest;
-  try{
-    const r=await api('staff-list');if(request!==staffRequest)return;
-    staffRecords=Array.isArray(r.staff)?r.staff:[];staffLoaded=true;
-    monthsForCoverage();renderStaff();renderMissing();
-    if(showError)$('staffImportProgress').textContent='تم تحميل '+staffRecords.length+' موظفاً من Firebase.';
-  }catch(e){
-    if(request!==staffRequest)return;
-    staffLoaded=false;staffRecords=[];
-    $('missingNotice').textContent='تعذّر قراءة دليل الموظفين: '+e.message;
-    $('staffImportProgress').textContent='تعذّر قراءة دليل الموظفين: '+e.message;
-    if(showError)setBanner('خدمة الموظفين غير جاهزة: '+e.message,'error');
-  }
-}
-function setActiveTab(tab){
-  const staff=tab==='staff';
-  $('staffArea').hidden=!staff;$('evaluationsArea').hidden=staff;
-  $('tabStaff').classList.toggle('active',staff);$('tabEvaluations').classList.toggle('active',!staff);
-  if(staff&&!staffLoaded)loadStaff(true);
-}
-$('tabEvaluations').onclick=()=>setActiveTab('evaluations');
-$('tabStaff').onclick=()=>setActiveTab('staff');
-$('missingMonth').onchange=renderMissing;
-$('missingSearch').oninput=renderMissing;
-$('staffSearch').oninput=renderStaff;
-$('staffCategory').onchange=renderStaff;
-$('staffActivity').onchange=renderStaff;
-$('reloadStaff').onclick=()=>loadStaff(true);
-function openStaffDialog(record){
-  const form=$('staffForm');form.reset();
-  $('staffDialogTitle').textContent=record?'تعديل بيانات الموظف':'إضافة موظف';
-  form.elements.id.value=record?.id||'';
-  form.elements.name.value=record?.name||'';
-  form.elements.category.value=record?.category||'teacher';
-  form.elements.subject.value=record?.subject||'';
-  form.elements.contractType.value=record?.contractType||'unspecified';
-  form.elements.academicYear.value=record?.academicYear||'2026-2027';
-  form.elements.active.value=record?.active===false?'false':'true';
-  form.elements.aliases.value=(record?.aliases||[]).join('\n');
-  $('staffDialog').showModal();
-}
-$('addStaff').onclick=()=>openStaffDialog(null);
-$('staffCancel').onclick=()=>$('staffDialog').close();
-$('staffCancelBottom').onclick=()=>$('staffDialog').close();
-$('staffForm').onsubmit=async e=>{
-  e.preventDefault();const btn=$('staffSubmit');btn.disabled=true;
-  const f=new FormData(e.currentTarget);const id=String(f.get('id')||'');
-  const record={name:String(f.get('name')||'').trim(),category:f.get('category'),
-    subject:String(f.get('subject')||'').trim(),contractType:f.get('contractType'),
-    active:f.get('active')==='true',academicYear:f.get('academicYear'),
-    aliases:String(f.get('aliases')||'').split(/\r?\n/).map(v=>v.trim()).filter(Boolean)};
-  if(id)record.id=id;
-  try{
-    await api('staff-save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record})});
-    $('staffDialog').close();await loadStaff(false);setBanner('تم حفظ الموظف في Firebase.','success');
-  }catch(err){alert(err.message);}finally{btn.disabled=false;}
-};
-$('chooseStaffFile').onclick=()=>$('staffFile').click();
-$('staffFile').onchange=async e=>{
-  const input=e.currentTarget,file=input.files?.[0];input.value='';if(!file)return;
-  let records;
-  try{
-    if(!file.name.toLowerCase().endsWith('.json'))throw Error('يجب اختيار ملف JSON فقط.');
-    const payload=JSON.parse(await file.text());
-    if(payload.academicYear!=='2026-2027'||!Array.isArray(payload.records)||!payload.records.length||payload.records.length>500||
-      payload.records.some(x=>!/^STAFF26-[a-f0-9]{20}$/.test(String(x?.id||''))||x.category!=='teacher'))
-      throw Error('الملف غير مطابق لقائمة معلمي العام الدراسي 2026–2027.');
-    const ids=new Set(payload.records.map(x=>x.id));
-    if(ids.size!==payload.records.length)throw Error('الملف يحتوي سجلات مكرّرة.');
-    records=payload.records;
-  }catch(err){$('staffImportProgress').textContent=err.message;return;}
-  if(!window.confirm('تمت قراءة '+records.length+' اسم معلم من '+file.name+'.\nهل تريد استيرادها إلى سجل الموظفين؟ الأسماء الموجودة لن تُستبدل.'))return;
-  const button=$('chooseStaffFile');button.disabled=true;
-  let created=0,exists=0,errors=[];
-  for(let i=0;i<records.length;i++){
-    $('staffImportProgress').textContent='جاري حفظ '+(i+1)+' من '+records.length+'…';
-    try{
-      const r=await api('staff-import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:records[i]})});
-      if(r.alreadyExists)exists++;else created++;
-    }catch(err){errors.push(records[i].name+': '+err.message);}
-  }
-  button.disabled=false;
-  $('staffImportProgress').textContent='نتيجة الاستيراد: '+created+' جديد، '+exists+' موجود مسبقاً، '+errors.length+' خطأ.'+(errors.length?'\n'+errors.slice(0,12).join('\n'):'');
-  await loadStaff(false);
-};
-setActiveTab(new URLSearchParams(location.search).get('tab')==='staff'?'staff':'evaluations');
-
 refresh();
 })();
