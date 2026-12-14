@@ -30,15 +30,26 @@ function nameFromFilename(file){
   return String(file||'').replace(/\.(pdf|docx)$/i,'').replace(/^نسخ\s+/,'')
     .replace(/^تقييم\s+شهري\s*[-–—]?\s*/,'').replace(/-?\s*1$/,'').trim();
 }
+// Verified against the November 2026 PDF source text. Display fallback only.
+const VERIFIED_PDF_META={
+ 'NOV26-013332e156d1c74cd771':{teacherName:'هند المصري',subject:'اللغة العربية'},
+ 'NOV26-146dea083bc3600dad93':{teacherName:'آلاء الزعبي',subject:'اللغة العربية'},
+ 'NOV26-ae8f8ed618788e831e1f':{teacherName:'بشرى حلبي',subject:'اللغة العربية'},
+ 'NOV26-f599f56b732fcc506e9d':{teacherName:'Rayan Rifai',subject:'اللغة الإنكليزية'},
+ 'NOV26-3b7ff5a850ddb8b3834b':{teacherName:'Nawal Hassan',subject:'اللغة الإنكليزية'},
+ 'NOV26-bbd5320b4fc7b2b82c9e':{teacherName:'آلاء رضوان',subject:'اللغة العربية'}
+};
+function isPdf(r){return r?.sourceType==='pdf'||/\.pdf$/i.test(r?.sourceFile||'');}
+function verifiedPdf(r){return isArchive(r)&&isPdf(r)?VERIFIED_PDF_META[r.id]:undefined;}
 function displayName(r){
-  return r?.teacherName||((isArchive(r)&&r.sourceType==='pdf')?nameFromFilename(r.sourceFile):'')||'اسم غير محدد';
+ return r?.teacherName||verifiedPdf(r)?.teacherName||((isArchive(r)&&isPdf(r))?nameFromFilename(r.sourceFile):'')||'اسم غير محدد';
 }
 function isInvalidPdfField(r,key){
-  if(!isArchive(r)||r.sourceType!=='pdf'||r.metadataReviewedAt)return false;
-  const v=String(r[key]||'');
-  return (key==='subject'&&/المعلم\s+اسم/.test(v)) ||
-    (key==='stage'&&/المرحلة\s+مشرف|المنسق/.test(v)) ||
-    (key==='coordinatorName'&&/المنسق\s+تقييم/.test(v));
+ if(!isArchive(r)||!isPdf(r)||r.metadataReviewedAt)return false;
+ const v=String(r[key]||'');
+ return (key==='subject'&&/المعلم\s+اسم|اسم\s+المعلم/.test(v)) ||
+ (key==='stage'&&/المرحلة\s+مشرف|المنسق/.test(v)) ||
+ (key==='coordinatorName'&&/المنسق\s+تقييم/.test(v));
 }
 // Canonical subject labels; preserve unknown labels and multi-subject assignments.
 const SUBJECT_GROUPS=[
@@ -70,7 +81,7 @@ function subjectParts(value){
 }
 function normalizeSubject(v){return subjectParts(v).join('، ');}
 
-function field(r,key){if(isInvalidPdfField(r,key))return '';return key==='subject'?normalizeSubject(r[key]):r[key];}
+function field(r,key){const raw=isInvalidPdfField(r,key)?'':r[key];const v=String(raw??'').trim()?raw:verifiedPdf(r)?.[key];return key==='subject'?normalizeSubject(v):v;}
 function reviewNeeded(r){return isArchive(r)&&flags(r).length>0;}
 function valueOrDash(v){return v===null||v===undefined||v===''?'—':String(v);}
 function numText(v){return typeof v==='number'&&Number.isFinite(v)?String(v):valueOrDash(v);}
@@ -108,8 +119,8 @@ function apply(){
   for(const r of filtered){
     const tr=node('tr',tbody);const nameCell=node('td',tr,undefined,'col-teacher');
     node('span',nameCell,displayName(r));
-    if(!r.teacherName){node('small',nameCell,'اسم مقترح من الملف — غير مدقّق');}
-    if(r.sourceType==='pdf')node('span',nameCell,'PDF · المصدر محفوظ','cell-sub');
+    if(!r.teacherName){node('small',nameCell,verifiedPdf(r)?'اسم مستخرج من أصل PDF — غير محفوظ':'اسم مقترح من الملف — غير مدقّق');}
+    if(isPdf(r))node('span',nameCell,'PDF · المصدر محفوظ','cell-sub');
     node('td',tr,valueOrDash(field(r,'subject')));
     node('td',tr,valueOrDash(field(r,'stage')));
     node('td',tr,valueOrDash(r.month));
@@ -168,8 +179,8 @@ function proposePdf(d){
 function dataSection(root,d){
   const sec=section(root,'البيانات الأساسية');
   const pdf=proposePdf(d);
-  kv(sec,[['اسم المعلم',d.teacherName||pdf.teacherName],['المادة',field(d,'subject')||normalizeSubject(pdf.subject)],['المرحلة',field(d,'stage')||pdf.stage],['الشهر',d.month],['السنة الدراسية',d.academicYear],['المنسق',field(d,'coordinatorName')||pdf.coordinatorName],['مشرف المرحلة',d.stageSupervisorName||pdf.stageSupervisorName]]);
-  if(isArchive(d)&&d.sourceType==='pdf'&&!d.metadataReviewedAt)warning(sec,'تنبيه: بعض حقول PDF لم تُقرأ بالترتيب الصحيح. المعروض في الخانات الفارغة اقتراح مستخرج من نص المستند أو اسمه، وليس تصحيحاً محفوظاً. راجع الأصل قبل الحفظ.');
+  kv(sec,[['اسم المعلم',d.teacherName||verifiedPdf(d)?.teacherName||pdf.teacherName],['المادة',field(d,'subject')||normalizeSubject(pdf.subject)],['المرحلة',field(d,'stage')||pdf.stage],['الشهر',d.month],['السنة الدراسية',d.academicYear],['المنسق',field(d,'coordinatorName')||pdf.coordinatorName],['مشرف المرحلة',d.stageSupervisorName||pdf.stageSupervisorName]]);
+  if(isArchive(d)&&isPdf(d)&&!d.metadataReviewedAt)warning(sec,'تنبيه: بعض حقول PDF لم تُقرأ بالترتيب الصحيح. المعروض في الخانات الفارغة اقتراح مستخرج من نص المستند أو اسمه، وليس تصحيحاً محفوظاً. راجع الأصل قبل الحفظ.');
   if(d.metadataReviewedAt)node('p',sec,'تمت مراجعة البيانات الأساسية في '+d.metadataReviewedAt,'hint');
   if(isArchive(d)){const details=node('details',sec,undefined,'source-detail');node('summary',details,'مراجعة / تصحيح البيانات الأساسية');
     const frm=node('form',details);const fields=['teacherName','subject','stage','coordinatorName','stageSupervisorName'];const labels=['اسم المعلم','المادة','المرحلة','المنسق','مشرف المرحلة'];const grid=node('div',frm,undefined,'meta-edit');
