@@ -287,12 +287,21 @@ function restoreReader(){
   for(const {el,props} of locks.reverse())for(const [k,v,priority] of props){if(v)el.style.setProperty(k,v,priority);else el.style.removeProperty(k);}
   for(const {el,top,left} of locks){el.scrollTop=top;el.scrollLeft=left;}
 }
+function openDashboardDialog(dialog){
+  if(dialog.open)return;
+  expandReader();
+  try{dialog.showModal();const body=dialog.querySelector('.dialog-body');if(body)body.scrollTop=0;}
+  catch(e){if(!document.querySelector('dialog[open]'))restoreReader();throw e;}
+}
+for(const dialog of document.querySelectorAll('dialog')){
+  dialog.addEventListener('close',()=>{if(!document.querySelector('dialog[open]'))restoreReader();});
+}
 window.addEventListener('pagehide',restoreReader);
 async function showDetails(id){
   const dialog=$('detailsDialog'),root=$('detailContent'),request=++detailRequest;
   root.replaceChildren();node('p',root,'جارٍ تحميل سجل التقييم...');$('detailsTitle').textContent='تفاصيل تقييم المعلم';$('detailsSubtitle').textContent='';
   $('detailsNav').replaceChildren();$('detailsNav').hidden=true;
-  if(!dialog.open){expandReader();try{dialog.showModal();}catch(e){restoreReader();throw e;}}
+  if(!dialog.open)openDashboardDialog(dialog);
   root.scrollTop=0;
   try{
     const d=applyPdfVisual((await api('detail?'+new URLSearchParams({id}))).evaluation);if(request!==detailRequest||!dialog.open)return;
@@ -319,8 +328,8 @@ async function showDetails(id){
   }catch(e){if(request!==detailRequest)return;root.replaceChildren();node('div',root,e.message,'banner error');}
 }
 $('toggleFilters').onclick=()=>{const advanced=$('advancedFilters');advanced.hidden=!advanced.hidden;$('toggleFilters').setAttribute('aria-expanded',String(!advanced.hidden));$('toggleFilters').textContent=advanced.hidden?'إظهار فلاتر إضافية':'إخفاء الفلاتر الإضافية';};
-$('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;restoreReader();};
-$('detailsDialog').addEventListener('close',()=>{detailRequest++;restoreReader();});
+$('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;};
+$('detailsDialog').addEventListener('close',()=>{detailRequest++;});
 $('refresh').onclick=refresh;
 $('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='subject';apply();};
 $('search').oninput=apply;$('sort').onchange=apply;$('recordType').onchange=apply;$('reviewState').onchange=apply;
@@ -346,7 +355,7 @@ async function prepareImport(file){
   $('fileSizePreview').textContent=readableSize(file.size);
   $('fileCountPreview').textContent=payload.records.length+' سجل';
   $('fileMonthPreview').textContent='تشرين الثاني 2026';
-  $('importReviewDialog').showModal();
+  openDashboardDialog($('importReviewDialog'));
 }
 $('cancelImport').onclick=()=>{$('importReviewDialog').close();pendingImport=null;};
 $('confirmImport').onclick=async()=>{
@@ -362,11 +371,33 @@ $('confirmImport').onclick=async()=>{
  progress.textContent='اكتمل الاستيراد: '+created+' جديد، '+exists+' محفوظ أو محدّث.'+(failed.length?' تعذّر '+failed.length+' سجل.\n'+failed.join('\n'):'');
  progress.className='banner '+(failed.length?'error':'success');button.disabled=false;await refresh();
 };
-$('showInvite').onclick=async()=>{ $('inviteDialog').showModal();try{await loadDirectory();}catch(e){setBanner(e.message,'error');}};$('closeInvite').onclick=()=>$('inviteDialog').close();
+$('showInvite').onclick=async()=>{ openDashboardDialog($('inviteDialog'));try{await loadDirectory();}catch(e){setBanner(e.message,'error');}};$('closeInvite').onclick=()=>$('inviteDialog').close();
+// Keep the form reference before awaiting: Event.currentTarget becomes null.
 $('inviteForm').onsubmit=async event=>{
-  event.preventDefault();const button=$('inviteSubmit');button.disabled=true;
-  try{const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(event.currentTarget)),subject:normalizeSubject(event.currentTarget.elements.subject.value),stageSupervisorName:event.currentTarget.elements.stageSupervisorName.value==='OTHER'?event.currentTarget.elements.otherSupervisorName.value:event.currentTarget.elements.stageSupervisorName.value,stageSupervisorEmail:event.currentTarget.elements.stageSupervisorName.value==='OTHER'?event.currentTarget.elements.stageSupervisorEmail.value:undefined})});$('inviteDialog').close();event.currentTarget.reset();$('inviteSupervisor').onchange();$('inviteMonth').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;await refresh();setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ خدمة البريد غير جاهزة. احفظ الرابط من المنظومة بعد إعداد البريد.',result.emailSent?'success':'info');}
-  catch(e){alert(e.message);}finally{button.disabled=false;}
+  event.preventDefault();
+  const form=$('inviteForm'),button=$('inviteSubmit'),dialog=$('inviteDialog');
+  if(button.disabled)return;
+  button.disabled=true;
+  let result;
+  try{
+    const data=Object.fromEntries(new FormData(form));
+    data.subject=normalizeSubject(data.subject);
+    if(data.stageSupervisorName==='OTHER')data.stageSupervisorName=data.otherSupervisorName;
+    else delete data.stageSupervisorEmail;
+    result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  }catch(e){
+    alert('تعذّر تأكيد إنشاء التقييم: '+e.message+'\nراجع سجل التقييمات الإلكترونية قبل إعادة المحاولة.');
+    button.disabled=false;return;
+  }
+  // A successful server response must never be reported as a failed creation.
+  try{
+    form.reset();$('inviteSupervisor').onchange();
+    $('inviteMonth').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
+  }catch(e){console.warn('Invite form reset failed after creation',e);}
+  if(dialog.open)dialog.close();
+  try{await refresh();}catch(e){console.warn('Refresh after creation failed',e);}
+  setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ لم يتأكد إرسال البريد. استخدم رابط الاستكمال من تفاصيل التقييم.',result.emailSent?'success':'info');
+  button.disabled=false;
 };
 $('print').onclick=()=>window.print();
 function csvCell(value){let s=String(value??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
@@ -392,7 +423,7 @@ async function loadDirectory(){
  const list=$('directoryList');list.replaceChildren();for(const [role,title] of [['coordinator','المنسقون'],['supervisor','مشرفو المراحل']]){node('h3',list,title);const group=evaluators.filter(e=>e.role===role);if(!group.length)node('p',list,'لا توجد أسماء محفوظة بعد.');for(const e of group)node('p',list,e.name+' — '+e.email);}
 }
 $('inviteCoordinator').addEventListener('input',()=>{const e=evaluators.find(e=>e.role==='coordinator'&&e.name===$('inviteCoordinator').value);if(e)$('inviteCoordinatorEmail').value=e.email;});
-$('showDirectory').onclick=async()=>{$('directoryDialog').showModal();$('directoryStatus').textContent='جارٍ تحميل الدليل…';try{await loadDirectory();$('directoryStatus').textContent='';}catch(e){$('directoryStatus').textContent=e.message;}};
+$('showDirectory').onclick=async()=>{openDashboardDialog($('directoryDialog'));$('directoryStatus').textContent='جارٍ تحميل الدليل…';try{await loadDirectory();$('directoryStatus').textContent='';}catch(e){$('directoryStatus').textContent=e.message;}};
 $('closeDirectory').onclick=()=>$('directoryDialog').close();
 $('directoryForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=$('saveEvaluator');btn.disabled=true;try{await api('evaluators',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});form.reset();await loadDirectory();$('directoryStatus').textContent='تم حفظ المسؤول في الدليل.';}catch(err){$('directoryStatus').textContent=err.message;}finally{btn.disabled=false;}};
 const parts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Beirut'}).formatToParts(new Date());
