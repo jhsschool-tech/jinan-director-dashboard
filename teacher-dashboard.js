@@ -103,15 +103,10 @@ function numText(v){return typeof v==='number'&&Number.isFinite(v)?String(v):val
 const filterFields={year:'academicYear',month:'month',subject:'subject',stage:'stage',coordinator:'coordinatorName',supervisor:'stageSupervisorName'};
 function filterValue(r,id){return field(r,filterFields[id])||'';}
 function setOptions(id,values){
-  const select=$(id),old=select.value;select.replaceChildren();select.add(new Option('الجميع',''));
+  const select=$(id),old=select.value;select.replaceChildren();select.add(new Option(id==='subject'?'جميع المواد':'الجميع',''));
   const unique=[...new Set(values.filter(v=>v!=null&&String(v).trim()))];
   if(id==='subject'){
-    for(const [category,labels] of SUBJECT_CATEGORIES){
-      const items=unique.filter(v=>labels.includes(v)||(category==='أخرى'&&!subjectRanks.has(v))).sort(compareSubjects);
-      if(!items.length)continue;
-      const group=document.createElement('optgroup');group.label=category;
-      for(const v of items)group.appendChild(new Option(v,v));select.appendChild(group);
-    }
+    unique.sort(compareSubjects).forEach(v=>select.add(new Option(v,v)));
   }else unique.sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
   if([...select.options].some(o=>o.value===old))select.value=old;
 }
