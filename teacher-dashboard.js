@@ -55,7 +55,7 @@ const SUBJECT_GROUPS=[
  ['التربية الوطنية','تربية وطنية','Civics','Education civique'],
  ['التربية الدينية','تربية دينية','Religion','Religious Education'],
  ['القرآن الكريم','قرآن','قرآن كريم','Quran','Coran'],['القيم','قيم','Values'],
- ['التربية الرياضية','رياضة','تربية رياضية','Sport','Sports','PE','EPS'],
+ ['التربية الرياضية','رياضة','تربية رياضية','Sport','Sports','PE','EPS','P.E.','E.P.S.','Physical Education','Education physique','Éducation physique et sportive','تربية بدنية','التربية البدنية','التربية البدنية والرياضية','سبورت'],
  ['التربية الفنية','فنون','فن','تربية فنية','Art','Arts'],
  ['الاقتصاد','اقتصاد','Economics','Economie'],['علم الاجتماع','اجتماع','Sociology','Sociologie'],
  ['الفلسفة','فلسفة','Philosophy','Philosophie'],['جميع المواد','جميع المواد الدراسية','All subjects']
@@ -227,19 +227,40 @@ function rawSourceSection(root,d){
 }
 // Expand the existing same-origin iframe without reloading it or losing Firebase auth.
 let expandedFrame=null;
+let readerLocks=[];
+function lockScroll(el){
+  if(!el||readerLocks.some(x=>x.el===el))return;
+  const props=['overflow-x','overflow-y','overscroll-behavior','scrollbar-gutter'];
+  readerLocks.push({el,top:el.scrollTop,left:el.scrollLeft,props:props.map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)])});
+  el.style.setProperty('overflow-x','hidden','important');
+  el.style.setProperty('overflow-y','hidden','important');
+  el.style.setProperty('overscroll-behavior','none','important');
+  el.style.setProperty('scrollbar-gutter','auto','important');
+}
 function expandReader(){
-  if(expandedFrame)return;
+  if(readerLocks.length)return;
+  lockScroll(document.documentElement);lockScroll(document.body);
   try{
     const frame=window.frameElement;if(!frame)return;
     const previous=frame.getAttribute('style');
     expandedFrame={frame,previous};
+    const doc=frame.ownerDocument;
+    lockScroll(doc.documentElement);lockScroll(doc.body);
+    for(let el=frame.parentElement;el;el=el.parentElement){
+      const css=doc.defaultView.getComputedStyle(el);
+      if(/auto|scroll|overlay/.test(css.overflowY+' '+css.overflowX))lockScroll(el);
+    }
     for(const [key,value] of Object.entries({position:'fixed',inset:'0',width:'100%',height:'100%',minHeight:'0',maxHeight:'none',maxWidth:'none',margin:'0',border:'0',zIndex:'2147483000',background:'#f2f6fa'}))frame.style.setProperty(key.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),value,'important');
   }catch(e){restoreReader();}
 }
 function restoreReader(){
-  if(!expandedFrame)return;
-  const {frame,previous}=expandedFrame;expandedFrame=null;
-  if(previous===null)frame.removeAttribute('style');else frame.setAttribute('style',previous);
+  if(expandedFrame){
+    const {frame,previous}=expandedFrame;expandedFrame=null;
+    if(previous===null)frame.removeAttribute('style');else frame.setAttribute('style',previous);
+  }
+  const locks=readerLocks;readerLocks=[];
+  for(const {el,props} of locks.reverse())for(const [k,v,priority] of props){if(v)el.style.setProperty(k,v,priority);else el.style.removeProperty(k);}
+  for(const {el,top,left} of locks){el.scrollTop=top;el.scrollLeft=left;}
 }
 window.addEventListener('pagehide',restoreReader);
 async function showDetails(id){
@@ -267,13 +288,13 @@ async function showDetails(id){
       const nav=$('detailsNav');nav.hidden=false;
       sections[2]?.classList.add('side-evaluation');sections[3]?.classList.add('side-evaluation');
       const group=[['معلومات المعلم',0],['النتيجة',1],['تقييم المنسق',2],['تقييم المرحلة',3],['التحليل',4],['التوصيات',sections.findIndex(s=>s.querySelector('textarea'))]];
-      for(const [label,index] of group){if(index<0||!sections[index])continue;const b=document.createElement('button');b.type='button';b.className='nav-pill';b.textContent=label;b.onclick=()=>sections[index].scrollIntoView({behavior:'smooth',block:'start'});nav.appendChild(b);}
+      for(const [label,index] of group){if(index<0||!sections[index])continue;const b=document.createElement('button');b.type='button';b.className='nav-pill';b.textContent=label;b.onclick=()=>root.scrollTo({top:root.scrollTop+sections[index].getBoundingClientRect().top-root.getBoundingClientRect().top-12,behavior:'smooth'});nav.appendChild(b);}
       root.scrollTop=0;
     }
   }catch(e){if(request!==detailRequest)return;root.replaceChildren();node('div',root,e.message,'banner error');}
 }
 $('toggleFilters').onclick=()=>{const advanced=$('advancedFilters');advanced.hidden=!advanced.hidden;$('toggleFilters').setAttribute('aria-expanded',String(!advanced.hidden));$('toggleFilters').textContent=advanced.hidden?'إظهار فلاتر إضافية':'إخفاء الفلاتر الإضافية';};
-$('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;};
+$('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;restoreReader();};
 $('detailsDialog').addEventListener('close',()=>{detailRequest++;restoreReader();});
 $('refresh').onclick=refresh;
 $('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='newest';apply();};
