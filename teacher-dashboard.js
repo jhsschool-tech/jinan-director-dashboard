@@ -63,7 +63,7 @@ const SUBJECT_GROUPS=[
  ['اللغة العربية','عربي','عربية','لغة عربية','لغةة عربية','اللغة العربية وآدابها','Arabic','Arabe'],
  ['اللغة الإنكليزية','انجليزي','انكليزي','إنجليزية','إنكليزية','لغة انجليزية','لغة انكليزية','اللغة الإنجليزية','English','Anglais','Eng'],
  ['اللغة الفرنسية','فرنسي','فرنسية','لغة فرنسية','Frs','Fr','French','Français','Francais'],
- ['الرياضيات','رياضيات','Math','Maths','Mathematics','Mathématiques','Mathematiques','math (level 1)'],
+ ['الرياضيات','رياضيات','Math','Maths','Mathematics','Mathématiques','Mathematiques','math (level 1)','Msths'],
  ['العلوم','علوم','Science','Sciences','ساينس','سيانس'],
  ['الفيزياء','فيزياء','Physics','Physique'],['الكيمياء','كيمياء','Chemistry','Chimie'],
  ['علم الأحياء','أحياء','علم الاحياء','Biology','Biologie','SVT'],
@@ -71,11 +71,11 @@ const SUBJECT_GROUPS=[
  ['التكنولوجيا','تكنولوجيا','Technology','Technologie'],
  ['التاريخ','تاريخ','History','Histoire'],['الجغرافيا','جغرافيا','Geography','Géographie'],
  ['التربية الوطنية','تربية وطنية','Civics','Education civique'],
- ['التربية الدينية','تربية دينية','Religion','Religious Education'],
+ ['التربية الدينية','تربية دينية','Religion','Religious Education','دين'],
  ['القرآن الكريم','قرآن','قرآن كريم','Quran','Coran'],['القيم','قيم','Values'],
  ['التربية الرياضية','رياضة','تربية رياضية','Sport','Sports','PE','EPS','P.E.','E.P.S.','Physical Education','Education physique','Éducation physique et sportive','تربية بدنية','التربية البدنية','التربية البدنية والرياضية','سبورت'],
  ['التربية الفنية','فنون','فن','تربية فنية','Art','Arts'],
- ['الاقتصاد','اقتصاد','Economics','Economie'],['علم الاجتماع','اجتماع','Sociology','Sociologie'],
+ ['الاقتصاد','اقتصاد','Economics','Economie','eco'],['علم الاجتماع','اجتماع','Sociology','Sociologie','socio'],
  ['الفلسفة','فلسفة','Philosophy','Philosophie'],['جميع المواد','جميع المواد الدراسية','All subjects']
 ];
 // Pedagogical display order only; no changes to stored evaluations or scores.
@@ -221,7 +221,7 @@ function dataSection(root,d){
 }
 function archiveSection(root,d,kind){
   const coordinator=kind==='coordinator',title=coordinator?'تقييم المنسق وفق النموذج الورقي':'تقييم مشرف المرحلة وفق النموذج الورقي';const sec=section(root,title),key=coordinator?'coordinator':'stage',tot=legacyTotal(d,key);
-  kv(sec,[[coordinator?'المنسق':'مشرف المرحلة',coordinator?d.coordinatorName:d.stageSupervisorName],['المجموع المكتوب / 12',tot.orig],['المجموع المحسوب للمراجعة / 12',tot.calc]]);
+  kv(sec,[[coordinator?'المنسق':'مشرف المرحلة',coordinator?d.coordinatorName:d.stageSupervisorName],['المجموع المكتوب في الأصل',d[key+'TotalOriginalText']||tot.orig],['المجموع المحسوب للمراجعة / 12',tot.calc]]);
   criteriaTable(sec,d[key+'Criteria']);
   paragraph(sec,coordinator?'ملاحظات المنسق':'ملاحظات مشرف المرحلة',coordinator?d.coordinatorNotes:d.stageNotes);
 }
