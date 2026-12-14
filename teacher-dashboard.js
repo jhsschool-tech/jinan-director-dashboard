@@ -71,6 +71,21 @@ const SUBJECT_GROUPS=[
  ['الاقتصاد','اقتصاد','Economics','Economie'],['علم الاجتماع','اجتماع','Sociology','Sociologie'],
  ['الفلسفة','فلسفة','Philosophy','Philosophie'],['جميع المواد','جميع المواد الدراسية','All subjects']
 ];
+// Pedagogical display order only; no changes to stored evaluations or scores.
+const SUBJECT_CATEGORIES=[
+ ['اللغات',['اللغة العربية','اللغة الإنكليزية','اللغة الفرنسية']],
+ ['المواد العلمية',['الرياضيات','العلوم','الفيزياء','الكيمياء','علم الأحياء']],
+ ['المواد التقنية',['المعلوماتية','التكنولوجيا']],
+ ['المواد الإنسانية والاجتماعية',['التاريخ','الجغرافيا','التربية الوطنية','الاقتصاد','علم الاجتماع','الفلسفة']],
+ ['المواد الدينية والقيمية',['التربية الدينية','القرآن الكريم','القيم']],
+ ['المواد الرياضية والفنية',['التربية الرياضية','التربية الفنية']],
+ ['أخرى',['جميع المواد']]
+];
+const SUBJECT_ORDER=SUBJECT_CATEGORIES.flatMap(([,labels])=>labels);
+const subjectRanks=new Map(SUBJECT_ORDER.map((label,i)=>[label,i]));
+function subjectRank(label){return subjectRanks.get(label)??SUBJECT_ORDER.length;}
+function compareSubjects(a,b){return subjectRank(a)-subjectRank(b)||String(a).localeCompare(String(b),'ar');}
+function rowSubject(r){return subjectParts(field(r,'subject')).sort(compareSubjects)[0]||'';}
 function subjectKey(v){return String(v??'').normalize('NFD').replace(/\p{M}/gu,'').replace(/ـ/g,'').replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim().replace(/\s+/g,' ');}
 const subjectAliases=new Map(SUBJECT_GROUPS.flatMap(([label,...aliases])=>[label,...aliases].map(v=>[subjectKey(v),label])));
 function subjectParts(value){
@@ -79,7 +94,7 @@ function subjectParts(value){
  const parts=raw.replace(/تربية دينية\s+(?:و\s*)?قرآن/g,'تربية دينية، قرآن').split(/\s*(?:[،,;؛/+&.]|\s+و\s+|\s+and\s+|\s+et\s+)\s*/i).map(v=>v.trim()).filter(Boolean);
  return [...new Set(parts.map(v=>subjectAliases.get(subjectKey(v))||v))];
 }
-function normalizeSubject(v){return subjectParts(v).join('، ');}
+function normalizeSubject(v){return subjectParts(v).sort(compareSubjects).join('، ');}
 
 function field(r,key){const raw=isInvalidPdfField(r,key)?'':r[key];const v=String(raw??'').trim()?raw:verifiedPdf(r)?.[key];return key==='subject'?normalizeSubject(v):v;}
 function reviewNeeded(r){return isArchive(r)&&flags(r).length>0;}
@@ -89,7 +104,15 @@ const filterFields={year:'academicYear',month:'month',subject:'subject',stage:'s
 function filterValue(r,id){return field(r,filterFields[id])||'';}
 function setOptions(id,values){
   const select=$(id),old=select.value;select.replaceChildren();select.add(new Option('الجميع',''));
-  [...new Set(values.filter(v=>v!=null&&String(v).trim()))].sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
+  const unique=[...new Set(values.filter(v=>v!=null&&String(v).trim()))];
+  if(id==='subject'){
+    for(const [category,labels] of SUBJECT_CATEGORIES){
+      const items=unique.filter(v=>labels.includes(v)||(category==='أخرى'&&!subjectRanks.has(v))).sort(compareSubjects);
+      if(!items.length)continue;
+      const group=document.createElement('optgroup');group.label=category;
+      for(const v of items)group.appendChild(new Option(v,v));select.appendChild(group);
+    }
+  }else unique.sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
   if([...select.options].some(o=>o.value===old))select.value=old;
 }
 function buildFilters(){for(const id of Object.keys(filterFields))setOptions(id,allRows.flatMap(r=>id==='subject'?subjectParts(field(r,'subject')):[filterValue(r,id)]));}
@@ -103,7 +126,8 @@ function apply(){
     return Object.keys(filterFields).every(id=>!$(id).value||(id==='subject'?subjectParts(field(r,'subject')).includes($(id).value):String(filterValue(r,id))===$(id).value));
   });
   const order=$('sort').value;
-  if(order==='teacher')filtered.sort((a,b)=>displayName(a).localeCompare(displayName(b),'ar'));
+  if(order==='subject')filtered.sort((a,b)=>compareSubjects(rowSubject(a),rowSubject(b))||displayName(a).localeCompare(displayName(b),'ar'));
+  else if(order==='teacher')filtered.sort((a,b)=>displayName(a).localeCompare(displayName(b),'ar'));
   else if(order==='highest'||order==='lowest')filtered.sort((a,b)=>{
     const x=sortRatio(a),y=sortRatio(b);if(x==null)return y==null?0:1;if(y==null)return -1;
     return order==='highest'?y-x:x-y;
@@ -308,7 +332,7 @@ $('toggleFilters').onclick=()=>{const advanced=$('advancedFilters');advanced.hid
 $('closeDetails').onclick=()=>{$('detailsDialog').close();detailRequest++;restoreReader();};
 $('detailsDialog').addEventListener('close',()=>{detailRequest++;restoreReader();});
 $('refresh').onclick=refresh;
-$('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='newest';apply();};
+$('reset').onclick=()=>{$('search').value='';for(const id of Object.keys(filterFields))$(id).value='';$('recordType').value='';$('reviewState').value='';$('sort').value='subject';apply();};
 $('search').oninput=apply;$('sort').onchange=apply;$('recordType').onchange=apply;$('reviewState').onchange=apply;
 for(const id of Object.keys(filterFields))$(id).onchange=apply;
 let pendingImport=null;
@@ -361,7 +385,7 @@ $('export').onclick=()=>{
   const data='\uFEFF'+[cols.map(c=>csvCell(c[0])).join(','),...filtered.map(r=>cols.map(([,key])=>csvCell(key==='reviewFlags'?flags(r).join('؛ '):(key==='teacherName'?displayName(r):field(r,key)))).join(','))].join('\r\n');
   const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='jinan-teacher-evaluations-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
-for(const [label] of SUBJECT_GROUPS)$('subjectChoices').appendChild(new Option(label,label));
+for(const label of SUBJECT_ORDER)$('subjectChoices').appendChild(new Option(label,label));
 for(const stage of STAGES)$('inviteStage').add(new Option(stage,stage));
 for(const name of SUPERVISORS)$('inviteSupervisor').add(new Option(name,name));
 const parts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Beirut'}).formatToParts(new Date());
