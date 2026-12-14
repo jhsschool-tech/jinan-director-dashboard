@@ -3,7 +3,7 @@
 // Jinan teacher evaluations: safe administrative archive view.
 const API='https://jinan-teacher-evaluations.s-hallak-school.workers.dev/api/teacher/admin/';
 const $=id=>document.getElementById(id);
-const STAGES=['الروضات','الحلقة الأولى - إنكليزي','الحلقة الأولى - فرنسي','الحلقة الثانية','الحلقة الثالثة','المرحلة الثانوية'];
+const STAGES=['الطفولة المبكرة','التمهيدي','الحلقة الأولى والثانية','الحلقة الثالثة والرابعة','الثانوي'];
 const SUPERVISORS=['أ. ماجدة حداد','أ. زينة ولي الدين','أ. محمد صهيوني','أ. ضحى المصري','أ. بشرى زيلع'];
 const CRITERIA_C=['الالتزام بالتخطيط والتحضير التربوي','الالتزام بالخطة التعليمية وتوزيع المنهج','جودة أساليب التعليم والاستراتيجيات المعتمدة','جودة إعداد أدوات التقييم والاختبارات','متابعة نتائج المتعلمين ومعالجة نقاط الضعف','التعاون مع المنسق وتنفيذ التوجيهات التربوية'];
 const CRITERIA_S=['الالتزام بالدوام والمواعيد والتعليمات','إدارة الصف وضبط المتعلمين','التعامل التربوي مع المتعلمين','المشاركة في الأنشطة والمهام المدرسية','التعاون مع الإدارة والزملاء','الالتزام بالسلوك المهني والمسؤوليات'];
@@ -31,23 +31,9 @@ function nameFromFilename(file){
     .replace(/^تقييم\s+شهري\s*[-–—]?\s*/,'').replace(/-?\s*1$/,'').trim();
 }
 // Verified against the November 2026 PDF source text. Display fallback only.
-const VERIFIED_PDF_META={
- 'NOV26-013332e156d1c74cd771':{teacherName:'هند المصري',subject:'اللغة العربية'},
- 'NOV26-146dea083bc3600dad93':{teacherName:'آلاء الزعبي',subject:'اللغة العربية'},
- 'NOV26-ae8f8ed618788e831e1f':{teacherName:'بشرى حلبي',subject:'اللغة العربية'},
- 'NOV26-f599f56b732fcc506e9d':{teacherName:'Rayan Rifai',subject:'اللغة الإنكليزية'},
- 'NOV26-3b7ff5a850ddb8b3834b':{teacherName:'Nawal Hassan',subject:'اللغة الإنكليزية'},
- 'NOV26-bbd5320b4fc7b2b82c9e':{teacherName:'آلاء رضوان',subject:'اللغة العربية'}
-};
-const PDF_VISUAL_PATCH={"NOV26-bbd5320b4fc7b2b82c9e": {"sourceFile": "تقييم شهري - آلاء رضوان-1.pdf", "teacherName": "آلاء رضوان", "subject": "اللغة العربية", "stage": "الروضات", "monthOriginal": "تشرين الثاني", "coordinatorName": "رحمة كبارة", "stageSupervisorName": "ماجدة حداد", "coordinatorCriteria": [{"criterion": "الالتزام بالخطة السنوية للمادة", "score": 2}, {"criterion": "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "score": 2}, {"criterion": "توحيد أدوات التقويم", "score": 2}, {"criterion": "تحليل نتائج المتعلمين", "score": 2}, {"criterion": "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "score": 1}, {"criterion": "تنفيذ توصيات الشهر السابق", "score": 2}], "stageCriteria": [{"criterion": "الالتزام بالحضور واستلام الحصص", "score": 2}, {"criterion": "إدارة الصف والانضباط", "score": 2}, {"criterion": "حل المشاكل السلوكية ومتابعتها", "score": 2}, {"criterion": "الالتزام بالتعاميم والأنظمة", "score": 2}, {"criterion": "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "score": 2}, {"criterion": "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف", "score": 2}], "coordinatorTotalOriginal": 11, "stageTotalOriginal": 12, "coordinatorTotalCalculated": 11, "stageTotalCalculated": 12, "calculatedTotal": 23, "calculatedPercentage": 95.83, "coordinatorNotes": "تتميز المعلمة بالكفاءة العالية والقدرة على إيصال المعلومات بأسلوب واضح ومبسط. تحرص على التطوير المهني المستمر ومواكبة الأساليب التعليمية الحديثة.", "stageNotes": "هادئة تتمتع بكفاءة عالية وطريقة مبسطة في إيصال المعلومات تضبط الصف بشكل رائع أداؤها ممتاز ومتعاونة جدا", "pedagogicalAnalysis": [["أبرز جوانب التحسن", "-"], ["جوانب بحاجة متابعة", "-"]], "pedagogicalNotes": "لا ملاحظات", "paperNextAction": "لا إجراء", "paperApprovalDate": "", "reviewFlags": [], "pdfVisualReviewed": true}, "NOV26-ae8f8ed618788e831e1f": {"sourceFile": "تقييم شهري - بشرى حلبي-1.pdf", "teacherName": "بشرى حلبي", "subject": "اللغة العربية", "stage": "الروضات", "monthOriginal": "تشرين الثاني", "coordinatorName": "رحمة كبارة", "stageSupervisorName": "ماجدة حداد", "coordinatorCriteria": [{"criterion": "الالتزام بالخطة السنوية للمادة", "score": 2}, {"criterion": "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "score": 2}, {"criterion": "توحيد أدوات التقويم", "score": 2}, {"criterion": "تحليل نتائج المتعلمين", "score": 2}, {"criterion": "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "score": 1}, {"criterion": "تنفيذ توصيات الشهر السابق", "score": 2}], "stageCriteria": [{"criterion": "الالتزام بالحضور واستلام الحصص", "score": 2}, {"criterion": "إدارة الصف والانضباط", "score": 2}, {"criterion": "حل المشاكل السلوكية ومتابعتها", "score": 2}, {"criterion": "الالتزام بالتعاميم والأنظمة", "score": 2}, {"criterion": "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "score": 1}, {"criterion": "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف", "score": 2}], "coordinatorTotalOriginal": 11, "stageTotalOriginal": 12, "coordinatorTotalCalculated": 11, "stageTotalCalculated": 11, "calculatedTotal": 22, "calculatedPercentage": 91.67, "coordinatorNotes": "تتصف بالصبر والمرونة والقدرة على التعامل مع المواقف المختلفة. تخلق بيئة تعليمية آمنة وإيجابية ومحفزة على التعلم. تحتاج متابعة في تكثيف الاستراتيجيات.", "stageNotes": "تعالج سلوكيات المتعلمين وتنمي القيم فيهم وصبورة", "pedagogicalAnalysis": [["أبرز جوانب التحسن", "-"], ["جوانب بحاجة متابعة", "التكثيف من استراتيجيات التعلم النشط"]], "pedagogicalNotes": "متابعة من المنسقة وتقديم تغذية راجعة", "paperNextAction": "لا إجراء", "paperApprovalDate": "", "reviewFlags": ["اختلاف مجموع مشرف المرحلة: المكتوب 12، المحسوب 11؛ يحتاج اعتماداً."], "pdfVisualReviewed": true}, "NOV26-f599f56b732fcc506e9d": {"sourceFile": "تقييم شهري - ريان-1.pdf", "teacherName": "Rayan Rifai", "subject": "اللغة الإنكليزية", "stage": "الروضات", "monthOriginal": "November", "coordinatorName": "Nermine Khalaf", "stageSupervisorName": "Majida haddad", "coordinatorCriteria": [{"criterion": "الالتزام بالخطة السنوية للمادة", "score": 2}, {"criterion": "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "score": 2}, {"criterion": "توحيد أدوات التقويم", "score": 2}, {"criterion": "تحليل نتائج المتعلمين", "score": 1.5}, {"criterion": "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "score": 2}, {"criterion": "تنفيذ توصيات الشهر السابق", "score": 1.5}], "stageCriteria": [{"criterion": "الالتزام بالحضور واستلام الحصص", "score": 0}, {"criterion": "إدارة الصف والانضباط", "score": 2}, {"criterion": "حل المشاكل السلوكية ومتابعتها", "score": 1.5}, {"criterion": "الالتزام بالتعاميم والأنظمة", "score": 1.5}, {"criterion": "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "score": 1}, {"criterion": "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف", "score": 1}], "coordinatorTotalOriginal": 11.0, "stageTotalOriginal": 7, "coordinatorTotalCalculated": 11.0, "stageTotalCalculated": 7.0, "calculatedTotal": 18.0, "calculatedPercentage": 75.0, "coordinatorNotes": "تتميز المعلمة بنشاطها وحرصها على تنفيذ العديد من الأنشطة الحسية والتفاعلية التي تساعد التلاميذ على اكتساب الحروف والأرقام وترسيخها بطريقة ممتعة وفعالة. كما تولي اهتمامًا خاصًا بمتابعة التلاميذ الضعفاء وتقديم الدعم اللازم لهم لتحسين مستواهم التعليمي. وتتمتع بقدرة جيدة على إدارة الصف وضبطه، مما يساهم في توفير بيئة تعليمية منظمة ومحفزة على التعلم والمشاركة.", "stageNotes": "تتأخر صباحا وعند الانصراف تتأخر في النزول تطلب إذن للخروج من الصف باستمرار. تضبط بشكل كامل وعطاؤها جيد", "pedagogicalAnalysis": [["أبرز جوانب التحسن", "-"], ["جوانب بحاجة متابعة", "الالتزام بالمهام الإدارية"]], "pedagogicalNotes": "لا ملاحظات تربوية - تحتاج إلى متابعة دقيقة في الأمور الإدارية من قبل الموارد البشرية", "paperNextAction": "إدراج ضمن خطة دعم فردية", "paperApprovalDate": "22/10/26", "reviewFlags": [], "pdfVisualReviewed": true}, "NOV26-3b7ff5a850ddb8b3834b": {"sourceFile": "تقييم شهري - نوال الحسن-1.pdf", "teacherName": "Nawal Hassan", "subject": "اللغة الإنكليزية", "stage": "الروضات", "monthOriginal": "November", "coordinatorName": "Nermine Khalaf", "stageSupervisorName": "Majida haddad", "coordinatorCriteria": [{"criterion": "الالتزام بالخطة السنوية للمادة", "score": 2}, {"criterion": "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "score": 2}, {"criterion": "توحيد أدوات التقويم", "score": 2}, {"criterion": "تحليل نتائج المتعلمين", "score": 2}, {"criterion": "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "score": 2}, {"criterion": "تنفيذ توصيات الشهر السابق", "score": 1}], "stageCriteria": [{"criterion": "الالتزام بالحضور واستلام الحصص", "score": 2}, {"criterion": "إدارة الصف والانضباط", "score": 2}, {"criterion": "حل المشاكل السلوكية ومتابعتها", "score": 2}, {"criterion": "الالتزام بالتعاميم والأنظمة", "score": 2}, {"criterion": "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "score": 2}, {"criterion": "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف", "score": 2}], "coordinatorTotalOriginal": 11, "stageTotalOriginal": 12, "coordinatorTotalCalculated": 11, "stageTotalCalculated": 12, "calculatedTotal": 23, "calculatedPercentage": 95.83, "coordinatorNotes": "تتميز المعلمة بالنشاط والالتزام في أداء مهامها التربوية، وتحرص على تنفيذ جميع الأنشطة المطلوبة منها بكفاءة واهتمام. كما تتمتع بمهارات تنظيمية عالية وقدرة مميزة على إدارة الصف وضبطه، مما يساهم في توفير بيئة تعليمية منظمة ومحفزة للتعلم. وتظهر تعاونًا مستمرًا واستعدادًا لتقديم المساعدة عند الحاجة، بالإضافة إلى اهتمامها بمتابعة التلاميذ المقصرين والضعفاء أكاديميًا، والعمل على تحسين مستواهم من خلال الدعم والمتابعة المستمرة. كما تلتزم بالخطة الدراسية المقررة والتوزيع الزمني لمحتوى الكتب، وتحرص على إنجاز الدروس ضمن المواعيد المحددة. وتحقق نتائج تعليمية متميزة مع التلاميذ، مما يعكس كفاءتها المهنية وجهودها المستمرة وتفانيها في العمل", "stageNotes": "مميزة في أدائها حريصة في إتقان عملها متعاونة مع الجميع عندها أسلوب في إيصال المعلومات مع ضبط للصف. نشاطاتها متميزة في كل صفوفها عندها اندفاعية وحب لعملها", "pedagogicalAnalysis": [["أبرز جوانب التحسن", "-"], ["جوانب بحاجة متابعة", "-"]], "pedagogicalNotes": "لا ملاحظات - تقييم ممتاز", "paperNextAction": "لا إجراء", "paperApprovalDate": "22/10/26", "reviewFlags": [], "pdfVisualReviewed": true}, "NOV26-013332e156d1c74cd771": {"sourceFile": "تقييم شهري- هند المصري-1.pdf", "teacherName": "هند المصري", "subject": "اللغة العربية", "stage": "الروضات", "monthOriginal": "تشرين الثاني", "coordinatorName": "رحمة كبارة", "stageSupervisorName": "ماجدة حداد", "coordinatorCriteria": [{"criterion": "الالتزام بالخطة السنوية للمادة", "score": 2}, {"criterion": "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "score": 2}, {"criterion": "توحيد أدوات التقويم", "score": 2}, {"criterion": "تحليل نتائج المتعلمين", "score": 2}, {"criterion": "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "score": 1}, {"criterion": "تنفيذ توصيات الشهر السابق", "score": 2}], "stageCriteria": [{"criterion": "الالتزام بالحضور واستلام الحصص", "score": 1.5}, {"criterion": "إدارة الصف والانضباط", "score": 2}, {"criterion": "حل المشاكل السلوكية ومتابعتها", "score": 2}, {"criterion": "الالتزام بالتعاميم والأنظمة", "score": 2}, {"criterion": "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "score": 1}, {"criterion": "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف", "score": 2}], "coordinatorTotalOriginal": 11, "stageTotalOriginal": 10.5, "coordinatorTotalCalculated": 11, "stageTotalCalculated": 10.5, "calculatedTotal": 21.5, "calculatedPercentage": 89.58, "coordinatorNotes": "تتميز المعلمة بالكفاءة العالية والقدرة على إيصال المعلومات بأسلوب واضح ومبسط. تحرص على تنويع استراتيجيات التدريس بما يتناسب مع احتياجات المتعلمين.", "stageNotes": "منظمة ومرتبة في صفوفها مندفعة في تنفيذ النشاطات التي تميزها عن غيرها لا يوجد فوضى في حصصها مما يخلق بيئة تعليمية جيدة.", "pedagogicalAnalysis": [["أبرز جوانب التحسن", "-"], ["جوانب بحاجة متابعة", "-"]], "pedagogicalNotes": "لا ملاحظات", "paperNextAction": "لا إجراء", "paperApprovalDate": "", "reviewFlags": [], "pdfVisualReviewed": true}, "NOV26-146dea083bc3600dad93": {"sourceFile": "نسخ تقييم شهري - آلاء الزعبي-1.pdf", "teacherName": "آلاء الزعبي", "subject": "اللغة العربية", "stage": "الروضات", "monthOriginal": "تشرين الثاني", "coordinatorName": "رحمة كبارة", "stageSupervisorName": "ماجدة حداد", "coordinatorCriteria": [{"criterion": "الالتزام بالخطة السنوية للمادة", "score": 2}, {"criterion": "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "score": 2}, {"criterion": "توحيد أدوات التقويم", "score": 2}, {"criterion": "تحليل نتائج المتعلمين", "score": 1}, {"criterion": "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "score": 1}, {"criterion": "تنفيذ توصيات الشهر السابق", "score": 2}], "stageCriteria": [{"criterion": "الالتزام بالحضور واستلام الحصص", "score": 2}, {"criterion": "إدارة الصف والانضباط", "score": 1}, {"criterion": "حل المشاكل السلوكية ومتابعتها", "score": 1}, {"criterion": "الالتزام بالتعاميم والأنظمة", "score": 2}, {"criterion": "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "score": 2}, {"criterion": "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف", "score": 1}], "coordinatorTotalOriginal": 10, "stageTotalOriginal": 9, "coordinatorTotalCalculated": 10, "stageTotalCalculated": 9, "calculatedTotal": 19, "calculatedPercentage": 79.17, "coordinatorNotes": "تلتزم بالخطة التعليمية وتحرص على تحقيق الأهداف التربوية. تستخدم أساليب تعليمية محفزة تشجع على المشاركة والتفاعل. تحتاج متابعة في ضبط الصف أثناء سرد القصة + مطلوب منها الاستمرار في تنمية المهارات المهنية والتربوية", "stageNotes": "تلتزم بالمطلوب متعاونة ولكن إدارة الصف بحاجة إلى تحسين حتى تتمكن من إيصال المعلومات.", "pedagogicalAnalysis": [["أبرز جوانب التحسن", "-"], ["جوانب بحاجة متابعة", "إدارة الصف"]], "pedagogicalNotes": "ضرورة الالتحاق بدورات تدريبية عن الأنشطة الصفية التربوية وعن الإدارة الصفية", "paperNextAction": "", "paperApprovalDate": "", "reviewFlags": [], "pdfVisualReviewed": true}};
-function applyPdfVisual(r){
- const v=PDF_VISUAL_PATCH[r?.id];if(!v||!isArchive(r)||r.sourceFile!==v.sourceFile||r.month!=='2026-11'||r.pdfVisualReviewed)return r;
- const next={...r,...v};
- if(r.metadataReviewedAt)for(const k of ['teacherName','subject','stage','coordinatorName','stageSupervisorName'])if(r[k])next[k]=r[k];
- return next;
-}
+function applyPdfVisual(r){return r;}
 function isPdf(r){return r?.sourceType==='pdf'||/\.pdf$/i.test(r?.sourceFile||'');}
-function verifiedPdf(r){return isArchive(r)&&isPdf(r)?VERIFIED_PDF_META[r.id]:undefined;}
+function verifiedPdf(r){return undefined;}
 function displayName(r){
  return r?.teacherName||verifiedPdf(r)?.teacherName||((isArchive(r)&&isPdf(r))?nameFromFilename(r.sourceFile):'')||'اسم غير محدد';
 }
@@ -75,7 +61,7 @@ const SUBJECT_GROUPS=[
  ['القرآن الكريم','قرآن','قرآن كريم','Quran','Coran'],['القيم','قيم','Values'],
  ['التربية الرياضية','رياضة','تربية رياضية','Sport','Sports','PE','EPS','P.E.','E.P.S.','Physical Education','Education physique','Éducation physique et sportive','تربية بدنية','التربية البدنية','التربية البدنية والرياضية','سبورت'],
  ['التربية الفنية','فنون','فن','تربية فنية','Art','Arts'],
- ['الاقتصاد','اقتصاد','Economics','Economie','eco'],['علم الاجتماع','اجتماع','Sociology','Sociologie','socio'],
+ ['الاقتصاد','اقتصاد','Economics','Economie','eco'],['علم الاجتماع','اجتماع','علم اجتماع','Sociology','Sociologie','socio'],
  ['الفلسفة','فلسفة','Philosophy','Philosophie'],['جميع المواد','جميع المواد الدراسية','All subjects']
 ];
 // Pedagogical display order only; no changes to stored evaluations or scores.
@@ -110,11 +96,11 @@ function numText(v){return typeof v==='number'&&Number.isFinite(v)?String(v):val
 const filterFields={year:'academicYear',month:'month',subject:'subject',stage:'stage',coordinator:'coordinatorName',supervisor:'stageSupervisorName'};
 function filterValue(r,id){return field(r,filterFields[id])||'';}
 function setOptions(id,values){
-  const select=$(id),old=select.value;select.replaceChildren();select.add(new Option(id==='subject'?'جميع المواد':'الجميع',''));
+  const select=$(id),old=select.value;select.replaceChildren();select.add(new Option(id==='subject'?'كل المواد':'الجميع',''));
   const unique=[...new Set(values.filter(v=>v!=null&&String(v).trim()))];
   if(id==='subject'){
-    unique.sort(compareSubjects).forEach(v=>select.add(new Option(v,v)));
-  }else unique.sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
+    [...new Set([...SUBJECT_ORDER,...unique])].sort(compareSubjects).forEach(v=>select.add(new Option(v,v)));
+  }else if(id==='stage'){for(const v of STAGES)select.add(new Option(v,v));const legacy=unique.filter(v=>!STAGES.includes(v)).sort((a,b)=>a.localeCompare(b,'ar'));if(legacy.length){const group=document.createElement('optgroup');group.label='تسميات الأرشيف السابقة';for(const v of legacy)group.append(new Option(v,v));select.append(group);}}else unique.sort((a,b)=>String(a).localeCompare(String(b),'ar')).forEach(v=>select.add(new Option(v,v)));
   if([...select.options].some(o=>o.value===old))select.value=old;
 }
 function buildFilters(){for(const id of Object.keys(filterFields))setOptions(id,allRows.flatMap(r=>id==='subject'?subjectParts(field(r,'subject')):[filterValue(r,id)]));}
@@ -154,9 +140,9 @@ function apply(){
     const result=node('td',tr);
     if(reviewNeeded(r))node('span',result,'يحتاج تدقيق','chip warn');
     else if(isArchive(r))node('span',result,'محفوظ','chip legacy');
-    else node('span',result,'قيد المتابعة','chip ok');
-    const ratio=sortRatio(r);if(ratio!==null)node('small',result,ratio+'%'+(isArchive(r)?' · محسوبة للمراجعة':''),'cell-sub');
-    const action=node('td',tr,undefined,'table-actions no-print');const btn=node('button',action,'عرض التقييم','small');btn.onclick=()=>showDetails(r.id);
+    else node('span',result,r.status||'قيد المتابعة','chip ok');
+    const ratio=sortRatio(r);if(ratio!==null)node('small',result,ratio+'%'+(isArchive(r)?' · '+(r.calculatedTotal??'—')+'/'+(r.calculatedMaximum??24):''),'cell-sub');
+    if(ratio===null&&isArchive(r))node('small',result,r.calculatedMaximum===0?'جميع البنود غير منطبقة':'علامات غير مكتملة','cell-sub'); const action=node('td',tr,undefined,'table-actions no-print');const btn=node('button',action,'عرض التقييم','small');btn.onclick=()=>showDetails(r.id);
   }
 }
 async function refresh(){
@@ -174,16 +160,16 @@ function criteriaTable(container,criteria,scoreArray){
   const wrap=node('div',container,undefined,'table-wrap');
   const table=node('table',wrap,undefined,'criteria-table');const head=node('thead',table),header=node('tr',head);
   node('th',header,'المعيار كما ورد في المستند');node('th',header,'العلامة');const body=node('tbody',table);
-  rows.forEach((item,i)=>{const tr=node('tr',body);node('td',tr,item.criterion||'البند '+(i+1));const n=item.score??scoreArray?.[i];node('td',tr,n==null||n===''?'—':n);});
+  rows.forEach((item,i)=>{const tr=node('tr',body);node('td',tr,item.criterion||'البند '+(i+1));const n=item.score??scoreArray?.[i];node('td',tr,item.state==='excluded'||n==='NA'?'غير منطبق':n==null||n===''?'غير مكتمل':n);});
 }
 function legacyTotal(d,kind){const orig=d[kind+'TotalOriginal'],calc=d[kind+'TotalCalculated'];return {orig,calc};}
 function scoreCards(root,d){
   const legacy=isArchive(d),wrap=node('div',root,undefined,'score-grid');
   const cards=legacy?[
-    ['علامة المنسق المكتوبة',d.coordinatorTotalOriginal],['علامة مشرف المرحلة المكتوبة',d.stageTotalOriginal],['المجموع المحسوب',d.calculatedTotal]
-  ]:[['علامة المنسق',d.coordinatorTotal],['علامة مشرف المرحلة',d.stageTotal],['المجموع / 24',d.grandTotal]];
+    ['علامة المنسق المكتوبة',d.coordinatorTotalOriginal],['علامة مشرف المرحلة المكتوبة',d.stageTotalOriginal],['المجموع المحسوب',d.calculatedTotal==null?'غير مكتمل':d.calculatedTotal+' / '+(d.calculatedMaximum??24)]
+  ]:[['علامة المنسق',d.coordinatorTotal],['علامة مشرف المرحلة',d.stageTotal],['المجموع',d.grandTotal==null?'غير مكتمل':d.grandTotal+' / '+(d.grandMaximum??24)]];
   for(const [label,value] of cards){const card=node('div',wrap,undefined,'score-card');node('small',card,label);node('strong',card,numText(value));}
-  if(legacy)node('p',root,'المجموع المحسوب معروض للمراجعة فقط؛ إذا اختلف عن المستند الأصلي فلا يُعتبر نتيجة نهائية معتمدة.','hint');
+  if(legacy)paragraph(root,'النسبة المحسوبة',d.calculatedPercentage==null?'غير مكتمل':d.calculatedPercentage+'%');
   else if(d.percentage!=null)paragraph(root,'النسبة والتصنيف',d.percentage+'% · '+(d.classification||''));
 }
 function proposePdf(d){
@@ -211,7 +197,7 @@ function dataSection(root,d){
   if(d.metadataReviewedAt)node('p',sec,'تمت مراجعة البيانات الأساسية في '+d.metadataReviewedAt,'hint');
   if(isArchive(d)){const details=node('details',sec,undefined,'source-detail');node('summary',details,'مراجعة / تصحيح البيانات الأساسية');
     const frm=node('form',details);const fields=['teacherName','subject','stage','coordinatorName','stageSupervisorName'];const labels=['اسم المعلم','المادة','المرحلة','المنسق','مشرف المرحلة'];const grid=node('div',frm,undefined,'meta-edit');
-    fields.forEach((key,i)=>{const label=node('label',grid);node('span',label,labels[i]);const input=node('input',label);input.name=key;input.maxLength=200;input.value=(!field(d,key)?pdf[key]:field(d,key))||'';if(key==='subject'){input.value=normalizeSubject(input.value);input.setAttribute('list','subjectChoices');}});
+    fields.forEach((key,i)=>{const label=node('label',grid);node('span',label,labels[i]);const current=(!field(d,key)?pdf[key]:field(d,key))||'';if(key==='subject'||key==='stage'){const select=node('select',label);select.name=key;fillChoice(select,key==='subject'?SUBJECT_ORDER:STAGES,key==='subject'?normalizeSubject(current):current);}else{const input=node('input',label);input.name=key;input.maxLength=200;input.value=current;}});
     node('p',frm,'راجع المستند الأصلي قبل تعديل هذه الحقول. لن يتغير نص المصدر أو العلامات أو ملاحظات الموارد البشرية.','hint');
     const actions=node('div',frm,undefined,'form-actions'),btn=node('button',actions,'حفظ التصحيح في Firebase');btn.type='submit';
     frm.onsubmit=async ev=>{ev.preventDefault();if(!confirm('هل راجعت البيانات الجديدة مع المستند الأصلي وتريد حفظها؟'))return;btn.disabled=true;
@@ -221,14 +207,14 @@ function dataSection(root,d){
 }
 function archiveSection(root,d,kind){
   const coordinator=kind==='coordinator',title=coordinator?'تقييم المنسق وفق النموذج الورقي':'تقييم مشرف المرحلة وفق النموذج الورقي';const sec=section(root,title),key=coordinator?'coordinator':'stage',tot=legacyTotal(d,key);
-  kv(sec,[[coordinator?'المنسق':'مشرف المرحلة',coordinator?d.coordinatorName:d.stageSupervisorName],['المجموع المكتوب في الأصل',d[key+'TotalOriginalText']||tot.orig],['المجموع المحسوب للمراجعة / 12',tot.calc]]);
+  kv(sec,[[coordinator?'المنسق':'مشرف المرحلة',coordinator?d.coordinatorName:d.stageSupervisorName],['المجموع المكتوب في الأصل',d[key+'TotalOriginalText']||tot.orig],['المجموع المحسوب / '+(d[key+'Maximum']??12),tot.calc]]);
   criteriaTable(sec,d[key+'Criteria']);
   paragraph(sec,coordinator?'ملاحظات المنسق':'ملاحظات مشرف المرحلة',coordinator?d.coordinatorNotes:d.stageNotes);
 }
 function electronicSection(root,d,kind){
   const c=kind==='coordinator',sec=section(root,c?'تقييم المنسق':'تقييم مشرف المرحلة');
-  kv(sec,[[c?'المنسق':'مشرف المرحلة',c?d.coordinatorName:d.stageSupervisorName],['العلامة / 12',c?d.coordinatorTotal:d.stageTotal]]);
-  criteriaTable(sec,(c?CRITERIA_C:CRITERIA_S).map((criterion,i)=>({criterion,score:(c?d.coordinatorScores:d.stageScores)?.[i]})));
+  kv(sec,[[c?'المنسق':'مشرف المرحلة',c?d.coordinatorName:d.stageSupervisorName],['العلامة / '+((c?d.coordinatorMaximum:d.stageMaximum)??12),c?d.coordinatorTotal:d.stageTotal]]);
+  criteriaTable(sec,(d.criteriaVersion===13?(c?["الالتزام بالخطة السنوية للمادة", "الالتزام بالتحضير اليومي وفق النموذج المعتمد وإرسال المفكرات", "توحيد أدوات التقويم", "تحليل نتائج المتعلمين", "التعاون المهني مع الزملاء وإجراء الزيارات التبادلية", "تنفيذ توصيات الشهر السابق"]:["الالتزام بالحضور واستلام الحصص", "إدارة الصف والانضباط", "حل المشاكل السلوكية ومتابعتها", "الالتزام بالتعاميم والأنظمة", "الالتزام ببرامج المناوبة وبالدور المنوط به بحسب البرنامج", "تنظيم المتعلمين عند الاصطفاف الصباحي والفرص والانصراف"]):(c?CRITERIA_C:CRITERIA_S)).map((criterion,i)=>({criterion,score:(c?d.coordinatorScores:d.stageScores)?.[i]})));
   paragraph(sec,'الملاحظات',c?d.coordinatorNotes:d.stageSupervisorNotes);
 }
 function pedagogicalSection(root,d){
@@ -319,10 +305,10 @@ async function showDetails(id){
       if(d.hrNotes)paragraph(section(root,'ملاحظات الموارد البشرية في المستند'),'ملاحظات واردة في الأصل',d.hrNotes);
       recommendationsSection(root,d);rawSourceSection(root,d);
     }else{
-      electronicSection(root,d,'coordinator');electronicSection(root,d,'stage');pedagogicalSection(root,d);
+      if(d.step!=='completed'){const linkSec=node('div',root,undefined,'detail-section link-actions');const b=node('button',linkSec,'عرض رابط الاستكمال');b.onclick=async()=>{try{const x=await api('link?'+new URLSearchParams({id:d.id}));const inp=node('input',linkSec);inp.value=x.url;inp.readOnly=true;inp.select();}catch(e){alert(e.message)}};const resend=node('button',linkSec,'إعادة الإرسال / تجديد الرابط');resend.onclick=async()=>{try{const x=await api('resend',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id})});alert(x.emailSent?'تم الإرسال':'لم يتم إرسال البريد؛ استخدم رابط الاستكمال.')}catch(e){alert(e.message)}};} electronicSection(root,d,'coordinator');electronicSection(root,d,'stage');pedagogicalSection(root,d);
       paragraph(section(root,'ملاحظات الموارد البشرية'),'الملاحظات',d.hrNotes);
     }
-    const sections=[...root.querySelectorAll(':scope > .detail-section')];
+    const linkActions=root.querySelector('.link-actions');if(linkActions)root.appendChild(linkActions);const sections=[...root.querySelectorAll(':scope > .detail-section')];
     if(sections.length){
       const nav=$('detailsNav');nav.hidden=false;
       sections[2]?.classList.add('side-evaluation');sections[3]?.classList.add('side-evaluation');
@@ -370,16 +356,16 @@ $('confirmImport').onclick=async()=>{
  let created=0,exists=0,failed=[];
  for(let i=0;i<payload.records.length;i++){
    const rec=payload.records[i];progress.textContent='جارٍ استيراد السجل '+(i+1)+' من '+payload.records.length+'…';
-   try{const result=await api('import-november',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:rec})});if(result.alreadyExists)exists++;else created++;}
+   try{const result=await api('import-november',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({record:rec})});if(result.alreadyExists||result.updated)exists++;else created++;}
    catch(e){failed.push((rec.sourceFile||rec.id)+': '+e.message);}
  }
- progress.textContent='اكتمل الاستيراد: '+created+' جديد، '+exists+' محفوظ مسبقاً.'+(failed.length?' تعذّر '+failed.length+' سجل.\n'+failed.join('\n'):'');
+ progress.textContent='اكتمل الاستيراد: '+created+' جديد، '+exists+' محفوظ أو محدّث.'+(failed.length?' تعذّر '+failed.length+' سجل.\n'+failed.join('\n'):'');
  progress.className='banner '+(failed.length?'error':'success');button.disabled=false;await refresh();
 };
-$('showInvite').onclick=()=>$('inviteDialog').showModal();$('closeInvite').onclick=()=>$('inviteDialog').close();
+$('showInvite').onclick=async()=>{ $('inviteDialog').showModal();try{await loadDirectory();}catch(e){setBanner(e.message,'error');}};$('closeInvite').onclick=()=>$('inviteDialog').close();
 $('inviteForm').onsubmit=async event=>{
   event.preventDefault();const button=$('inviteSubmit');button.disabled=true;
-  try{const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(event.currentTarget)),subject:normalizeSubject(event.currentTarget.elements.subject.value)})});$('inviteDialog').close();event.currentTarget.reset();await refresh();setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ خدمة البريد غير جاهزة. احفظ الرابط من المنظومة بعد إعداد البريد.',result.emailSent?'success':'info');}
+  try{const result=await api('invite',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(event.currentTarget)),subject:normalizeSubject(event.currentTarget.elements.subject.value),stageSupervisorName:event.currentTarget.elements.stageSupervisorName.value==='OTHER'?event.currentTarget.elements.otherSupervisorName.value:event.currentTarget.elements.stageSupervisorName.value,stageSupervisorEmail:event.currentTarget.elements.stageSupervisorName.value==='OTHER'?event.currentTarget.elements.stageSupervisorEmail.value:undefined})});$('inviteDialog').close();event.currentTarget.reset();$('inviteSupervisor').onchange();$('inviteMonth').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;await refresh();setBanner(result.emailSent?'تم إنشاء التقييم وإرسال الرابط':'تم إنشاء التقييم؛ خدمة البريد غير جاهزة. احفظ الرابط من المنظومة بعد إعداد البريد.',result.emailSent?'success':'info');}
   catch(e){alert(e.message);}finally{button.disabled=false;}
 };
 $('print').onclick=()=>window.print();
@@ -389,9 +375,26 @@ $('export').onclick=()=>{
   const data='\uFEFF'+[cols.map(c=>csvCell(c[0])).join(','),...filtered.map(r=>cols.map(([,key])=>csvCell(key==='reviewFlags'?flags(r).join('؛ '):(key==='teacherName'?displayName(r):field(r,key)))).join(','))].join('\r\n');
   const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='jinan-teacher-evaluations-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
-for(const label of SUBJECT_ORDER)$('subjectChoices').appendChild(new Option(label,label));
-for(const stage of STAGES)$('inviteStage').add(new Option(stage,stage));
-for(const name of SUPERVISORS)$('inviteSupervisor').add(new Option(name,name));
+function fillChoice(select,values,current=''){
+ select.replaceChildren();select.add(new Option('يرجى الاختيار',''));
+ for(const value of values)select.add(new Option(value,value));
+ if(current&&!values.includes(current))select.add(new Option(current+' (القيمة السابقة)',current));
+ select.value=current;
+}
+fillChoice($('inviteSubject'),SUBJECT_ORDER);
+fillChoice($('inviteStage'),STAGES);
+for(const name of SUPERVISORS)$('inviteSupervisor').add(new Option(name,name));$('inviteSupervisor').add(new Option('مشرف آخر','OTHER'));$('inviteSupervisor').onchange=()=>{const other=$('inviteSupervisor').value==='OTHER';$('otherSupervisor').hidden=!other;for(const el of $('otherSupervisor').querySelectorAll('input'))el.required=other;};
+let evaluators=[];
+async function loadDirectory(){
+ const result=await api('evaluators');evaluators=Array.isArray(result.entries)?result.entries:[];
+ const c=$('coordinatorChoices');c.replaceChildren();for(const e of evaluators.filter(e=>e.role==='coordinator'))c.append(new Option(e.name,e.name));
+ const sup=$('inviteSupervisor'),prev=sup.value;sup.replaceChildren();for(const name of new Set([...SUPERVISORS,...evaluators.filter(e=>e.role==='supervisor').map(e=>e.name)]))sup.add(new Option(name,name));sup.add(new Option('مشرف آخر','OTHER'));if([...sup.options].some(o=>o.value===prev))sup.value=prev;sup.onchange();
+ const list=$('directoryList');list.replaceChildren();for(const [role,title] of [['coordinator','المنسقون'],['supervisor','مشرفو المراحل']]){node('h3',list,title);const group=evaluators.filter(e=>e.role===role);if(!group.length)node('p',list,'لا توجد أسماء محفوظة بعد.');for(const e of group)node('p',list,e.name+' — '+e.email);}
+}
+$('inviteCoordinator').addEventListener('input',()=>{const e=evaluators.find(e=>e.role==='coordinator'&&e.name===$('inviteCoordinator').value);if(e)$('inviteCoordinatorEmail').value=e.email;});
+$('showDirectory').onclick=async()=>{$('directoryDialog').showModal();$('directoryStatus').textContent='جارٍ تحميل الدليل…';try{await loadDirectory();$('directoryStatus').textContent='';}catch(e){$('directoryStatus').textContent=e.message;}};
+$('closeDirectory').onclick=()=>$('directoryDialog').close();
+$('directoryForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,btn=$('saveEvaluator');btn.disabled=true;try{await api('evaluators',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});form.reset();await loadDirectory();$('directoryStatus').textContent='تم حفظ المسؤول في الدليل.';}catch(err){$('directoryStatus').textContent=err.message;}finally{btn.disabled=false;}};
 const parts=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Beirut'}).formatToParts(new Date());
 $('inviteMonth').value=parts.find(p=>p.type==='year').value+'-'+parts.find(p=>p.type==='month').value;
 refresh();
